@@ -1,0 +1,6 @@
+{
+  "name": "Bayside Home",
+  "description": "Australian digital home loan prototype covering borrowing capacity, state stamp duty, product comparison, offset simulation, and conditional pre-approval.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
