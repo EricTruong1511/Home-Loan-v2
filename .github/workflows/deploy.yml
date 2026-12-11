@@ -3,9 +3,7 @@ name: Deploy Eric Home to GitHub Pages
 on:
   push:
     branches:
-      - main
-      - master
-      - "main*"
+      - "**"
   workflow_dispatch:
 
 permissions:
