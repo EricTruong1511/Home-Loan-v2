@@ -6,8 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   const isGitHubPages = process.env.GITHUB_PAGES === 'true';
+  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'home_loan';
   return {
-    base: isGitHubPages ? '/home_loan/' : '/',
+    base: isGitHubPages ? `/${repoName}/` : '/',
     plugins: [
       react(),
       tailwindcss(),
