@@ -11,12 +11,42 @@ import {
 export const DEFAULT_POLICY: PolicyConfig = {
   rbaCashRateDelta: 0,
   apraBufferRate: 3.0,
+  floorRate: 5.75,
+  refiBufferRate: 1.0,
   creditCardCommitmentPct: 3.8,
   otherIncomeShadingPct: 80,
   maxLvrStandard: 95,
+  dtiPortfolioCapPct: 20,
+  dtiHardDecline: 8,
+  dischargeFeeAud: 350,
+  rateLockFeePct: 0.15,
   fhbGuaranteeEnabled: true,
   hemMultiplier: 1.0,
 };
+
+/**
+ * NAB-aligned Fixed Rate Lock fee: 0.15% rounded to nearest $10 (minimum $10).
+ * Non-refundable if cancelled; deducted from net drawdown at settlement.
+ */
+export function calculateRateLockFee(fixedAmount: number, feePct = 0.15): number {
+  if (fixedAmount <= 0 || feePct <= 0) return 0;
+  const raw = fixedAmount * (feePct / 100);
+  return Math.max(10, Math.round(raw / 10) * 10);
+}
+
+/**
+ * Indicative fixed-rate break cost preview (wholesale swap rate differential approx).
+ */
+export function estimateFixedBreakCost(
+  remainingBalance: number,
+  lockedRatePct: number,
+  currentMarketFixedRatePct: number,
+  remainingMonths: number
+): number {
+  const rateDrop = Math.max(0, lockedRatePct - currentMarketFixedRatePct);
+  if (remainingBalance <= 0 || rateDrop <= 0 || remainingMonths <= 0) return 0;
+  return Math.round(remainingBalance * (rateDrop / 100) * (remainingMonths / 12) * 0.85);
+}
 
 export const BASE_PRODUCTS: LoanProductDefinition[] = [
   {
@@ -40,7 +70,7 @@ export const BASE_PRODUCTS: LoanProductDefinition[] = [
     id: 'var-offset',
     name: 'Offset Plus Variable',
     category: 'variable',
-    tagline: 'Up to 10 linked 100% offset accounts with everyday debit access and no redraw fees.',
+    tagline: 'Up to 99 linked 100% offset accounts on package ($395/yr Wealth bench) or 1 offset on digital self-serve.',
     baseRateOO: 6.04,
     investorLoading: 0.25,
     ioLoading: 0.30,
@@ -69,7 +99,7 @@ export const BASE_PRODUCTS: LoanProductDefinition[] = [
     hasOffset: false,
     hasRedraw: false,
     fixedYears: 2,
-    extraRepaymentCap: '$20,000 / year',
+    extraRepaymentCap: '$10,000 / fixed-term yr (before ERA)',
   },
   {
     id: 'fixed-3yr',
@@ -87,7 +117,7 @@ export const BASE_PRODUCTS: LoanProductDefinition[] = [
     hasOffset: false,
     hasRedraw: false,
     fixedYears: 3,
-    extraRepaymentCap: '$20,000 / year',
+    extraRepaymentCap: '$10,000 / fixed-term yr (before ERA)',
   },
   {
     id: 'split-hybrid',
@@ -214,8 +244,11 @@ export interface BorrowingAssessment {
   otherMonthlyCommitments: number;
   netMonthlySurplus: number;
   assessmentRatePct: number;
+  effectiveBufferPct: number;
+  usedRefiBuffer: boolean;
   maxBorrowingPower: number;
   dtiRatio: number;
+  dtiBand: 'Standard (<6x)' | 'APRA Cap Band (6x–8x)' | 'Hard Decline (>8x)';
 }
 
 export function calculateBorrowingPower(
@@ -253,8 +286,10 @@ export function calculateBorrowingPower(
 
   const netMonthlySurplus = Math.max(0, netMonthlyIncome - totalMonthlyOutgoings);
 
-  // APRA Serviceability Floor: product rate + buffer (min floor 8.25% standard)
-  const assessmentRatePct = Math.max(8.25, productRatePct + policy.apraBufferRate);
+  // NAB / APRA Serviceability: standard +3.0% buffer vs +1.0% streamline refinance, floored at floorRate (5.75% default)
+  const usedRefiBuffer = profile.purpose === 'refinance';
+  const effectiveBufferPct = usedRefiBuffer ? policy.refiBufferRate : policy.apraBufferRate;
+  const assessmentRatePct = Math.max(policy.floorRate, productRatePct + effectiveBufferPct);
 
   const rawMax = calculateMaxPrincipalFromMonthly(
     netMonthlySurplus,
@@ -265,6 +300,13 @@ export function calculateBorrowingPower(
   // Round to nearest $5,000 for clean lending output
   const maxBorrowingPower = Math.max(0, Math.floor(rawMax / 5000) * 5000);
   const dtiRatio = grossAnnualIncome > 0 ? maxBorrowingPower / grossAnnualIncome : 0;
+  const hardLimit = policy.dtiHardDecline || 8;
+  const dtiBand: BorrowingAssessment['dtiBand'] =
+    dtiRatio > hardLimit
+      ? 'Hard Decline (>8x)'
+      : dtiRatio >= 6
+      ? 'APRA Cap Band (6x–8x)'
+      : 'Standard (<6x)';
 
   return {
     grossAnnualIncome,
@@ -278,8 +320,11 @@ export function calculateBorrowingPower(
     otherMonthlyCommitments: profile.otherMonthlyCommitments,
     netMonthlySurplus: Math.round(netMonthlySurplus),
     assessmentRatePct: Number(assessmentRatePct.toFixed(2)),
+    effectiveBufferPct: Number(effectiveBufferPct.toFixed(2)),
+    usedRefiBuffer,
     maxBorrowingPower,
     dtiRatio: Number(dtiRatio.toFixed(2)),
+    dtiBand,
   };
 }
 
@@ -508,14 +553,17 @@ export function calculatePurchaseCosts(
       ? Number(((loanAmountRequired / property.propertyValue) * 100).toFixed(1))
       : 0;
 
+  const maxSchemeLvr = profile.isSingleParentScheme ? 98 : 95;
+  const eligibleStandardScheme =
+    profile.isFirstHomeBuyer && profile.useFirstHomeGuarantee && lvr <= 95;
+  const eligibleSingleParent = Boolean(profile.isSingleParentScheme) && lvr <= maxSchemeLvr;
+
   const lmiWaivedByGuarantee =
     !isRefinance &&
     policy.fhbGuaranteeEnabled &&
-    profile.isFirstHomeBuyer &&
-    profile.useFirstHomeGuarantee &&
     profile.purpose === 'owner_occupier' &&
     lvr > 80 &&
-    lvr <= 95;
+    (eligibleStandardScheme || eligibleSingleParent);
 
   const lmiEstimate = lmiWaivedByGuarantee ? 0 : calcLmiEstimate(loanAmountRequired, lvr);
 

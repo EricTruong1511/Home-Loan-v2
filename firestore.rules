@@ -1,0 +1,379 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'truonghung1511@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function hasProfile() {
+      return isVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        hasProfile() && userRole() in ['broker', 'banker', 'credit_officer', 'settlements', 'admin']
+      );
+    }
+
+    function isCreditOrAdmin() {
+      return isAdmin() || (hasProfile() && userRole() in ['credit_officer', 'admin']);
+    }
+
+    // ---- Validation Blueprints (Anti-Update-Gap) ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['customer', 'broker', 'banker', 'credit_officer', 'settlements', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidLoanApplication(data) {
+      return data.keys().hasAll([
+          'ownerId', 'referenceNumber', 'status', 'channel', 'applicantName',
+          'employmentType', 'state', 'purpose', 'isRefinance', 'isNewBuildOrBridging',
+          'useDepositScheme', 'isSingleParentScheme', 'propertyValue', 'loanAmount',
+          'grossAnnualIncome', 'lvr', 'dtiRatio', 'assessmentRatePct', 'productName',
+          'interestRate', 'rateLockActive', 'rateLockFee', 'rateLockCertRef',
+          'rateLockExpiresAt', 'preApprovalExpiresAt', 'borrowerCount', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'referenceNumber', 'status', 'channel', 'applicantName',
+          'employmentType', 'state', 'purpose', 'isRefinance', 'isNewBuildOrBridging',
+          'useDepositScheme', 'isSingleParentScheme', 'propertyValue', 'loanAmount',
+          'grossAnnualIncome', 'lvr', 'dtiRatio', 'assessmentRatePct', 'productName',
+          'interestRate', 'rateLockActive', 'rateLockFee', 'rateLockCertRef',
+          'rateLockExpiresAt', 'preApprovalExpiresAt', 'borrowerCount', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.referenceNumber is string && data.referenceNumber.size() >= 3 && data.referenceNumber.size() <= 40 && data.referenceNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.status in ['Draft', 'Submitted', 'Conditional Approval', 'Valuation Ordered', 'Formal Assessment', 'Unconditional', 'Settled', 'Declined', 'Closed']
+        && data.channel in ['Direct', 'Broker']
+        && data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 120
+        && data.employmentType in ['PAYG Full-Time', 'PAYG Part-Time', 'Self-Employed (ABN)', 'Trust / Company']
+        && data.state in ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT']
+        && data.purpose in ['owner_occupier', 'investor', 'refinance']
+        && data.isRefinance is bool
+        && data.isNewBuildOrBridging is bool
+        && data.useDepositScheme is bool
+        && data.isSingleParentScheme is bool
+        && data.propertyValue is number && data.propertyValue >= 0 && data.propertyValue <= 100000000
+        && data.loanAmount is number && data.loanAmount >= 0 && data.loanAmount <= 100000000
+        && data.grossAnnualIncome is number && data.grossAnnualIncome >= 0 && data.grossAnnualIncome <= 50000000
+        && data.lvr is number && data.lvr >= 0 && data.lvr <= 120
+        && data.dtiRatio is number && data.dtiRatio >= 0 && data.dtiRatio <= 50
+        && data.assessmentRatePct is number && data.assessmentRatePct >= 0 && data.assessmentRatePct <= 25
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120
+        && data.interestRate is number && data.interestRate >= 0 && data.interestRate <= 25
+        && data.rateLockActive is bool
+        && data.rateLockFee is number && data.rateLockFee >= 0 && data.rateLockFee <= 1000000
+        && data.rateLockCertRef is string && data.rateLockCertRef.size() <= 40
+        && data.rateLockExpiresAt is string && data.rateLockExpiresAt.size() <= 40
+        && data.preApprovalExpiresAt is string && data.preApprovalExpiresAt.size() <= 40
+        && data.borrowerCount is number && data.borrowerCount >= 1 && data.borrowerCount <= 6
+        && data.notes is string && data.notes.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditEvent(data) {
+      return data.keys().hasAll(['ownerId', 'actorUid', 'actorName', 'code', 'message', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'actorUid', 'actorName', 'code', 'message', 'createdAt'])
+        && isValidId(data.ownerId)
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 24
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['ownerId', 'channel', 'stage', 'title', 'preview', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'channel', 'stage', 'title', 'preview', 'status', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.channel in ['SMS', 'Email', 'In-App']
+        && data.stage is string && data.stage.size() >= 1 && data.stage.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.preview is string && data.preview.size() >= 1 && data.preview.size() <= 400
+        && data.status in ['Delivered', 'Queued']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedScenario(data) {
+      return data.keys().hasAll([
+          'ownerId', 'label', 'state', 'suburb', 'propertyType', 'propertyValue',
+          'depositAvailable', 'loanAmount', 'lvr', 'borrowingPower', 'monthlyRepayment',
+          'productName', 'interestRate', 'stampDuty', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'label', 'state', 'suburb', 'propertyType', 'propertyValue',
+          'depositAvailable', 'loanAmount', 'lvr', 'borrowingPower', 'monthlyRepayment',
+          'productName', 'interestRate', 'stampDuty', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.state in ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT']
+        && data.suburb is string && data.suburb.size() <= 80
+        && data.propertyType in ['house', 'townhouse', 'apartment', 'land_build']
+        && data.propertyValue is number && data.propertyValue >= 0 && data.propertyValue <= 100000000
+        && data.depositAvailable is number && data.depositAvailable >= 0 && data.depositAvailable <= 100000000
+        && data.loanAmount is number && data.loanAmount >= 0 && data.loanAmount <= 100000000
+        && data.lvr is number && data.lvr >= 0 && data.lvr <= 120
+        && data.borrowingPower is number && data.borrowingPower >= 0 && data.borrowingPower <= 100000000
+        && data.monthlyRepayment is number && data.monthlyRepayment >= 0 && data.monthlyRepayment <= 1000000
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120
+        && data.interestRate is number && data.interestRate >= 0 && data.interestRate <= 25
+        && data.stampDuty is number && data.stampDuty >= 0 && data.stampDuty <= 20000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPolicyConfig(data) {
+      return data.keys().hasAll([
+          'ownerId', 'apraBufferRate', 'floorRate', 'refiBufferRate',
+          'creditCardCommitmentPct', 'otherIncomeShadingPct', 'maxLvrStandard',
+          'dtiPortfolioCapPct', 'dtiHardDecline', 'dischargeFeeAud', 'rateLockFeePct',
+          'fhbGuaranteeEnabled', 'hemMultiplier', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'apraBufferRate', 'floorRate', 'refiBufferRate',
+          'creditCardCommitmentPct', 'otherIncomeShadingPct', 'maxLvrStandard',
+          'dtiPortfolioCapPct', 'dtiHardDecline', 'dischargeFeeAud', 'rateLockFeePct',
+          'fhbGuaranteeEnabled', 'hemMultiplier', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.apraBufferRate is number && data.apraBufferRate >= 0 && data.apraBufferRate <= 10
+        && data.floorRate is number && data.floorRate >= 0 && data.floorRate <= 20
+        && data.refiBufferRate is number && data.refiBufferRate >= 0 && data.refiBufferRate <= 10
+        && data.creditCardCommitmentPct is number && data.creditCardCommitmentPct >= 0 && data.creditCardCommitmentPct <= 15
+        && data.otherIncomeShadingPct is number && data.otherIncomeShadingPct >= 0 && data.otherIncomeShadingPct <= 100
+        && data.maxLvrStandard is number && data.maxLvrStandard >= 50 && data.maxLvrStandard <= 100
+        && data.dtiPortfolioCapPct is number && data.dtiPortfolioCapPct >= 5 && data.dtiPortfolioCapPct <= 50
+        && data.dtiHardDecline is number && data.dtiHardDecline >= 4 && data.dtiHardDecline <= 20
+        && data.dischargeFeeAud is number && data.dischargeFeeAud >= 0 && data.dischargeFeeAud <= 5000
+        && data.rateLockFeePct is number && data.rateLockFeePct >= 0 && data.rateLockFeePct <= 2
+        && data.fhbGuaranteeEnabled is bool
+        && data.hemMultiplier is number && data.hemMultiplier >= 0.5 && data.hemMultiplier <= 2.5
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Users (Non-PII Public Workspace Role) & Isolated Private PII ----
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && userId == request.auth.uid
+        && incoming().role == 'customer'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']))
+          || (userId == request.auth.uid && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /private/info {
+        allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+        allow create: if isVerified() && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == request.auth.uid
+          && userId == request.auth.uid
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == existing().uid
+          && userId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // ---- Trusted Admin Markers ----
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId)
+        && isValidAdminMarker(incoming())
+        && incoming().uid == userId
+        && incoming().grantedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ---- Loan Applications + Immutable Subcollections ----
+    match /loanApplications/{appId} {
+      allow get: if isSignedIn() && isValidId(appId) && (existing().ownerId == request.auth.uid || isStaff());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow create: if isVerified() && isValidId(appId)
+        && isValidLoanApplication(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(appId)
+        && isValidLoanApplication(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().referenceNumber == existing().referenceNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            !(existing().status in ['Closed', 'Declined'])
+            && (
+              (isCreditOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'notes', 'dtiRatio', 'assessmentRatePct', 'preApprovalExpiresAt', 'updatedAt'
+              ]))
+              || (isStaff() && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'notes', 'rateLockActive', 'rateLockFee', 'rateLockCertRef', 'rateLockExpiresAt', 'updatedAt'
+              ]))
+              || (existing().ownerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+                'notes', 'rateLockActive', 'rateLockFee', 'rateLockCertRef', 'rateLockExpiresAt', 'updatedAt'
+              ]))
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(appId);
+
+      // Master Gate: Audit Events (immutable 7-year history)
+      match /auditEvents/{eventId} {
+        allow get: if isSignedIn() && isValidId(appId) && isValidId(eventId)
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && (get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId == request.auth.uid || isStaff());
+        allow list: if isSignedIn() && isValidId(appId)
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && (get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId == request.auth.uid || isStaff());
+        allow create: if isVerified() && isValidId(appId) && isValidId(eventId)
+          && isValidAuditEvent(incoming())
+          && incoming().actorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && incoming().ownerId == get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId
+          && (incoming().ownerId == request.auth.uid || isStaff());
+        allow update, delete: if false;
+      }
+
+      // Master Gate: Customer Notifications CO.7 (immutable record)
+      match /notifications/{notifId} {
+        allow get: if isSignedIn() && isValidId(appId) && isValidId(notifId)
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && (get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId == request.auth.uid || isStaff());
+        allow list: if isSignedIn() && isValidId(appId)
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && (get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId == request.auth.uid || isStaff());
+        allow create: if isVerified() && isValidId(appId) && isValidId(notifId)
+          && isValidNotification(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/loanApplications/$(appId))
+          && incoming().ownerId == get(/databases/$(database)/documents/loanApplications/$(appId)).data.ownerId
+          && (incoming().ownerId == request.auth.uid || isStaff());
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Saved Scenarios (Owner-scoped) ----
+    match /savedScenarios/{scenarioId} {
+      allow get: if isSignedIn() && isValidId(scenarioId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(scenarioId)
+        && isValidSavedScenario(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(scenarioId)
+        && isValidSavedScenario(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'state', 'suburb', 'propertyType', 'propertyValue',
+          'depositAvailable', 'loanAmount', 'lvr', 'borrowingPower',
+          'monthlyRepayment', 'productName', 'interestRate', 'stampDuty', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(scenarioId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ---- Shared Organisation Credit Policy ----
+    match /policyConfigs/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+      allow create: if isCreditOrAdmin() && isValidId(configId)
+        && isValidPolicyConfig(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isCreditOrAdmin() && isValidId(configId)
+        && isValidPolicyConfig(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'apraBufferRate', 'floorRate', 'refiBufferRate',
+          'creditCardCommitmentPct', 'otherIncomeShadingPct', 'maxLvrStandard',
+          'dtiPortfolioCapPct', 'dtiHardDecline', 'dischargeFeeAud', 'rateLockFeePct',
+          'fhbGuaranteeEnabled', 'hemMultiplier', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

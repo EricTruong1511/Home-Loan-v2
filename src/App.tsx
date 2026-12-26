@@ -1,29 +1,57 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Award,
+  BarChart3,
   Calculator,
   FileText,
   FolderKanban,
   GitBranch,
   Layers,
+  Lightbulb,
+  ListChecks,
+  LogIn,
+  LogOut,
   Menu,
+  Milestone,
+  Network,
+  Scale,
+  ShieldCheck,
   Sliders,
   TrendingDown,
+  Workflow,
   X,
 } from 'lucide-react';
+import { ArchitectureView } from './components/ArchitectureView';
 import { BorrowingPowerView } from './components/BorrowingPowerView';
+import { BpmnProcessView } from './components/BpmnProcessView';
+import { CapabilityListView } from './components/CapabilityListView';
+import { ComplianceLegalView } from './components/ComplianceLegalView';
+import { DocumentRevisionPanel } from './components/DocumentRevisionPanel';
 import { LoanJourney3StageView } from './components/LoanJourney3StageView';
+import { MarketResearchView } from './components/MarketResearchView';
 import { OffsetSimulatorView } from './components/OffsetSimulatorView';
+import { PainPointsView } from './components/PainPointsView';
+import { PlatformBenchmarkView } from './components/PlatformBenchmarkView';
 import { PolicyControlsView } from './components/PolicyControlsView';
+import { PortfolioDashboardView } from './components/PortfolioDashboardView';
 import { PreApprovalFlowView } from './components/PreApprovalFlowView';
 import { ProductsComparisonView } from './components/ProductsComparisonView';
 import { ResilientImage } from './components/ResilientImage';
+import { RoadmapView } from './components/RoadmapView';
 import { ScenariosPipelineView } from './components/ScenariosPipelineView';
+import { ROLE_LABELS, useAuth } from './contexts/AuthContext';
 import {
   calculateBorrowingPower,
   calculatePurchaseCosts,
   DEFAULT_POLICY,
   getCalculatedProducts,
 } from './lib/auHomeLoanMath';
+import {
+  deleteScenarioFromCloud,
+  loadPolicyConfigFromCloud,
+  savePolicyConfigToCloud,
+  saveScenarioToCloud,
+} from './lib/cloudStore';
 import {
   ApplicationRecord,
   ApplicationStatus,
@@ -34,12 +62,14 @@ import {
   SavedScenario,
 } from './types/loan';
 
-const STORAGE_KEY = 'bayside_home_au_prototype_v1';
+const STORAGE_KEY = 'eric_home_au_prototype_v1';
+const LEGACY_STORAGE_KEY = 'bayside_home_au_prototype_v1';
 
 const BASE = import.meta.env.BASE_URL;
 const COASTAL_HOME_IMG = `${BASE}src/assets/images/au_coastal_home_1797004218359.jpg`;
 const MELBOURNE_TERRACE_IMG = `${BASE}src/assets/images/au_melbourne_townhouse_1797004215379.jpg`;
-const PO_AVATAR_IMG = `${BASE}src/assets/images/po_profile_avatar_1797004218359.jpg`;
+const ERIC_HOME_LOGO_IMG = `${BASE}src/assets/images/eric_home_ai_logo_1797704498333.jpg`;
+const ERIC_MASCOT_IMG = `${BASE}src/assets/images/eric_animal_mascot_1798033175576.jpg`;
 
 const INITIAL_PROFILE: BorrowerProfile = {
   purpose: 'owner_occupier',
@@ -206,7 +236,8 @@ interface PersistedState {
 
 function loadPersistedState(): PersistedState | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as PersistedState;
   } catch {
@@ -216,10 +247,12 @@ function loadPersistedState(): PersistedState | null {
 
 export default function App() {
   const persisted = useMemo(() => loadPersistedState(), []);
+  const { user, role, displayName, isCreditOrAdmin, signInWithGoogle, signOut } = useAuth();
 
   const [activeNav, setActiveNav] = useState<NavSection>('journey');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [portfolioRefreshToken, setPortfolioRefreshToken] = useState(0);
 
   const [profile, setProfile] = useState<BorrowerProfile>(
     persisted?.profile ?? INITIAL_PROFILE
@@ -227,15 +260,34 @@ export default function App() {
   const [property, setProperty] = useState<PropertyScenario>(
     persisted?.property ?? INITIAL_PROPERTY
   );
-  const [policy, setPolicy] = useState<PolicyConfig>(
-    persisted?.policy ?? DEFAULT_POLICY
-  );
+  const [policy, setPolicy] = useState<PolicyConfig>(() => ({
+    ...DEFAULT_POLICY,
+    ...(persisted?.policy ?? {}),
+  }));
   const [scenarios, setScenarios] = useState<SavedScenario[]>(
     persisted?.scenarios ?? INITIAL_SCENARIOS
   );
   const [applications, setApplications] = useState<ApplicationRecord[]>(
     persisted?.applications ?? INITIAL_APPLICATIONS
   );
+
+  // Load shared org credit policy from Firestore when signed in
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    loadPolicyConfigFromCloud()
+      .then((cloudPolicy) => {
+        if (active && cloudPolicy) {
+          setPolicy((prev) => ({ ...prev, ...cloudPolicy }));
+        }
+      })
+      .catch(() => {
+        // Fallback silently to local policy baseline
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   // Persist changes locally
   useEffect(() => {
@@ -326,6 +378,24 @@ export default function App() {
       },
     };
     setScenarios((prev) => [newScenario, ...prev]);
+    if (user) {
+      void saveScenarioToCloud({
+        id: newScenario.id,
+        label: newScenario.label,
+        state: property.state,
+        suburb: property.suburb,
+        propertyType: property.propertyType,
+        propertyValue: property.propertyValue,
+        depositAvailable: property.depositAvailable,
+        loanAmount: costs.loanAmountRequired,
+        lvr: costs.lvr,
+        borrowingPower: assessment.maxBorrowingPower,
+        monthlyRepayment: activeProduct.monthlyRepayment,
+        productName: activeProduct.name,
+        interestRate: activeProduct.interestRate,
+        stampDuty: costs.stampDuty,
+      });
+    }
     showToast(`Saved "${newScenario.label}" to scenarios.`);
   };
 
@@ -338,6 +408,9 @@ export default function App() {
 
   const handleDeleteScenario = (id: string) => {
     setScenarios((prev) => prev.filter((s) => s.id !== id));
+    if (user) {
+      void deleteScenarioFromCloud(id).catch(() => undefined);
+    }
     showToast('Scenario removed.');
   };
 
@@ -360,19 +433,22 @@ export default function App() {
     setScenarios(INITIAL_SCENARIOS);
     setApplications(INITIAL_APPLICATIONS);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     showToast('Prototype restored to default Australian demo data.');
   };
 
-  const navItems: {
+  type NavItem = {
     id: NavSection;
     label: string;
     breadcrumb: string;
     icon: typeof Calculator;
-  }[] = [
+  };
+
+  const workbenchItems: NavItem[] = [
     {
       id: 'journey',
       label: 'Home loan prototype',
-      breadcrumb: 'Capture · Origination · Fulfill',
+      breadcrumb: 'Explore → Close (6-Stage)',
       icon: GitBranch,
     },
     {
@@ -395,8 +471,8 @@ export default function App() {
     },
     {
       id: 'application',
-      label: 'Pre-Approval',
-      breadcrumb: 'Digital Pre-Approval',
+      label: 'Customer Pre-Approval',
+      breadcrumb: 'Self-Serve Pre-Approval',
       icon: FileText,
     },
     {
@@ -406,6 +482,12 @@ export default function App() {
       icon: FolderKanban,
     },
     {
+      id: 'portfolio',
+      label: 'Portfolio & DTI Cap',
+      breadcrumb: 'Portfolio & APRA DTI Cap',
+      icon: ShieldCheck,
+    },
+    {
       id: 'policy',
       label: 'Policy Controls',
       breadcrumb: 'Credit Policy Sandbox',
@@ -413,57 +495,148 @@ export default function App() {
     },
   ];
 
+  const programDocItems: NavItem[] = [
+    {
+      id: 'market',
+      label: 'Market Research',
+      breadcrumb: 'AU Market Research',
+      icon: BarChart3,
+    },
+    {
+      id: 'painpoints',
+      label: 'Pain Points & Solutions',
+      breadcrumb: 'Pain Points & Solutions',
+      icon: Lightbulb,
+    },
+    {
+      id: 'capabilities',
+      label: 'Capability List',
+      breadcrumb: 'Program Capability List',
+      icon: ListChecks,
+    },
+    {
+      id: 'architecture',
+      label: 'Architecture',
+      breadcrumb: 'Target Architecture',
+      icon: Network,
+    },
+    {
+      id: 'bpmn',
+      label: 'BPMN Process',
+      breadcrumb: 'BPMN 2.0 Loan Process',
+      icon: Workflow,
+    },
+    {
+      id: 'compliance',
+      label: 'Compliance & Legal',
+      breadcrumb: 'Compliance & Legal Register',
+      icon: Scale,
+    },
+    {
+      id: 'roadmap',
+      label: 'Delivery Roadmap',
+      breadcrumb: 'Delivery Roadmap & Risks',
+      icon: Milestone,
+    },
+    {
+      id: 'benchmark',
+      label: 'Platform Benchmark',
+      breadcrumb: 'Platform Benchmark',
+      icon: Award,
+    },
+  ];
+
+  const allNavItems = [...workbenchItems, ...programDocItems];
+
   const currentBreadcrumb =
-    navItems.find((item) => item.id === activeNav)?.breadcrumb ?? 'Borrowing Power';
+    allNavItems.find((item) => item.id === activeNav)?.breadcrumb ?? 'Home loan prototype';
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex">
       {/* Desktop Sidebar Navigation */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
-        <div className="h-16 px-6 flex items-center border-b border-slate-200">
+        <div className="h-16 px-5 flex items-center border-b border-slate-200">
           <button
             type="button"
             onClick={() => setActiveNav('journey')}
-            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Eric Home
+            <span className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
+              <img
+                src={ERIC_HOME_LOGO_IMG}
+                alt="Eric Home logo"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover scale-125"
+              />
+            </span>
+            <span>Eric Home</span>
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Primary">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeNav === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveNav(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-red-50 text-[#C80000]'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Primary">
+          <div className="space-y-1">
+            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
+              Origination Workbench
+            </p>
+            {workbenchItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-red-50 text-[#C80000]'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-1 pt-3 border-t border-slate-100">
+            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
+              Program Documents
+            </p>
+            {programDocItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-red-50 text-[#C80000]'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Product Owner Workspace Profile */}
+        {/* Eric Home Workspace Badge */}
         <div className="p-4 border-t border-slate-200 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 shrink-0">
+          <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 bg-slate-100 shrink-0 flex items-center justify-center">
             <ResilientImage
-              src={PO_AVATAR_IMG}
-              alt="Home Loan Product Owner"
-              className="w-full h-full object-cover"
+              src={ERIC_MASCOT_IMG}
+              alt="Eric koala mascot avatar"
+              className="w-full h-full object-cover scale-125"
             />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-900 truncate">AU Home Loans PO</p>
-            <p className="text-[11px] text-slate-500 truncate">Australia · AUD · NCCP</p>
+            <p className="text-xs font-semibold text-slate-900 truncate">Eric · Product Owner</p>
+            <p className="text-[11px] text-slate-500 truncate">Eric Home · AU · NCCP</p>
           </div>
         </div>
       </aside>
@@ -477,8 +650,16 @@ export default function App() {
           />
           <aside className="relative w-64 max-w-[80vw] bg-white h-full flex flex-col border-r border-slate-200 z-10">
             <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200">
-              <span className="text-lg font-bold tracking-tight text-slate-900">
-                Eric Home
+              <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900">
+                <span className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
+                  <img
+                    src={ERIC_HOME_LOGO_IMG}
+                    alt="Eric Home logo"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover scale-125"
+                  />
+                </span>
+                <span>Eric Home</span>
               </span>
               <button
                 type="button"
@@ -489,29 +670,62 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeNav === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveNav(item.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                      active
-                        ? 'bg-red-50 text-[#C80000]'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+            <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+              <div className="space-y-1">
+                <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
+                  Origination Workbench
+                </p>
+                {workbenchItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-red-50 text-[#C80000]'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-1 pt-3 border-t border-slate-100">
+                <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
+                  Program Documents
+                </p>
+                {programDocItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-red-50 text-[#C80000]'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </nav>
           </aside>
         </div>
@@ -539,7 +753,37 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {user ? (
+              <div className="hidden sm:flex items-center gap-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50">
+                <div className="text-right leading-tight">
+                  <p className="text-[11px] font-semibold text-slate-900 max-w-[120px] truncate">
+                    {displayName}
+                  </p>
+                  <p className="text-[10px] text-slate-500">{ROLE_LABELS[role]}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void signOut().then(() => showToast('Signed out.'));
+                  }}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void signInWithGoogle()}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign in
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setActiveNav('application')}
@@ -564,7 +808,11 @@ export default function App() {
               onProfileChange={(next) => setProfile((prev) => ({ ...prev, ...next }))}
               onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
               onCompleteFulfillment={handleSubmitApplication}
+              onCloudLoanSaved={() => setPortfolioRefreshToken((t) => t + 1)}
               onOpenPipeline={() => setActiveNav('scenarios')}
+              onOpenCapabilities={() => setActiveNav('capabilities')}
+              onNavigateSection={(section) => setActiveNav(section)}
+              onNotify={showToast}
             />
           )}
 
@@ -633,18 +881,76 @@ export default function App() {
             />
           )}
 
+          {activeNav === 'portfolio' && (
+            <PortfolioDashboardView
+              policy={policy}
+              refreshToken={portfolioRefreshToken}
+              onNotify={showToast}
+            />
+          )}
+
           {activeNav === 'policy' && (
             <PolicyControlsView
               policy={policy}
               assessment={assessment}
               costs={costs}
               activeProduct={activeProduct}
+              canSaveToCloud={isCreditOrAdmin}
+              onSavePolicyToCloud={async () => {
+                await savePolicyConfigToCloud(policy);
+                showToast('Shared organisation credit policy saved to cloud.');
+              }}
               onPolicyChange={(next) => setPolicy((prev) => ({ ...prev, ...next }))}
               onResetPolicy={() => {
                 setPolicy(DEFAULT_POLICY);
                 showToast('Policy parameters restored to APRA baseline.');
               }}
               onResetAllDemoData={handleResetAllDemoData}
+            />
+          )}
+
+          {workbenchItems.some((item) => item.id === activeNav) && (
+            <DocumentRevisionPanel
+              key={activeNav}
+              docKey={activeNav}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeNav === 'market' && (
+            <MarketResearchView
+              onNotify={showToast}
+              onOpenPainPointsDoc={() => setActiveNav('painpoints')}
+            />
+          )}
+
+          {activeNav === 'painpoints' && (
+            <PainPointsView
+              onNotify={showToast}
+              onNavigate={(section) => setActiveNav(section)}
+            />
+          )}
+
+          {activeNav === 'capabilities' && (
+            <CapabilityListView onNotify={showToast} />
+          )}
+
+          {activeNav === 'architecture' && (
+            <ArchitectureView onNotify={showToast} />
+          )}
+
+          {activeNav === 'bpmn' && <BpmnProcessView onNotify={showToast} />}
+
+          {activeNav === 'compliance' && (
+            <ComplianceLegalView onNotify={showToast} />
+          )}
+
+          {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}
+
+          {activeNav === 'benchmark' && (
+            <PlatformBenchmarkView
+              onNotify={showToast}
+              onOpenPrototype={() => setActiveNav('journey')}
             />
           )}
         </main>

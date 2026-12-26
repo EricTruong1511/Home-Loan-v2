@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public workspace profile and RBAC role assignment (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["customer", "broker", "banker", "credit_officer", "settlements", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII document accessible strictly to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Trusted database marker designating admin UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "LoanApplication": {
+      "title": "Loan Application",
+      "description": "Home loan application record persisted across stages with NAB-aligned metrics and APRA DTI flags.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceNumber": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Draft", "Submitted", "Conditional Approval", "Valuation Ordered", "Formal Assessment", "Unconditional", "Settled", "Declined", "Closed"] },
+        "channel": { "type": "string", "enum": ["Direct", "Broker"] },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employmentType": { "type": "string", "enum": ["PAYG Full-Time", "PAYG Part-Time", "Self-Employed (ABN)", "Trust / Company"] },
+        "state": { "type": "string", "enum": ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] },
+        "purpose": { "type": "string", "enum": ["owner_occupier", "investor", "refinance"] },
+        "isRefinance": { "type": "boolean" },
+        "isNewBuildOrBridging": { "type": "boolean" },
+        "useDepositScheme": { "type": "boolean" },
+        "isSingleParentScheme": { "type": "boolean" },
+        "propertyValue": { "type": "number" },
+        "loanAmount": { "type": "number" },
+        "grossAnnualIncome": { "type": "number" },
+        "lvr": { "type": "number" },
+        "dtiRatio": { "type": "number" },
+        "assessmentRatePct": { "type": "number" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "interestRate": { "type": "number" },
+        "rateLockActive": { "type": "boolean" },
+        "rateLockFee": { "type": "number" },
+        "rateLockCertRef": { "type": "string", "maxLength": 40 },
+        "rateLockExpiresAt": { "type": "string", "maxLength": 40 },
+        "preApprovalExpiresAt": { "type": "string", "maxLength": 40 },
+        "borrowerCount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "referenceNumber",
+        "status",
+        "channel",
+        "applicantName",
+        "employmentType",
+        "state",
+        "purpose",
+        "isRefinance",
+        "isNewBuildOrBridging",
+        "useDepositScheme",
+        "isSingleParentScheme",
+        "propertyValue",
+        "loanAmount",
+        "grossAnnualIncome",
+        "lvr",
+        "dtiRatio",
+        "assessmentRatePct",
+        "productName",
+        "interestRate",
+        "rateLockActive",
+        "rateLockFee",
+        "rateLockCertRef",
+        "rateLockExpiresAt",
+        "preApprovalExpiresAt",
+        "borrowerCount",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditEvent": {
+      "title": "Audit Event",
+      "description": "Immutable 7-year compliance audit log entry (CO.11).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actorUid", "actorName", "code", "message", "createdAt"]
+    },
+    "CustomerNotification": {
+      "title": "Customer Notification",
+      "description": "Immutable CO.7 outbound customer milestone notification log.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["SMS", "Email", "In-App"] },
+        "stage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "preview": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Delivered", "Queued"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channel", "stage", "title", "preview", "status", "createdAt"]
+    },
+    "SavedScenario": {
+      "title": "Saved Scenario",
+      "description": "Saved borrowing power scenario scoped to its owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "state": { "type": "string", "enum": ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] },
+        "suburb": { "type": "string", "maxLength": 80 },
+        "propertyType": { "type": "string", "enum": ["house", "townhouse", "apartment", "land_build"] },
+        "propertyValue": { "type": "number" },
+        "depositAvailable": { "type": "number" },
+        "loanAmount": { "type": "number" },
+        "lvr": { "type": "number" },
+        "borrowingPower": { "type": "number" },
+        "monthlyRepayment": { "type": "number" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "interestRate": { "type": "number" },
+        "stampDuty": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "state",
+        "suburb",
+        "propertyType",
+        "propertyValue",
+        "depositAvailable",
+        "loanAmount",
+        "lvr",
+        "borrowingPower",
+        "monthlyRepayment",
+        "productName",
+        "interestRate",
+        "stampDuty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PolicyConfigDoc": {
+      "title": "Policy Config",
+      "description": "Shared organisation credit policy settings editable by admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "apraBufferRate": { "type": "number" },
+        "floorRate": { "type": "number" },
+        "refiBufferRate": { "type": "number" },
+        "creditCardCommitmentPct": { "type": "number" },
+        "otherIncomeShadingPct": { "type": "number" },
+        "maxLvrStandard": { "type": "number" },
+        "dtiPortfolioCapPct": { "type": "number" },
+        "dtiHardDecline": { "type": "number" },
+        "dischargeFeeAud": { "type": "number" },
+        "rateLockFeePct": { "type": "number" },
+        "fhbGuaranteeEnabled": { "type": "boolean" },
+        "hemMultiplier": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "apraBufferRate",
+        "floorRate",
+        "refiBufferRate",
+        "creditCardCommitmentPct",
+        "otherIncomeShadingPct",
+        "maxLvrStandard",
+        "dtiPortfolioCapPct",
+        "dtiHardDecline",
+        "dischargeFeeAud",
+        "rateLockFeePct",
+        "fhbGuaranteeEnabled",
+        "hemMultiplier",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "User workspace profile and RBAC role (no PII)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "UserPrivateInfo" },
+      "description": "Private PII document isolated to owner and admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminMarker" },
+      "description": "Trusted admin UID registry."
+    },
+    "/loanApplications/{appId}": {
+      "schema": { "$ref": "LoanApplication" },
+      "description": "Home loan applications with owner and staff RBAC."
+    },
+    "/loanApplications/{appId}/auditEvents/{eventId}": {
+      "schema": { "$ref": "AuditEvent" },
+      "description": "Immutable 7-year audit log subcollection."
+    },
+    "/loanApplications/{appId}/notifications/{notifId}": {
+      "schema": { "$ref": "CustomerNotification" },
+      "description": "Immutable CO.7 outbound notification log subcollection."
+    },
+    "/savedScenarios/{scenarioId}": {
+      "schema": { "$ref": "SavedScenario" },
+      "description": "Owner-scoped saved borrowing power scenarios."
+    },
+    "/policyConfigs/{configId}": {
+      "schema": { "$ref": "PolicyConfigDoc" },
+      "description": "Shared credit policy parameters."
+    }
+  }
+}

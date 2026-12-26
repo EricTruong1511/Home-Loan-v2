@@ -1,0 +1,744 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_EricHomeLoan"
+                  targetNamespace="https://erictruong1511.github.io/Home-Loan-v2/bpmn">
+  <bpmn:collaboration id="Collaboration_EricHome">
+    <bpmn:participant id="Participant_EricHome" name="Eric Home — Australian Home Loan Origination (BIAN 9.0 Aligned)" processRef="Process_HomeLoanOrigination" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_HomeLoanOrigination" name="AU Home Loan Origination &amp; Fulfillment" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Main">
+      <bpmn:lane id="lane-customer" name="Customer / Broker">
+        <bpmn:flowNodeRef>ev-start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-broker-submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-adhoc-upload</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-offer-esign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-modify-request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-modify-esign</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane-banker" name="Banker / Specialist">
+        <bpmn:flowNodeRef>task-cis-capture</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-ocr-review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-adhoc-request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-rate-lock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-rate-lock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-lock-expiry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-modify-type</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-modify-apply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ev-modified</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane-ai" name="Workflow &amp; AI Services">
+        <bpmn:flowNodeRef>task-ai-ocr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-parallel-fork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-copilot-memo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-rate-lock-renew</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-modify-assess</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane-collateral" name="Collateral &amp; FinCrime">
+        <bpmn:flowNodeRef>task-dvs-aml</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-avm-order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-val-check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-panel-val</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-fast-refi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-discharge-title</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane-credit" name="Credit Engine &amp; Assessor">
+        <bpmn:flowNodeRef>task-bureau</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-decision-engine</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-credit-signoff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-decision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-decline-notice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ev-decline</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-payout-quote</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane-settlement" name="Settlements &amp; Core">
+        <bpmn:flowNodeRef>task-core-provision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-fulfill-type</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-pexa-ws</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-rtgs-disburse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-lifecycle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ev-end</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-close-request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-close-clear</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-close-accounts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ev-closed</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="ev-start" name="Home Loan Enquiry Received">
+      <bpmn:documentation>Customer enquiry via banker desk or accredited broker lodgement via ApplyOnline / LIXI 2.2 package. | BIAN 9.0: eBranch Operations / Financial Gateway | Caps: CAP-01, CAP-02 | Compliance: REG-07, REG-17 | SLA: Instant trigger</bpmn:documentation>
+      <bpmn:outgoing>flow-1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="task-broker-submit" name="Submit Application &amp; CDR Consent">
+      <bpmn:documentation>Capture privacy collection notice (A.10), explicit 90-day CDR bank feed consent, and upload payslips, NOA, or Contract of Sale (CO.1). | BIAN 9.0: Party Authentication / Document Services | Caps: A.10, CO.1, A.17 | Compliance: REG-07, REG-17, REG-18 | SLA: &lt; 10 min customer action</bpmn:documentation>
+      <bpmn:incoming>flow-1</bpmn:incoming>
+      <bpmn:outgoing>flow-2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="task-cis-capture" name="CIS Lookup, Splits &amp; Securities">
+      <bpmn:documentation>Pre-fill existing customer CIS profile, flag Banking Code 2025 vulnerability needs, structure multi-tranche splits, and link collateral properties. | BIAN 9.0: Party Reference Data Directory / Product Directory | Caps: CAP-01, CAP-04, CAP-08, CAP-09, CAP-10, CAP-18 | Compliance: REG-08, REG-09, REG-12, REG-20, REG-21 | SLA: &lt; 4 min banker intake</bpmn:documentation>
+      <bpmn:incoming>flow-2</bpmn:incoming>
+      <bpmn:outgoing>flow-3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-ai-ocr" name="AI OCR Extraction &amp; Tamper Screen">
+      <bpmn:documentation>Scan, classify &amp; index uploaded docs to SRE checklists (A.18), extract income/contract fields with confidence scores (CO.12), and screen PDFs for tampering. | BIAN 9.0: Document Services / Fraud Evaluation | Caps: A.18, CO.12, AV.1 | Compliance: REG-16, REG-22 | SLA: &lt; 8s per document</bpmn:documentation>
+      <bpmn:incoming>flow-3</bpmn:incoming>
+      <bpmn:outgoing>flow-4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="task-ocr-review" name="Human Review &amp; Accept OCR Fields">
+      <bpmn:documentation>Mandatory human-in-the-loop verification: banker reviews, overrides low-confidence values, and applies verified income/contract fields (A.18, CO.12). | BIAN 9.0: Document Services / Customer Offer | Caps: A.18, CO.12 | Compliance: REG-06, REG-22 | SLA: &lt; 5 min review</bpmn:documentation>
+      <bpmn:incoming>flow-4</bpmn:incoming>
+      <bpmn:outgoing>flow-5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="gw-parallel-fork" name="Fork Parallel Verification">
+      <bpmn:documentation>Launches KYC/AML, Credit Bureau (CCR), and Collateral Valuation checks in parallel to minimise time-to-decision. | BIAN 9.0: Customer Offer | Caps: CAP-14, CAP-15, CAP-19 | Compliance: REG-03, REG-15 | SLA: Orchestration &lt; 100ms</bpmn:documentation>
+      <bpmn:incoming>flow-5</bpmn:incoming>
+      <bpmn:outgoing>flow-6</bpmn:outgoing>
+      <bpmn:outgoing>flow-7</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="task-dvs-aml" name="DVS Identity, AML/CTF &amp; UBO">
+      <bpmn:documentation>Verify customer identity via DVS + biometric liveness check, screen PEP/sanctions, capture &gt;=25% beneficial ownership for trusts/companies, and check Source of Funds. | BIAN 9.0: Party Lifecycle Management | Caps: CAP-14 | Compliance: REG-15, REG-16 | SLA: &lt; 5s STP (manual if mismatch)</bpmn:documentation>
+      <bpmn:incoming>flow-6</bpmn:incoming>
+      <bpmn:outgoing>flow-8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="task-avm-order" name="Order AVM &amp; Title Search">
+      <bpmn:documentation>Request automated valuation and electronic land title search per security property, checking postcode/high-density LVR rules. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-19, CAP-20 | Compliance: REG-03 | SLA: AVM &lt; 4s</bpmn:documentation>
+      <bpmn:incoming>flow-8</bpmn:incoming>
+      <bpmn:outgoing>flow-9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-val-check" name="LVR &lt;= 80% &amp; High Confidence?">
+      <bpmn:documentation>If LVR &gt; 80%, AVM confidence is low, or high-risk postcode applies, escalate to a full panel valuation via ValEx. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-19 | Compliance: REG-03 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
+      <bpmn:incoming>flow-9</bpmn:incoming>
+      <bpmn:outgoing>flow-10</bpmn:outgoing>
+      <bpmn:outgoing>flow-11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="task-panel-val" name="Full Panel Valuation &amp; ILA">
+      <bpmn:documentation>Coordinate desktop/full kerbside panel valuation inspection and, where applicable, guarantor face-to-face meeting / Independent Legal Advice. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-17, CAP-19 | Compliance: REG-03, REG-13 | SLA: 2–5 business days</bpmn:documentation>
+      <bpmn:incoming>flow-10</bpmn:incoming>
+      <bpmn:outgoing>flow-12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-bureau" name="Equifax CCR &amp; Liability Check">
+      <bpmn:documentation>Retrieve credit score and 24-month Comprehensive Credit Reporting conduct history; reconcile undisclosed credit cards or BNPL facilities. | BIAN 9.0: Customer Credit Rating | Caps: CAP-15 | Compliance: REG-06, REG-17 | SLA: &lt; 3s bureau SLA</bpmn:documentation>
+      <bpmn:incoming>flow-7</bpmn:incoming>
+      <bpmn:outgoing>flow-13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="task-decision-engine" name="APRA Serviceability &amp; DTI Engine">
+      <bpmn:documentation>Evaluate FY2025-26 tax, HEM floor, 3.8% CC shading, &gt;=3.0% APRA buffer, LVR caps, and rolling 20% portfolio limit on DTI &gt;= 6x lending. | BIAN 9.0: Credit Management | Caps: CAP-12, CAP-13 | Compliance: REG-01, REG-02, REG-03 | SLA: &lt; 250ms decision eval</bpmn:documentation>
+      <bpmn:incoming>flow-13</bpmn:incoming>
+      <bpmn:outgoing>flow-14</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:serviceTask id="task-copilot-memo" name="Credit Copilot Memo Synthesis">
+      <bpmn:documentation>Synthesize structured draft Credit Assessment Memo detailing surplus, HEM variance, DTI ratio, exceptions, and suggested approval conditions. | BIAN 9.0: Credit Risk Models | Caps: CAP-07 | Compliance: REG-06, REG-22 | SLA: &lt; 4s memo draft</bpmn:documentation>
+      <bpmn:incoming>flow-11</bpmn:incoming>
+      <bpmn:incoming>flow-12</bpmn:incoming>
+      <bpmn:incoming>flow-14</bpmn:incoming>
+      <bpmn:incoming>flow-adhoc-3</bpmn:incoming>
+      <bpmn:outgoing>flow-15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="task-credit-signoff" name="Delegated Credit Assessment">
+      <bpmn:documentation>Review Copilot memo, valuation report, AML status, and responsible lending evidence before making final Approve / Refer / Decline decision. | BIAN 9.0: Credit Management / Regulatory Compliance | Caps: CAP-13, CAP-16 | Compliance: REG-02, REG-06, REG-22 | SLA: &lt; 24 hrs conditional approval (90-day expiry)</bpmn:documentation>
+      <bpmn:incoming>flow-15</bpmn:incoming>
+      <bpmn:outgoing>flow-16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw-decision" name="Credit Decision?">
+      <bpmn:documentation>Exclusive gateway routing approved loans to Fulfillment, missing-evidence deals to the Ad-hoc Document loop, or declined applications to compliant IDR/AFCA adverse-action notice. | BIAN 9.0: Credit Management | Caps: AV.10, CO.4 | Compliance: REG-06, REG-11 | SLA: Immediate routing</bpmn:documentation>
+      <bpmn:incoming>flow-16</bpmn:incoming>
+      <bpmn:outgoing>flow-adhoc-1</bpmn:outgoing>
+      <bpmn:outgoing>flow-17</bpmn:outgoing>
+      <bpmn:outgoing>flow-18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="task-adhoc-request" name="Request Ad-hoc Doc &amp; Notify">
+      <bpmn:documentation>Create targeted missing-document request (e.g., latest payslip, bank statement, gift letter, or updated insurance) via CO.4 and send instant SMS, email, and portal alert with secure upload link (CO.7). | BIAN 9.0: Correspondence / Document Services | Caps: CO.4, CO.7, CO.10, CO.11 | Compliance: REG-06, REG-17 | SLA: Instant SMS / email</bpmn:documentation>
+      <bpmn:incoming>flow-adhoc-1</bpmn:incoming>
+      <bpmn:outgoing>flow-adhoc-2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="task-adhoc-upload" name="Customer Upload Ad-hoc Doc">
+      <bpmn:documentation>Customer or broker uploads requested supporting evidence through secure portal link (CO.1). Document is automatically re-scanned, classified, and indexed to the SRE checklist (A.18) before re-drafting the Credit Copilot memo. | BIAN 9.0: Document Services / Document Library | Caps: CO.1, CO.4, A.18, CO.12 | Compliance: REG-07, REG-17, REG-22 | SLA: &lt; 48 hrs customer upload</bpmn:documentation>
+      <bpmn:incoming>flow-adhoc-2</bpmn:incoming>
+      <bpmn:outgoing>flow-adhoc-3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-decline-notice" name="Issue Decline &amp; IDR/AFCA Notice">
+      <bpmn:documentation>Generate compliant adverse-action letter (A.9) stating principal non-AML credit reasons, Internal Dispute Resolution (IDR) contact, and free AFCA escalation rights. Send via SMS/email (CO.7) and record immutable 7-year audit event (CO.11). | BIAN 9.0: Correspondence / Regulatory Compliance | Caps: A.9, CO.7, CO.11, AV.10 | Compliance: REG-11, REG-16 | SLA: Within 24 hrs</bpmn:documentation>
+      <bpmn:incoming>flow-17</bpmn:incoming>
+      <bpmn:outgoing>flow-17b</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="ev-decline" name="Declined (Closed &amp; Archived)">
+      <bpmn:documentation>Application closed and archived for 7 years with decline notice sent, credit decision evidence locked, and free AFCA dispute pathway disclosed. | BIAN 9.0: Regulatory Compliance | Caps: AV.10, CO.11 | Compliance: REG-11, REG-16 | SLA: Closed within 24 hrs</bpmn:documentation>
+      <bpmn:incoming>flow-17b</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="task-offer-esign" name="Generate Offer &amp; Execute e-Sign">
+      <bpmn:documentation>Generate NCCP-compliant offer pack, Key Fact Sheet &amp; mortgage instrument (A.9), send via e-Sign &amp; SMS/email alerts (CO.7), collect ad-hoc docs (CO.4), and archive executed PDFs (S.1). | BIAN 9.0: Document Services / Correspondence / Document Library | Caps: A.9, S.1, CO.4, CO.7 | Compliance: REG-10, REG-21 | SLA: &lt; 24 hr offer-to-signed</bpmn:documentation>
+      <bpmn:incoming>flow-18</bpmn:incoming>
+      <bpmn:outgoing>flow-19a</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-core-provision" name="Provision Splits &amp; 100% Offset">
+      <bpmn:documentation>Create core banking BSB/account numbers for every split tranche, link 100% offset accounts, and schedule direct debit repayment mandates. | BIAN 9.0: Mortgage Loan / Current Account | Caps: S.3, S.7 | Compliance: REG-04 | SLA: &lt; 5 min post-signing</bpmn:documentation>
+      <bpmn:incoming>flow-19b</bpmn:incoming>
+      <bpmn:outgoing>flow-20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-fulfill-type" name="Fast Refinance Eligible?">
+      <bpmn:documentation>Routes eligible external refinances onto the FASTRefi shortcut (title insurance + payout undertaking), while purchases and non-eligible refinances proceed through standard PEXA workspace settlement. | BIAN 9.0: Collateral Allocation Management | Caps: S.6, S.9 | Compliance: REG-19, REG-20 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
+      <bpmn:incoming>flow-20</bpmn:incoming>
+      <bpmn:outgoing>flow-refi-1</bpmn:outgoing>
+      <bpmn:outgoing>flow-20b</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="task-fast-refi" name="FASTRefi Payout &amp; Title Insurance">
+      <bpmn:documentation>Fast-track external refinance using title insurance and payout undertaking (skipping purchase Contract of Sale &amp; stamp duty wait). Notifies customer/broker (CO.7) and runs outgoing bank mortgage discharge in parallel. | BIAN 9.0: Collateral Asset Administration / Correspondence | Caps: S.6, S.9, S.11, CO.7 | Compliance: REG-19, REG-20 | SLA: 5–10 business days</bpmn:documentation>
+      <bpmn:incoming>flow-refi-1</bpmn:incoming>
+      <bpmn:outgoing>flow-refi-2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="task-pexa-ws" name="PEXA Workspace, LMI &amp; Insurance">
+      <bpmn:documentation>Link conveyancer inside PEXA workspace, verify Certificate of Insurance noting lender interest, clear LMI / First Home Guarantee, and lock funds-to-complete. | BIAN 9.0: Collateral Allocation Management / Financial Gateway | Caps: S.4, S.5, S.9 | Compliance: REG-19, REG-20, REG-21 | SLA: &gt; 98% on-time settlement</bpmn:documentation>
+      <bpmn:incoming>flow-20b</bpmn:incoming>
+      <bpmn:outgoing>flow-21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-rtgs-disburse" name="RTGS Disbursement &amp; ARS 223 Log">
+      <bpmn:documentation>Execute atomic settlement-day disbursement (vendor, outgoing lender, state duty, LMI), send settlement SMS/email confirmation (CO.7), and log settled facility into the 7-year immutable APRA ARS 223 ledger. | BIAN 9.0: Payment Execution / Regulatory Compliance | Caps: S.11, CO.7, CO.11 | Compliance: REG-02, REG-04, REG-05, REG-20 | SLA: Zero settlement variance</bpmn:documentation>
+      <bpmn:incoming>flow-lock-3</bpmn:incoming>
+      <bpmn:incoming>flow-refi-2</bpmn:incoming>
+      <bpmn:incoming>flow-21</bpmn:incoming>
+      <bpmn:outgoing>flow-22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-rate-lock" name="Fixed Rate Lock Requested?">
+      <bpmn:documentation>Checks whether the borrower selected an optional 90-day Rate Lock on Fixed 2yr/3yr splits before settlement. | BIAN 9.0: Mortgage Loan / Product Directory | Caps: A.7, A.9 | Compliance: REG-04, REG-10 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
+      <bpmn:incoming>flow-19a</bpmn:incoming>
+      <bpmn:outgoing>flow-19b</bpmn:outgoing>
+      <bpmn:outgoing>flow-lock-1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="task-rate-lock" name="Apply 90-Day Rate Lock &amp; Fee">
+      <bpmn:documentation>Locks today’s fixed interest rate for 90 days on Fixed 2yr/3yr splits (configurable: NAB 0.15% rounded $10 deducted at drawdown with lower-of locked vs. settlement rate, or CBA $750 flat/account requiring signed Contract of Sale &amp; keeping locked rate). Excludes mid-term rollovers &amp; pre-approval Home Seekers (CBA). Issues Rate Lock Certificate (A.9), notifies via SMS &amp; email (CO.7), and logs expiry (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: A.7, A.9, CO.7, CO.11 | Compliance: REG-04, REG-10, REG-11 | SLA: &lt; 5 min instant lock</bpmn:documentation>
+      <bpmn:incoming>flow-lock-1</bpmn:incoming>
+      <bpmn:incoming>flow-lock-renew</bpmn:incoming>
+      <bpmn:outgoing>flow-lock-2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-lock-expiry" name="Rate Lock Valid at Settlement?">
+      <bpmn:documentation>Confirms settlement falls inside the 90-day lock window. Expired locks route to re-lock or prevailing fixed rate before funding. | BIAN 9.0: Mortgage Loan | Caps: A.7, CO.7 | Compliance: REG-10, REG-11 | SLA: Checked T-14 days</bpmn:documentation>
+      <bpmn:incoming>flow-lock-2</bpmn:incoming>
+      <bpmn:outgoing>flow-lock-3</bpmn:outgoing>
+      <bpmn:outgoing>flow-lock-exp</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="task-rate-lock-renew" name="Expiry Alert &amp; Re-Lock Decision">
+      <bpmn:documentation>Sends 14-day pre-expiry reminder (CO.7) when settlement delays near Day 90. Customer chooses to extend with a new 90-day lock (re-priced rate &amp; fee) or settle at prevailing fixed rate. | BIAN 9.0: Correspondence / Mortgage Loan | Caps: A.7, A.9, CO.7, CO.11 | Compliance: REG-10, REG-11 | SLA: Alert at Day 76</bpmn:documentation>
+      <bpmn:incoming>flow-lock-exp</bpmn:incoming>
+      <bpmn:outgoing>flow-lock-renew</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw-lifecycle" name="Post-Settlement Action?">
+      <bpmn:documentation>Settled loans enter active servicing; customers may later stay active, request a home loan modification (rate/split/top-up), or close &amp; discharge the loan. | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7 | Compliance: REG-11, REG-13 | SLA: Lifecycle trigger</bpmn:documentation>
+      <bpmn:incoming>flow-22</bpmn:incoming>
+      <bpmn:outgoing>flow-23</bpmn:outgoing>
+      <bpmn:outgoing>flow-mod-1</bpmn:outgoing>
+      <bpmn:outgoing>flow-close-1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="ev-end" name="Loan Settled &amp; Active Servicing">
+      <bpmn:documentation>Loan active on core banking with welcome pack sent (CO.7), broker commission scheduled (S.10), and ongoing Banking Code hardship monitoring enabled. | BIAN 9.0: Mortgage Loan | Caps: S.7, S.10, CO.7 | Compliance: REG-11, REG-13 | SLA: E2E &lt; 3 bus. days unconditional</bpmn:documentation>
+      <bpmn:incoming>flow-23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="task-modify-request" name="Request Home Loan Modification">
+      <bpmn:documentation>Customer or broker submits a home loan variation request: rate/product switch, P&amp;I ↔ IO change, term/split adjustment, 100% offset link, top-up increase, or security swap. Sends instant acknowledgement (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-07, REG-17 | SLA: &lt; 5 min portal submit</bpmn:documentation>
+      <bpmn:incoming>flow-mod-1</bpmn:incoming>
+      <bpmn:outgoing>flow-mod-2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw-modify-type" name="Credit Change / Top-up?">
+      <bpmn:documentation>Routes simple non-credit variations (rate switch, self-serve split for ≤ 2 borrowers, offset; $50 switch fee benchmark on digital-only loans) directly to variation offer &amp; e-Sign, while material credit changes (top-up increase, IO extension, guarantor/security swap, or &gt; 2 borrowers) require credit &amp; LVR reassessment. | BIAN 9.0: Credit Management / Mortgage Loan | Caps: AV.10, S.7 | Compliance: REG-01, REG-06 | SLA: Rule eval &lt; 100ms</bpmn:documentation>
+      <bpmn:incoming>flow-mod-2</bpmn:incoming>
+      <bpmn:outgoing>flow-mod-3a</bpmn:outgoing>
+      <bpmn:outgoing>flow-mod-3b</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="task-modify-assess" name="Credit &amp; LVR Reassessment">
+      <bpmn:documentation>Re-run APRA serviceability buffer, HEM benchmark, and updated property valuation/LVR checks for top-ups, IO switches, or security changes. Escalates exceptions to Credit Officer and triggers CO.4 ad-hoc doc request if evidence is stale. | BIAN 9.0: Credit Management / Collateral Asset Administration | Caps: AV.10, AV.14, CO.4, CO.9 | Compliance: REG-01, REG-02, REG-03, REG-06 | SLA: &lt; 24 hrs reassessment</bpmn:documentation>
+      <bpmn:incoming>flow-mod-3b</bpmn:incoming>
+      <bpmn:outgoing>flow-mod-4</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:userTask id="task-modify-esign" name="Variation Offer &amp; e-Sign">
+      <bpmn:documentation>Generate NCCP-compliant loan variation contract &amp; updated repayment schedule (A.9), deliver via e-Sign with SMS/email notification (CO.7), and archive signed variation PDF (S.1). | BIAN 9.0: Document Services / Correspondence | Caps: A.9, S.1, CO.7 | Compliance: REG-10, REG-21 | SLA: &lt; 24 hr customer e-Sign</bpmn:documentation>
+      <bpmn:incoming>flow-mod-3a</bpmn:incoming>
+      <bpmn:incoming>flow-mod-4</bpmn:incoming>
+      <bpmn:outgoing>flow-mod-5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-modify-apply" name="Apply Core Changes &amp; Notify">
+      <bpmn:documentation>Apply updated rate, repayment type, term, splits, offset linkage, or top-up limit in core banking (S.7). Send confirmation alert with new repayment date (CO.7) and record immutable audit trail (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: S.7, CO.7, CO.11 | Compliance: REG-04, REG-11 | SLA: &lt; 5 min effective update</bpmn:documentation>
+      <bpmn:incoming>flow-mod-5</bpmn:incoming>
+      <bpmn:outgoing>flow-mod-6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="ev-modified" name="Loan Modified &amp; Active">
+      <bpmn:documentation>Updated loan terms are live on core banking, signed variation archived, and customer/broker notified of the new schedule. | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7, CO.11 | Compliance: REG-11, REG-13 | SLA: Live &amp; confirmed</bpmn:documentation>
+      <bpmn:incoming>flow-mod-6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="task-close-request" name="Payout &amp; Discharge Request">
+      <bpmn:documentation>Customer, conveyancer, or refinancing lender submits a loan closure/discharge authority. Verifies borrower ID, checks linked offset/redraw accounts, and sends instant acknowledgement (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-11, REG-17 | SLA: &lt; 1 bus. day ack</bpmn:documentation>
+      <bpmn:incoming>flow-close-1</bpmn:incoming>
+      <bpmn:outgoing>flow-close-2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="task-payout-quote" name="Calculate Payout &amp; Break Fee">
+      <bpmn:documentation>Calculate exact principal balance, daily accrued interest, $350 standard mortgage discharge fee / OFI buffer, and any fixed-rate break costs / Early Repayment Adjustment (ERA above $10,000/yr extra repayments, A.7). Generate payout statement (A.9) valid 7–14 days and notify borrower/solicitor (CO.7). | BIAN 9.0: Mortgage Loan / Document Services | Caps: A.7, A.9, CO.7 | Compliance: REG-04, REG-11 | SLA: &lt; 2 bus. days quote</bpmn:documentation>
+      <bpmn:incoming>flow-close-2</bpmn:incoming>
+      <bpmn:incoming>flow-close-requote</bpmn:incoming>
+      <bpmn:outgoing>flow-close-3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-close-clear" name="Payout Funds Cleared?">
+      <bpmn:documentation>Verifies final cleared funds match the valid payout quote. Shortfalls or expired quotes loop back to refresh the payout figure and notify the customer/solicitor. | BIAN 9.0: Payment Execution | Caps: S.11, CO.7 | Compliance: REG-04, REG-11 | SLA: Same-day reconciliation</bpmn:documentation>
+      <bpmn:incoming>flow-close-3</bpmn:incoming>
+      <bpmn:outgoing>flow-close-requote</bpmn:outgoing>
+      <bpmn:outgoing>flow-close-4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="task-discharge-title" name="Mortgage Discharge &amp; Title Release">
+      <bpmn:documentation>Lodge electronic Discharge of Mortgage via PEXA / Land Registry, release collateral security linkage (S.6), cancel lender-noted insurance interest, and notify customer &amp; conveyancer (CO.7). | BIAN 9.0: Collateral Allocation Management / Correspondence | Caps: S.6, S.9, CO.7 | Compliance: REG-19, REG-20 | SLA: ≤ 10 bus. days</bpmn:documentation>
+      <bpmn:incoming>flow-close-4</bpmn:incoming>
+      <bpmn:outgoing>flow-close-5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="task-close-accounts" name="Close Loan, Offset &amp; Archive">
+      <bpmn:documentation>Zero loan balance, cancel direct debits, close or unlink 100% offset accounts (S.7), issue final Closure Confirmation Letter (CO.7), and seal immutable 7-year APRA/NCCP records (CO.11). | BIAN 9.0: Mortgage Loan / Regulatory Compliance | Caps: S.7, CO.7, CO.11 | Compliance: REG-04, REG-05, REG-11 | SLA: Same day post-discharge</bpmn:documentation>
+      <bpmn:incoming>flow-close-5</bpmn:incoming>
+      <bpmn:outgoing>flow-close-6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="ev-closed" name="Loan Closed &amp; Discharged">
+      <bpmn:documentation>Home loan fully paid off, mortgage discharged on title, offset/direct debits closed, and 7-year compliance archive locked. | BIAN 9.0: Mortgage Loan / Regulatory Compliance | Caps: S.7, CO.7, CO.11 | Compliance: REG-05, REG-11 | SLA: 7-yr archive locked</bpmn:documentation>
+      <bpmn:incoming>flow-close-6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow-1" sourceRef="ev-start" targetRef="task-broker-submit" />
+    <bpmn:sequenceFlow id="flow-2" sourceRef="task-broker-submit" targetRef="task-cis-capture" />
+    <bpmn:sequenceFlow id="flow-3" sourceRef="task-cis-capture" targetRef="task-ai-ocr" />
+    <bpmn:sequenceFlow id="flow-4" sourceRef="task-ai-ocr" targetRef="task-ocr-review" />
+    <bpmn:sequenceFlow id="flow-5" sourceRef="task-ocr-review" targetRef="gw-parallel-fork" />
+    <bpmn:sequenceFlow id="flow-6" name="KYC / AML" sourceRef="gw-parallel-fork" targetRef="task-dvs-aml" />
+    <bpmn:sequenceFlow id="flow-7" name="Bureau" sourceRef="gw-parallel-fork" targetRef="task-bureau" />
+    <bpmn:sequenceFlow id="flow-8" sourceRef="task-dvs-aml" targetRef="task-avm-order" />
+    <bpmn:sequenceFlow id="flow-9" sourceRef="task-avm-order" targetRef="gw-val-check" />
+    <bpmn:sequenceFlow id="flow-10" name="No / &gt;80%" sourceRef="gw-val-check" targetRef="task-panel-val" />
+    <bpmn:sequenceFlow id="flow-11" name="Yes" sourceRef="gw-val-check" targetRef="task-copilot-memo" />
+    <bpmn:sequenceFlow id="flow-12" sourceRef="task-panel-val" targetRef="task-copilot-memo" />
+    <bpmn:sequenceFlow id="flow-13" sourceRef="task-bureau" targetRef="task-decision-engine" />
+    <bpmn:sequenceFlow id="flow-14" sourceRef="task-decision-engine" targetRef="task-copilot-memo" />
+    <bpmn:sequenceFlow id="flow-15" sourceRef="task-copilot-memo" targetRef="task-credit-signoff" />
+    <bpmn:sequenceFlow id="flow-16" sourceRef="task-credit-signoff" targetRef="gw-decision" />
+    <bpmn:sequenceFlow id="flow-adhoc-1" name="Info needed" sourceRef="gw-decision" targetRef="task-adhoc-request" />
+    <bpmn:sequenceFlow id="flow-adhoc-2" sourceRef="task-adhoc-request" targetRef="task-adhoc-upload" />
+    <bpmn:sequenceFlow id="flow-adhoc-3" name="Re-index &amp; review" sourceRef="task-adhoc-upload" targetRef="task-copilot-memo" />
+    <bpmn:sequenceFlow id="flow-17" name="Decline" sourceRef="gw-decision" targetRef="task-decline-notice" />
+    <bpmn:sequenceFlow id="flow-17b" sourceRef="task-decline-notice" targetRef="ev-decline" />
+    <bpmn:sequenceFlow id="flow-18" name="Approved" sourceRef="gw-decision" targetRef="task-offer-esign" />
+    <bpmn:sequenceFlow id="flow-19a" name="e-Signed · CO.7" sourceRef="task-offer-esign" targetRef="gw-rate-lock" />
+    <bpmn:sequenceFlow id="flow-19b" name="No / Variable" sourceRef="gw-rate-lock" targetRef="task-core-provision" />
+    <bpmn:sequenceFlow id="flow-lock-1" name="Fixed + Lock" sourceRef="gw-rate-lock" targetRef="task-rate-lock" />
+    <bpmn:sequenceFlow id="flow-lock-2" sourceRef="task-rate-lock" targetRef="gw-lock-expiry" />
+    <bpmn:sequenceFlow id="flow-lock-3" name="Valid (≤90d)" sourceRef="gw-lock-expiry" targetRef="task-rtgs-disburse" />
+    <bpmn:sequenceFlow id="flow-lock-exp" name="Expired" sourceRef="gw-lock-expiry" targetRef="task-rate-lock-renew" />
+    <bpmn:sequenceFlow id="flow-lock-renew" name="Re-lock" sourceRef="task-rate-lock-renew" targetRef="task-rate-lock" />
+    <bpmn:sequenceFlow id="flow-20" sourceRef="task-core-provision" targetRef="gw-fulfill-type" />
+    <bpmn:sequenceFlow id="flow-refi-1" name="Fast Refi" sourceRef="gw-fulfill-type" targetRef="task-fast-refi" />
+    <bpmn:sequenceFlow id="flow-refi-2" name="Payout &amp; title OK" sourceRef="task-fast-refi" targetRef="task-rtgs-disburse" />
+    <bpmn:sequenceFlow id="flow-20b" name="Standard" sourceRef="gw-fulfill-type" targetRef="task-pexa-ws" />
+    <bpmn:sequenceFlow id="flow-21" sourceRef="task-pexa-ws" targetRef="task-rtgs-disburse" />
+    <bpmn:sequenceFlow id="flow-22" sourceRef="task-rtgs-disburse" targetRef="gw-lifecycle" />
+    <bpmn:sequenceFlow id="flow-23" name="Active" sourceRef="gw-lifecycle" targetRef="ev-end" />
+    <bpmn:sequenceFlow id="flow-mod-1" name="Modify Loan" sourceRef="gw-lifecycle" targetRef="task-modify-request" />
+    <bpmn:sequenceFlow id="flow-mod-2" sourceRef="task-modify-request" targetRef="gw-modify-type" />
+    <bpmn:sequenceFlow id="flow-mod-3a" name="No (rate / split)" sourceRef="gw-modify-type" targetRef="task-modify-esign" />
+    <bpmn:sequenceFlow id="flow-mod-3b" name="Yes (top-up)" sourceRef="gw-modify-type" targetRef="task-modify-assess" />
+    <bpmn:sequenceFlow id="flow-mod-4" name="Approved" sourceRef="task-modify-assess" targetRef="task-modify-esign" />
+    <bpmn:sequenceFlow id="flow-mod-5" sourceRef="task-modify-esign" targetRef="task-modify-apply" />
+    <bpmn:sequenceFlow id="flow-mod-6" sourceRef="task-modify-apply" targetRef="ev-modified" />
+    <bpmn:sequenceFlow id="flow-close-1" name="Close / Payout" sourceRef="gw-lifecycle" targetRef="task-close-request" />
+    <bpmn:sequenceFlow id="flow-close-2" sourceRef="task-close-request" targetRef="task-payout-quote" />
+    <bpmn:sequenceFlow id="flow-close-3" sourceRef="task-payout-quote" targetRef="gw-close-clear" />
+    <bpmn:sequenceFlow id="flow-close-requote" name="Shortfall / Re-quote" sourceRef="gw-close-clear" targetRef="task-payout-quote" />
+    <bpmn:sequenceFlow id="flow-close-4" name="Cleared" sourceRef="gw-close-clear" targetRef="task-discharge-title" />
+    <bpmn:sequenceFlow id="flow-close-5" name="Title released" sourceRef="task-discharge-title" targetRef="task-close-accounts" />
+    <bpmn:sequenceFlow id="flow-close-6" sourceRef="task-close-accounts" targetRef="ev-closed" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_EricHome">
+    <bpmndi:BPMNPlane id="BPMNPlane_EricHome" bpmnElement="Collaboration_EricHome">
+      <bpmndi:BPMNShape id="Participant_EricHome_di" bpmnElement="Participant_EricHome" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="3800" height="756" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-customer_di" bpmnElement="lane-customer" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-banker_di" bpmnElement="lane-banker" isHorizontal="true">
+        <dc:Bounds x="30" y="126" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-ai_di" bpmnElement="lane-ai" isHorizontal="true">
+        <dc:Bounds x="30" y="252" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-collateral_di" bpmnElement="lane-collateral" isHorizontal="true">
+        <dc:Bounds x="30" y="378" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-credit_di" bpmnElement="lane-credit" isHorizontal="true">
+        <dc:Bounds x="30" y="504" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane-settlement_di" bpmnElement="lane-settlement" isHorizontal="true">
+        <dc:Bounds x="30" y="630" width="3770" height="126" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ev-start_di" bpmnElement="ev-start">
+        <dc:Bounds x="205" y="46" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-broker-submit_di" bpmnElement="task-broker-submit">
+        <dc:Bounds x="280" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-cis-capture_di" bpmnElement="task-cis-capture">
+        <dc:Bounds x="448" y="159" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-ai-ocr_di" bpmnElement="task-ai-ocr">
+        <dc:Bounds x="616" y="285" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-ocr-review_di" bpmnElement="task-ocr-review">
+        <dc:Bounds x="758" y="159" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-parallel-fork_di" bpmnElement="gw-parallel-fork">
+        <dc:Bounds x="928" y="293" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-dvs-aml_di" bpmnElement="task-dvs-aml">
+        <dc:Bounds x="1018" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-avm-order_di" bpmnElement="task-avm-order">
+        <dc:Bounds x="1170" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-val-check_di" bpmnElement="gw-val-check">
+        <dc:Bounds x="1326" y="419" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-panel-val_di" bpmnElement="task-panel-val">
+        <dc:Bounds x="1408" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-bureau_di" bpmnElement="task-bureau">
+        <dc:Bounds x="1018" y="537" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-decision-engine_di" bpmnElement="task-decision-engine">
+        <dc:Bounds x="1170" y="537" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-copilot-memo_di" bpmnElement="task-copilot-memo">
+        <dc:Bounds x="1300" y="285" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-credit-signoff_di" bpmnElement="task-credit-signoff">
+        <dc:Bounds x="1468" y="537" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-decision_di" bpmnElement="gw-decision">
+        <dc:Bounds x="1628" y="545" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-adhoc-request_di" bpmnElement="task-adhoc-request">
+        <dc:Bounds x="1456" y="159" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-adhoc-upload_di" bpmnElement="task-adhoc-upload">
+        <dc:Bounds x="1300" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-decline-notice_di" bpmnElement="task-decline-notice">
+        <dc:Bounds x="1732" y="537" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ev-decline_di" bpmnElement="ev-decline">
+        <dc:Bounds x="1900" y="550" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-offer-esign_di" bpmnElement="task-offer-esign">
+        <dc:Bounds x="2004" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-core-provision_di" bpmnElement="task-core-provision">
+        <dc:Bounds x="2004" y="663" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-fulfill-type_di" bpmnElement="gw-fulfill-type">
+        <dc:Bounds x="2178" y="671" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-fast-refi_di" bpmnElement="task-fast-refi">
+        <dc:Bounds x="2292" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-pexa-ws_di" bpmnElement="task-pexa-ws">
+        <dc:Bounds x="2292" y="663" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-rtgs-disburse_di" bpmnElement="task-rtgs-disburse">
+        <dc:Bounds x="2472" y="663" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-rate-lock_di" bpmnElement="gw-rate-lock">
+        <dc:Bounds x="2046" y="167" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-rate-lock_di" bpmnElement="task-rate-lock">
+        <dc:Bounds x="2170" y="159" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-lock-expiry_di" bpmnElement="gw-lock-expiry">
+        <dc:Bounds x="2354" y="167" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-rate-lock-renew_di" bpmnElement="task-rate-lock-renew">
+        <dc:Bounds x="2312" y="285" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-lifecycle_di" bpmnElement="gw-lifecycle">
+        <dc:Bounds x="2642" y="671" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ev-end_di" bpmnElement="ev-end">
+        <dc:Bounds x="2738" y="676" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-modify-request_di" bpmnElement="task-modify-request">
+        <dc:Bounds x="2840" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-modify-type_di" bpmnElement="gw-modify-type">
+        <dc:Bounds x="3042" y="167" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-modify-assess_di" bpmnElement="task-modify-assess">
+        <dc:Bounds x="3000" y="285" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-modify-esign_di" bpmnElement="task-modify-esign">
+        <dc:Bounds x="3206" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-modify-apply_di" bpmnElement="task-modify-apply">
+        <dc:Bounds x="3392" y="159" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ev-modified_di" bpmnElement="ev-modified">
+        <dc:Bounds x="3600" y="172" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-close-request_di" bpmnElement="task-close-request">
+        <dc:Bounds x="2840" y="663" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-payout-quote_di" bpmnElement="task-payout-quote">
+        <dc:Bounds x="3000" y="537" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-close-clear_di" bpmnElement="gw-close-clear">
+        <dc:Bounds x="3174" y="671" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-discharge-title_di" bpmnElement="task-discharge-title">
+        <dc:Bounds x="3292" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-close-accounts_di" bpmnElement="task-close-accounts">
+        <dc:Bounds x="3452" y="663" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ev-closed_di" bpmnElement="ev-closed">
+        <dc:Bounds x="3656" y="676" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow-1_di" bpmnElement="flow-1">
+        <di:waypoint x="239" y="63" />
+        <di:waypoint x="280" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-2_di" bpmnElement="flow-2">
+        <di:waypoint x="408" y="63" />
+        <di:waypoint x="428" y="63" />
+        <di:waypoint x="428" y="189" />
+        <di:waypoint x="448" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-3_di" bpmnElement="flow-3">
+        <di:waypoint x="576" y="189" />
+        <di:waypoint x="596" y="189" />
+        <di:waypoint x="596" y="315" />
+        <di:waypoint x="616" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-4_di" bpmnElement="flow-4">
+        <di:waypoint x="744" y="315" />
+        <di:waypoint x="750" y="315" />
+        <di:waypoint x="750" y="189" />
+        <di:waypoint x="758" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-5_di" bpmnElement="flow-5">
+        <di:waypoint x="886" y="189" />
+        <di:waypoint x="950" y="189" />
+        <di:waypoint x="950" y="293" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-6_di" bpmnElement="flow-6">
+        <di:waypoint x="950" y="337" />
+        <di:waypoint x="950" y="441" />
+        <di:waypoint x="1018" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-7_di" bpmnElement="flow-7">
+        <di:waypoint x="950" y="337" />
+        <di:waypoint x="950" y="567" />
+        <di:waypoint x="1018" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-8_di" bpmnElement="flow-8">
+        <di:waypoint x="1146" y="441" />
+        <di:waypoint x="1170" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-9_di" bpmnElement="flow-9">
+        <di:waypoint x="1298" y="441" />
+        <di:waypoint x="1326" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-10_di" bpmnElement="flow-10">
+        <di:waypoint x="1370" y="441" />
+        <di:waypoint x="1408" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-11_di" bpmnElement="flow-11">
+        <di:waypoint x="1348" y="419" />
+        <di:waypoint x="1348" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-12_di" bpmnElement="flow-12">
+        <di:waypoint x="1472" y="411" />
+        <di:waypoint x="1472" y="315" />
+        <di:waypoint x="1428" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-13_di" bpmnElement="flow-13">
+        <di:waypoint x="1146" y="567" />
+        <di:waypoint x="1170" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-14_di" bpmnElement="flow-14">
+        <di:waypoint x="1298" y="567" />
+        <di:waypoint x="1312" y="567" />
+        <di:waypoint x="1312" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-15_di" bpmnElement="flow-15">
+        <di:waypoint x="1428" y="300" />
+        <di:waypoint x="1554" y="300" />
+        <di:waypoint x="1554" y="537" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-16_di" bpmnElement="flow-16">
+        <di:waypoint x="1596" y="567" />
+        <di:waypoint x="1628" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-adhoc-1_di" bpmnElement="flow-adhoc-1">
+        <di:waypoint x="1650" y="545" />
+        <di:waypoint x="1650" y="189" />
+        <di:waypoint x="1584" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-adhoc-2_di" bpmnElement="flow-adhoc-2">
+        <di:waypoint x="1456" y="189" />
+        <di:waypoint x="1442" y="189" />
+        <di:waypoint x="1442" y="63" />
+        <di:waypoint x="1428" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-adhoc-3_di" bpmnElement="flow-adhoc-3">
+        <di:waypoint x="1364" y="93" />
+        <di:waypoint x="1364" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-17_di" bpmnElement="flow-17">
+        <di:waypoint x="1672" y="567" />
+        <di:waypoint x="1732" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-17b_di" bpmnElement="flow-17b">
+        <di:waypoint x="1860" y="567" />
+        <di:waypoint x="1900" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-18_di" bpmnElement="flow-18">
+        <di:waypoint x="1650" y="589" />
+        <di:waypoint x="1650" y="616" />
+        <di:waypoint x="1986" y="616" />
+        <di:waypoint x="1986" y="63" />
+        <di:waypoint x="2004" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-19a_di" bpmnElement="flow-19a">
+        <di:waypoint x="2068" y="93" />
+        <di:waypoint x="2068" y="167" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-19b_di" bpmnElement="flow-19b">
+        <di:waypoint x="2068" y="211" />
+        <di:waypoint x="2068" y="663" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-lock-1_di" bpmnElement="flow-lock-1">
+        <di:waypoint x="2090" y="189" />
+        <di:waypoint x="2170" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-lock-2_di" bpmnElement="flow-lock-2">
+        <di:waypoint x="2298" y="189" />
+        <di:waypoint x="2354" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-lock-3_di" bpmnElement="flow-lock-3">
+        <di:waypoint x="2398" y="189" />
+        <di:waypoint x="2566" y="189" />
+        <di:waypoint x="2566" y="663" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-lock-exp_di" bpmnElement="flow-lock-exp">
+        <di:waypoint x="2376" y="211" />
+        <di:waypoint x="2376" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-lock-renew_di" bpmnElement="flow-lock-renew">
+        <di:waypoint x="2312" y="315" />
+        <di:waypoint x="2234" y="315" />
+        <di:waypoint x="2234" y="219" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-20_di" bpmnElement="flow-20">
+        <di:waypoint x="2132" y="693" />
+        <di:waypoint x="2178" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-refi-1_di" bpmnElement="flow-refi-1">
+        <di:waypoint x="2200" y="671" />
+        <di:waypoint x="2200" y="441" />
+        <di:waypoint x="2292" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-refi-2_di" bpmnElement="flow-refi-2">
+        <di:waypoint x="2420" y="441" />
+        <di:waypoint x="2536" y="441" />
+        <di:waypoint x="2536" y="663" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-20b_di" bpmnElement="flow-20b">
+        <di:waypoint x="2222" y="693" />
+        <di:waypoint x="2292" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-21_di" bpmnElement="flow-21">
+        <di:waypoint x="2420" y="693" />
+        <di:waypoint x="2472" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-22_di" bpmnElement="flow-22">
+        <di:waypoint x="2600" y="693" />
+        <di:waypoint x="2642" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-23_di" bpmnElement="flow-23">
+        <di:waypoint x="2686" y="693" />
+        <di:waypoint x="2738" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-1_di" bpmnElement="flow-mod-1">
+        <di:waypoint x="2664" y="671" />
+        <di:waypoint x="2664" y="63" />
+        <di:waypoint x="2840" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-2_di" bpmnElement="flow-mod-2">
+        <di:waypoint x="2968" y="63" />
+        <di:waypoint x="3005" y="63" />
+        <di:waypoint x="3005" y="189" />
+        <di:waypoint x="3042" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-3a_di" bpmnElement="flow-mod-3a">
+        <di:waypoint x="3086" y="189" />
+        <di:waypoint x="3168" y="189" />
+        <di:waypoint x="3168" y="63" />
+        <di:waypoint x="3206" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-3b_di" bpmnElement="flow-mod-3b">
+        <di:waypoint x="3064" y="211" />
+        <di:waypoint x="3064" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-4_di" bpmnElement="flow-mod-4">
+        <di:waypoint x="3128" y="315" />
+        <di:waypoint x="3270" y="315" />
+        <di:waypoint x="3270" y="93" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-5_di" bpmnElement="flow-mod-5">
+        <di:waypoint x="3334" y="63" />
+        <di:waypoint x="3364" y="63" />
+        <di:waypoint x="3364" y="189" />
+        <di:waypoint x="3392" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-mod-6_di" bpmnElement="flow-mod-6">
+        <di:waypoint x="3520" y="189" />
+        <di:waypoint x="3600" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-1_di" bpmnElement="flow-close-1">
+        <di:waypoint x="2664" y="715" />
+        <di:waypoint x="2664" y="740" />
+        <di:waypoint x="2816" y="740" />
+        <di:waypoint x="2816" y="693" />
+        <di:waypoint x="2840" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-2_di" bpmnElement="flow-close-2">
+        <di:waypoint x="2968" y="693" />
+        <di:waypoint x="2984" y="693" />
+        <di:waypoint x="2984" y="567" />
+        <di:waypoint x="3000" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-3_di" bpmnElement="flow-close-3">
+        <di:waypoint x="3128" y="567" />
+        <di:waypoint x="3152" y="567" />
+        <di:waypoint x="3152" y="693" />
+        <di:waypoint x="3174" y="693" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-requote_di" bpmnElement="flow-close-requote">
+        <di:waypoint x="3196" y="671" />
+        <di:waypoint x="3196" y="567" />
+        <di:waypoint x="3128" y="567" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-4_di" bpmnElement="flow-close-4">
+        <di:waypoint x="3218" y="693" />
+        <di:waypoint x="3260" y="693" />
+        <di:waypoint x="3260" y="441" />
+        <di:waypoint x="3292" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-5_di" bpmnElement="flow-close-5">
+        <di:waypoint x="3420" y="441" />
+        <di:waypoint x="3516" y="441" />
+        <di:waypoint x="3516" y="663" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-close-6_di" bpmnElement="flow-close-6">
+        <di:waypoint x="3580" y="693" />
+        <di:waypoint x="3656" y="693" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

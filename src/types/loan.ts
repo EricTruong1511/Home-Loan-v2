@@ -17,7 +17,16 @@ export type NavSection =
   | 'simulator'
   | 'application'
   | 'scenarios'
-  | 'policy';
+  | 'policy'
+  | 'capabilities'
+  | 'architecture'
+  | 'compliance'
+  | 'roadmap'
+  | 'bpmn'
+  | 'market'
+  | 'painpoints'
+  | 'benchmark'
+  | 'portfolio';
 
 export interface BorrowerProfile {
   purpose: LoanPurpose;
@@ -31,7 +40,10 @@ export interface BorrowerProfile {
   dependents: number;
   hasHecsDebt: boolean;
   isFirstHomeBuyer: boolean;
-  useFirstHomeGuarantee: boolean; // 5% deposit LMI waiver scheme
+  useFirstHomeGuarantee: boolean; // 5% Deposit Scheme LMI waiver
+  isSingleParentScheme?: boolean; // 2% Family Home Guarantee single-parent LMI waiver
+  isNewBuildOrBridging?: boolean; // Exempt from APRA DTI >= 6x 20% portfolio cap
+  employmentType?: 'PAYG Full-Time' | 'PAYG Part-Time' | 'Self-Employed (ABN)' | 'Trust / Company';
 }
 
 export interface PropertyScenario {
@@ -53,9 +65,15 @@ export interface PropertyScenario {
 export interface PolicyConfig {
   rbaCashRateDelta: number; // -0.50 to +1.00 percentage points
   apraBufferRate: number; // typically 3.00%
+  floorRate: number; // NAB-aligned assessment floor rate (e.g. 5.75%)
+  refiBufferRate: number; // APRA streamlined like-for-like refinance buffer (e.g. 1.00%)
   creditCardCommitmentPct: number; // typically 3.8% of total limit per month
   otherIncomeShadingPct: number; // typically 80%
   maxLvrStandard: number; // 95%
+  dtiPortfolioCapPct: number; // APRA DTI >= 6x portfolio speed limit (20%)
+  dtiHardDecline: number; // Hard DTI ceiling (e.g. 8x standard / 9x investor)
+  dischargeFeeAud: number; // Standard mortgage discharge fee ($350)
+  rateLockFeePct: number; // Fixed rate lock fee % (0.15%, rounded to nearest $10)
   fhbGuaranteeEnabled: boolean;
   hemMultiplier: number; // 1.0 = standard HEM
 }

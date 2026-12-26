@@ -1,4 +1,4 @@
-import { RotateCcw, Sliders } from 'lucide-react';
+import { CloudUpload, RotateCcw, Sliders } from 'lucide-react';
 import {
   BorrowingAssessment,
   DEFAULT_POLICY,
@@ -12,6 +12,8 @@ interface PolicyControlsViewProps {
   assessment: BorrowingAssessment;
   costs: PurchaseCosts;
   activeProduct: CalculatedProduct;
+  canSaveToCloud?: boolean;
+  onSavePolicyToCloud?: () => Promise<void> | void;
   onPolicyChange: (next: Partial<PolicyConfig>) => void;
   onResetPolicy: () => void;
   onResetAllDemoData: () => void;
@@ -22,6 +24,8 @@ export function PolicyControlsView({
   assessment,
   costs,
   activeProduct,
+  canSaveToCloud = false,
+  onSavePolicyToCloud,
   onPolicyChange,
   onResetPolicy,
   onResetAllDemoData,
@@ -38,7 +42,17 @@ export function PolicyControlsView({
             Credit Policy & Pricing Controls
           </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canSaveToCloud && onSavePolicyToCloud && (
+            <button
+              type="button"
+              onClick={() => void onSavePolicyToCloud()}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <CloudUpload className="w-4 h-4" />
+              Save Org Policy to Cloud
+            </button>
+          )}
           <button
             type="button"
             onClick={onResetPolicy}
@@ -75,7 +89,8 @@ export function PolicyControlsView({
             {assessment.assessmentRatePct.toFixed(2)}% p.a.
           </p>
           <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            Product {activeProduct.interestRate.toFixed(2)}% + {policy.apraBufferRate.toFixed(2)}% buffer
+            Product {activeProduct.interestRate.toFixed(2)}% + {assessment.effectiveBufferPct.toFixed(2)}%{' '}
+            {assessment.usedRefiBuffer ? 'refi buffer' : 'buffer'} (floor {policy.floorRate.toFixed(2)}%)
           </p>
         </div>
 
@@ -194,6 +209,50 @@ export function PolicyControlsView({
               <span>95%</span>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-medium">
+                <label htmlFor="floor-rate-slider" className="text-slate-700">
+                  Floor Rate
+                </label>
+                <span className="font-mono tabular-nums text-slate-900">
+                  {policy.floorRate.toFixed(2)}%
+                </span>
+              </div>
+              <input
+                id="floor-rate-slider"
+                type="range"
+                min={5.0}
+                max={8.5}
+                step={0.25}
+                value={policy.floorRate}
+                onChange={(e) => onPolicyChange({ floorRate: Number(e.target.value) })}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-medium">
+                <label htmlFor="refi-buffer-slider" className="text-slate-700">
+                  Refinance Buffer
+                </label>
+                <span className="font-mono tabular-nums text-slate-900">
+                  +{policy.refiBufferRate.toFixed(2)}%
+                </span>
+              </div>
+              <input
+                id="refi-buffer-slider"
+                type="range"
+                min={0.5}
+                max={3.0}
+                step={0.25}
+                value={policy.refiBufferRate}
+                onChange={(e) => onPolicyChange({ refiBufferRate: Number(e.target.value) })}
+                className="w-full"
+              />
+            </div>
+          </div>
         </section>
 
         <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
@@ -276,6 +335,68 @@ export function PolicyControlsView({
             />
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <label className="text-xs font-medium text-slate-700 space-y-1 block">
+              <span>APRA DTI ≥ 6x Portfolio Cap (%)</span>
+              <input
+                type="number"
+                min={5}
+                max={50}
+                step={1}
+                value={policy.dtiPortfolioCapPct}
+                onChange={(e) =>
+                  onPolicyChange({ dtiPortfolioCapPct: Math.max(5, Math.min(50, Number(e.target.value))) })
+                }
+                className="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg"
+              />
+            </label>
+
+            <label className="text-xs font-medium text-slate-700 space-y-1 block">
+              <span>Hard DTI Decline Ceiling (x)</span>
+              <input
+                type="number"
+                min={6}
+                max={12}
+                step={0.5}
+                value={policy.dtiHardDecline}
+                onChange={(e) =>
+                  onPolicyChange({ dtiHardDecline: Math.max(6, Math.min(12, Number(e.target.value))) })
+                }
+                className="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg"
+              />
+            </label>
+
+            <label className="text-xs font-medium text-slate-700 space-y-1 block">
+              <span>Rate Lock Fee (% · rounded $10)</span>
+              <input
+                type="number"
+                min={0.05}
+                max={0.5}
+                step={0.05}
+                value={policy.rateLockFeePct}
+                onChange={(e) =>
+                  onPolicyChange({ rateLockFeePct: Math.max(0.05, Math.min(0.5, Number(e.target.value))) })
+                }
+                className="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg"
+              />
+            </label>
+
+            <label className="text-xs font-medium text-slate-700 space-y-1 block">
+              <span>Mortgage Discharge Fee (AUD)</span>
+              <input
+                type="number"
+                min={0}
+                max={1500}
+                step={25}
+                value={policy.dischargeFeeAud}
+                onChange={(e) =>
+                  onPolicyChange({ dischargeFeeAud: Math.max(0, Math.min(1500, Number(e.target.value))) })
+                }
+                className="w-full px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg"
+              />
+            </label>
+          </div>
+
           <div className="pt-3 border-t border-slate-100">
             <label className="inline-flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer select-none">
               <input
@@ -285,13 +406,13 @@ export function PolicyControlsView({
                 className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
               />
               <span>
-                Enable Australian Government First Home Guarantee (5% deposit LMI waiver)
+                Enable Australian Government 5% Deposit Scheme & 2% Single-Parent LMI waiver
               </span>
             </label>
             <p className="text-xs text-slate-500 mt-1.5">
-              Default baseline: RBA {DEFAULT_POLICY.rbaCashRateDelta.toFixed(2)}%, APRA +
-              {DEFAULT_POLICY.apraBufferRate.toFixed(2)}%, Credit Card{' '}
-              {DEFAULT_POLICY.creditCardCommitmentPct}%.
+              Baseline: Floor {DEFAULT_POLICY.floorRate.toFixed(2)}%, Refi +{DEFAULT_POLICY.refiBufferRate.toFixed(2)}%,
+              APRA +{DEFAULT_POLICY.apraBufferRate.toFixed(2)}%, DTI cap {DEFAULT_POLICY.dtiPortfolioCapPct}%,
+              Discharge {formatAud(DEFAULT_POLICY.dischargeFeeAud)}.
             </p>
           </div>
         </section>
