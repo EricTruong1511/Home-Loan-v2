@@ -10,8 +10,11 @@ export type ApplicantCount = 1 | 2;
 
 export type PropertyType = 'house' | 'townhouse' | 'apartment' | 'land_build';
 
+export type WorkspaceMode = 'customer' | 'banker' | 'program';
+
 export type NavSection =
   | 'journey'
+  | 'calculators'
   | 'borrowing'
   | 'products'
   | 'simulator'

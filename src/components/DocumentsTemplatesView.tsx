@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Copy, Download, FileCheck2, FileSignature, Mail, Printer, Search } from 'lucide-react';
 import { BankLetterPaper, BankSignDocumentPaper } from './BankDocumentPaper';
 import { DocumentRevisionPanel } from './DocumentRevisionPanel';
@@ -14,13 +14,19 @@ import {
 } from '../data/documentsData';
 import { formatAud, PurchaseCosts } from '../lib/auHomeLoanMath';
 import { copyMarkdownText, downloadMarkdownFile } from '../lib/markdownExport';
-import { CalculatedProduct, PolicyConfig, PropertyScenario } from '../types/loan';
+import { ApplicationRecord, CalculatedProduct, PolicyConfig, PropertyScenario } from '../types/loan';
+
+export type DocumentsTab = 'required' | 'outbound' | 'sign';
 
 interface DocumentsTemplatesViewProps {
   property: PropertyScenario;
   costs: PurchaseCosts;
   activeProduct: CalculatedProduct;
   policy: PolicyConfig;
+  applications: ApplicationRecord[];
+  selectedAppId: string | null;
+  onSelectAppId: (id: string | null) => void;
+  initialTab?: DocumentsTab;
   onNotify: (message: string) => void;
 }
 
@@ -29,9 +35,13 @@ export function DocumentsTemplatesView({
   costs,
   activeProduct,
   policy,
+  applications,
+  selectedAppId,
+  onSelectAppId,
+  initialTab,
   onNotify,
 }: DocumentsTemplatesViewProps) {
-  const [activeTab, setActiveTab] = useState<'required' | 'outbound' | 'sign'>('required');
+  const [activeTab, setActiveTab] = useState<DocumentsTab>(initialTab ?? 'required');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'All' | DocCategory>('All');
   const [borrowerFilter, setBorrowerFilter] = useState<(typeof BORROWER_DOC_FILTERS)[number]>('All');
@@ -44,30 +54,48 @@ export function DocumentsTemplatesView({
   const [selectedSignId, setSelectedSignId] = useState(SIGNABLE_DOCUMENTS[0].id);
   const [signedIds, setSignedIds] = useState<Record<string, boolean>>({ 'SIGN-02': true });
 
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const activeDeal = useMemo(
+    () => (selectedAppId ? applications.find((a) => a.id === selectedAppId) ?? null : null),
+    [applications, selectedAppId]
+  );
+
   const liveCtx = useMemo<OutboundTemplateContext>(() => {
     const now = new Date();
     const fmt = (d: Date) =>
       d.toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
+    const loanAmount = activeDeal ? activeDeal.loanAmount : costs.loanAmountRequired;
+    const ratePct = activeDeal ? activeDeal.interestRate : activeProduct.interestRate;
+    const compRatePct = activeDeal
+      ? Number((activeDeal.interestRate + 0.14).toFixed(2))
+      : activeProduct.comparisonRate;
     return {
-      borrowerName: 'Liam Mitchell',
-      coBorrowerName: 'Chloe Mitchell',
-      referenceNumber: 'HL-2026-8841',
-      propertyAddress: `${property.suburb || 'Manly Vale'} ${property.state} ${property.postcode || '2093'}`,
-      state: property.state,
-      loanAmountAud: formatAud(costs.loanAmountRequired),
-      propertyValueAud: formatAud(property.propertyValue),
-      lvrPct: costs.lvr.toFixed(1),
-      productName: activeProduct.name,
-      interestRatePct: activeProduct.interestRate.toFixed(2),
-      comparisonRatePct: activeProduct.comparisonRate.toFixed(2),
-      monthlyRepaymentAud: formatAud(activeProduct.monthlyRepayment),
+      borrowerName: activeDeal?.applicantName ?? 'Liam Mitchell',
+      coBorrowerName: activeDeal
+        ? activeDeal.coApplicantName ?? ''
+        : 'Chloe Mitchell',
+      referenceNumber: activeDeal?.referenceNumber ?? 'HL-2026-PREVIEW',
+      propertyAddress:
+        activeDeal?.propertyAddress ??
+        `${property.suburb || 'Manly Vale'} ${property.state} ${property.postcode || '2093'}`,
+      state: activeDeal?.state ?? property.state,
+      loanAmountAud: formatAud(loanAmount),
+      propertyValueAud: formatAud(activeDeal?.propertyValue ?? property.propertyValue),
+      lvrPct: (activeDeal?.lvr ?? costs.lvr).toFixed(1),
+      productName: activeDeal?.productName ?? activeProduct.name,
+      interestRatePct: ratePct.toFixed(2),
+      comparisonRatePct: compRatePct.toFixed(2),
+      monthlyRepaymentAud: formatAud(activeDeal?.monthlyRepayment ?? activeProduct.monthlyRepayment),
       dischargeFeeAud: formatAud(policy.dischargeFeeAud),
-      rateLockFeeAud: formatAud(Math.round((costs.loanAmountRequired * (policy.rateLockFeePct / 100)) / 10) * 10),
+      rateLockFeeAud: formatAud(Math.round((loanAmount * (policy.rateLockFeePct / 100)) / 10) * 10),
       todayDate: fmt(now),
       dueDate21d: fmt(new Date(now.getTime() + 21 * 86400000)),
       expiryDate90d: fmt(new Date(now.getTime() + 90 * 86400000)),
     };
-  }, [property, costs, activeProduct, policy]);
+  }, [activeDeal, property, costs, activeProduct, policy]);
 
   const filteredDocs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -119,13 +147,13 @@ export function DocumentsTemplatesView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Home Loan Documents &amp; Bank Letters
           </h1>
           <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-            Complete checklist of required borrower documents plus draft outbound letters, emails, and SMS notices sent by the Bank — pre-filled with your live loan scenario.
+            Required borrower documents, outbound bank letters, and signable A4 loan contracts — synced live with your selected customer deal or calculator scenario.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -148,8 +176,38 @@ export function DocumentsTemplatesView({
         </div>
       </div>
 
+      {/* Live Deal Selector (syncs Banker Pipeline & Customer Pre-Approval with PDFs) */}
+      <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+        <div className="text-xs min-w-0">
+          <p className="font-semibold text-slate-900">
+            Previewing Deal:{' '}
+            <span className="font-mono text-[#C80000]">{liveCtx.referenceNumber}</span>
+            <span className="text-slate-500 font-normal">
+              {' '}· {liveCtx.borrowerName}
+              {liveCtx.coBorrowerName ? ` & ${liveCtx.coBorrowerName}` : ''}
+            </span>
+          </p>
+          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+            {liveCtx.propertyAddress} · {liveCtx.loanAmountAud} ({liveCtx.lvrPct}% LVR) · {liveCtx.productName}
+          </p>
+        </div>
+        <select
+          value={activeDeal?.id ?? ''}
+          onChange={(e) => onSelectAppId(e.target.value || null)}
+          aria-label="Select customer application for document preview"
+          className="px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-50 border border-slate-300 rounded-lg shrink-0"
+        >
+          <option value="">Calculator Scenario ({property.suburb || property.state})</option>
+          {applications.map((app) => (
+            <option key={app.id} value={app.id}>
+              {app.referenceNumber} · {app.applicantName} ({app.status})
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* KPI Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Documents summary">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 print:hidden" aria-label="Documents summary">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Required Docs Catalogue</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
@@ -174,7 +232,7 @@ export function DocumentsTemplatesView({
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">Live Preview Scenario</p>
+          <p className="text-xs font-medium text-slate-500">Active Loan Terms</p>
           <p className="mt-2 text-xl font-bold font-mono text-slate-900 tabular-nums">
             {liveCtx.loanAmountAud}
           </p>
@@ -185,7 +243,7 @@ export function DocumentsTemplatesView({
       </section>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit print:hidden">
         <button
           type="button"
           onClick={() => setActiveTab('required')}
@@ -336,9 +394,9 @@ export function DocumentsTemplatesView({
       )}
 
       {activeTab === 'outbound' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start print:block">
           {/* Left: Template Picker */}
-          <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden print:hidden">
             <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70">
               <p className="text-xs font-semibold text-slate-900">
                 Bank → Customer Draft Letters ({OUTBOUND_BANK_TEMPLATES.length})
@@ -371,8 +429,8 @@ export function DocumentsTemplatesView({
           </aside>
 
           {/* Right: Live Formatted Draft Letter Preview */}
-          <section className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50">
+          <section className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden print:border-0 print:rounded-none">
+            <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50 print:hidden">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-mono font-semibold text-[#C80000]">{selectedTemplate.code}</span>
@@ -386,21 +444,31 @@ export function DocumentsTemplatesView({
                   <strong>Trigger:</strong> {selectedTemplate.trigger}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleCopyTemplate}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                Copy Draft
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Print / Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyTemplate}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy Draft
+                </button>
+              </div>
             </div>
 
-            <div className="px-5 py-3 border-b border-slate-100 bg-amber-50/40 text-xs text-amber-900">
+            <div className="px-5 py-3 border-b border-slate-100 bg-amber-50/40 text-xs text-amber-900 print:hidden">
               <strong>Compliance Safeguards:</strong> {selectedTemplate.complianceNotes}
             </div>
 
-            <div className="p-5 sm:p-6 bg-slate-100/80">
+            <div className="p-5 sm:p-6 bg-slate-100/80 print:bg-white print:p-0">
               <BankLetterPaper template={selectedTemplate} ctx={liveCtx} />
             </div>
           </section>
@@ -408,9 +476,9 @@ export function DocumentsTemplatesView({
       )}
 
       {activeTab === 'sign' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start print:block">
           {/* Left: Signable Outbound Files List */}
-          <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden print:hidden">
             <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold text-slate-900">
@@ -452,8 +520,8 @@ export function DocumentsTemplatesView({
           </aside>
 
           {/* Right: Contract File Preview & Sign-Off Controls */}
-          <section className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50">
+          <section className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden print:border-0 print:rounded-none">
+            <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50 print:hidden">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-mono font-semibold text-[#C80000]">{selectedSignDoc.id}</span>
@@ -508,7 +576,9 @@ export function DocumentsTemplatesView({
         </div>
       )}
 
-      <DocumentRevisionPanel docKey="documents" onNotify={onNotify} />
+      <div className="print:hidden">
+        <DocumentRevisionPanel docKey="documents" onNotify={onNotify} />
+      </div>
     </div>
   );
 }

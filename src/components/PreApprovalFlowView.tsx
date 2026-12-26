@@ -34,6 +34,7 @@ interface PreApprovalFlowViewProps {
   activeProduct: CalculatedProduct;
   onPropertyChange: (next: Partial<PropertyScenario>) => void;
   onSubmitApplication: (record: ApplicationRecord) => void;
+  onOpenSignPack: (appId: string) => void;
   onViewPipeline: () => void;
 }
 
@@ -57,6 +58,7 @@ export function PreApprovalFlowView({
   activeProduct,
   onPropertyChange,
   onSubmitApplication,
+  onOpenSignPack,
   onViewPipeline,
 }: PreApprovalFlowViewProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -94,7 +96,7 @@ export function PreApprovalFlowView({
   };
 
   const handleFinalSubmit = () => {
-    const refNumber = `EH-${property.state}-${Math.floor(100000 + Math.random() * 899999)}`;
+    const refNumber = `HL-2026-${Math.floor(1000 + Math.random() * 8999)}`;
     const record: ApplicationRecord = {
       id: `app-${Date.now()}`,
       referenceNumber: refNumber,
@@ -237,14 +239,23 @@ export function PreApprovalFlowView({
             >
               Start Another Application
             </button>
-            <button
-              type="button"
-              onClick={onViewPipeline}
-              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
-            >
-              View in Application Pipeline
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onViewPipeline}
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                View in Pipeline
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSignPack(submittedRecord.id)}
+                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+              >
+                Review &amp; Sign Documents
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -78,8 +78,8 @@ function getSignScheduleRows(id: string, ctx: OutboundTemplateContext): Schedule
         { label: 'Fixed Rate Locked', value: `${ctx.interestRatePct}% p.a.`, highlight: true },
         { label: 'Rate Lock Fee', value: `${ctx.rateLockFeeAud} (non-refundable)`, highlight: true },
         { label: 'Valid Window', value: `90 calendar days (Expires ${ctx.expiryDate90d})` },
-        { label: 'NAB Preset Protection', value: 'Lower of locked vs. settlement-day fixed rate' },
-        { label: 'CBA Preset Requirement', value: '$750 flat per account + Signed Contract of Sale' },
+        { label: 'Rate Drop Protection', value: 'Lower of locked vs. settlement-day fixed rate' },
+        { label: 'Supporting Contract', value: 'Signed Contract of Sale required for lock execution' },
       ];
     case 'SIGN-07':
       return [

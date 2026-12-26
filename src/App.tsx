@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
+  Briefcase,
   Calculator,
+  Compass,
   FileCheck2,
   FileText,
   FolderKanban,
   GitBranch,
-  Layers,
+  Home,
   Lightbulb,
   ListChecks,
   LogIn,
@@ -18,29 +20,14 @@ import {
   Scale,
   ShieldCheck,
   Sliders,
-  TrendingDown,
   Workflow,
   X,
 } from 'lucide-react';
-import { ArchitectureView } from './components/ArchitectureView';
-import { BorrowingPowerView } from './components/BorrowingPowerView';
-import { BpmnProcessView } from './components/BpmnProcessView';
-import { CapabilityListView } from './components/CapabilityListView';
-import { ComplianceLegalView } from './components/ComplianceLegalView';
+import type { CalculatorSubTab } from './components/CalculatorsView';
+import type { DocumentsTab } from './components/DocumentsTemplatesView';
 import { DocumentRevisionPanel } from './components/DocumentRevisionPanel';
-import { DocumentsTemplatesView } from './components/DocumentsTemplatesView';
 import { LoanJourney3StageView } from './components/LoanJourney3StageView';
-import { MarketResearchView } from './components/MarketResearchView';
-import { OffsetSimulatorView } from './components/OffsetSimulatorView';
-import { PainPointsView } from './components/PainPointsView';
-import { PlatformBenchmarkView } from './components/PlatformBenchmarkView';
-import { PolicyControlsView } from './components/PolicyControlsView';
-import { PortfolioDashboardView } from './components/PortfolioDashboardView';
-import { PreApprovalFlowView } from './components/PreApprovalFlowView';
-import { ProductsComparisonView } from './components/ProductsComparisonView';
 import { ResilientImage } from './components/ResilientImage';
-import { RoadmapView } from './components/RoadmapView';
-import { ScenariosPipelineView } from './components/ScenariosPipelineView';
 import { ROLE_LABELS, useAuth } from './contexts/AuthContext';
 import {
   calculateBorrowingPower,
@@ -62,7 +49,52 @@ import {
   PolicyConfig,
   PropertyScenario,
   SavedScenario,
+  WorkspaceMode,
 } from './types/loan';
+
+// Lazy-load secondary views so the initial landing bundle stays fast and lean
+const CalculatorsView = lazy(() =>
+  import('./components/CalculatorsView').then((m) => ({ default: m.CalculatorsView }))
+);
+const PreApprovalFlowView = lazy(() =>
+  import('./components/PreApprovalFlowView').then((m) => ({ default: m.PreApprovalFlowView }))
+);
+const ScenariosPipelineView = lazy(() =>
+  import('./components/ScenariosPipelineView').then((m) => ({ default: m.ScenariosPipelineView }))
+);
+const PortfolioDashboardView = lazy(() =>
+  import('./components/PortfolioDashboardView').then((m) => ({ default: m.PortfolioDashboardView }))
+);
+const PolicyControlsView = lazy(() =>
+  import('./components/PolicyControlsView').then((m) => ({ default: m.PolicyControlsView }))
+);
+const MarketResearchView = lazy(() =>
+  import('./components/MarketResearchView').then((m) => ({ default: m.MarketResearchView }))
+);
+const PainPointsView = lazy(() =>
+  import('./components/PainPointsView').then((m) => ({ default: m.PainPointsView }))
+);
+const CapabilityListView = lazy(() =>
+  import('./components/CapabilityListView').then((m) => ({ default: m.CapabilityListView }))
+);
+const ArchitectureView = lazy(() =>
+  import('./components/ArchitectureView').then((m) => ({ default: m.ArchitectureView }))
+);
+const BpmnProcessView = lazy(() =>
+  import('./components/BpmnProcessView').then((m) => ({ default: m.BpmnProcessView }))
+);
+const ComplianceLegalView = lazy(() =>
+  import('./components/ComplianceLegalView').then((m) => ({ default: m.ComplianceLegalView }))
+);
+const DocumentsTemplatesView = lazy(() =>
+  import('./components/DocumentsTemplatesView').then((m) => ({ default: m.DocumentsTemplatesView }))
+);
+const RoadmapView = lazy(() =>
+  import('./components/RoadmapView').then((m) => ({ default: m.RoadmapView }))
+);
+const PlatformBenchmarkView = lazy(() =>
+  import('./components/PlatformBenchmarkView').then((m) => ({ default: m.PlatformBenchmarkView }))
+);
 
 const STORAGE_KEY = 'eric_home_au_prototype_v1';
 const LEGACY_STORAGE_KEY = 'bayside_home_au_prototype_v1';
@@ -247,11 +279,305 @@ function loadPersistedState(): PersistedState | null {
   }
 }
 
+type NavItem = {
+  id: NavSection;
+  label: string;
+  breadcrumb: string;
+  icon: typeof Calculator;
+};
+
+type NavGroup = {
+  title: string;
+  items: NavItem[];
+};
+
+const WORKSPACE_MODES: {
+  id: WorkspaceMode;
+  label: string;
+  shortLabel: string;
+  defaultNav: NavSection;
+  icon: typeof Home;
+}[] = [
+  {
+    id: 'customer',
+    label: 'Customer Demo',
+    shortLabel: 'Customer',
+    defaultNav: 'journey',
+    icon: Home,
+  },
+  {
+    id: 'banker',
+    label: 'Banker Desk',
+    shortLabel: 'Banker',
+    defaultNav: 'scenarios',
+    icon: Briefcase,
+  },
+  {
+    id: 'program',
+    label: 'Program Docs',
+    shortLabel: 'Docs',
+    defaultNav: 'compliance',
+    icon: Compass,
+  },
+];
+
+const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
+  customer: [
+    {
+      title: 'Customer Journey',
+      items: [
+        {
+          id: 'journey',
+          label: 'Home loan prototype',
+          breadcrumb: 'Explore → Close (6-Stage)',
+          icon: GitBranch,
+        },
+        {
+          id: 'calculators',
+          label: 'Calculators',
+          breadcrumb: 'Borrowing, Rates & Offset',
+          icon: Calculator,
+        },
+        {
+          id: 'application',
+          label: 'Pre-Approval',
+          breadcrumb: 'Self-Serve Pre-Approval',
+          icon: FileText,
+        },
+        {
+          id: 'documents',
+          label: 'Documents & Letters',
+          breadcrumb: 'Home Loan Documents & Letters',
+          icon: FileCheck2,
+        },
+      ],
+    },
+  ],
+  banker: [
+    {
+      title: 'Banker Workspace',
+      items: [
+        {
+          id: 'scenarios',
+          label: 'Pipeline & Saved',
+          breadcrumb: 'Origination Pipeline',
+          icon: FolderKanban,
+        },
+        {
+          id: 'portfolio',
+          label: 'Portfolio & DTI Cap',
+          breadcrumb: 'Portfolio & APRA DTI Cap',
+          icon: ShieldCheck,
+        },
+        {
+          id: 'policy',
+          label: 'Policy Controls',
+          breadcrumb: 'Credit Policy Sandbox',
+          icon: Sliders,
+        },
+        {
+          id: 'documents',
+          label: 'Documents & Letters',
+          breadcrumb: 'Home Loan Documents & Letters',
+          icon: FileCheck2,
+        },
+      ],
+    },
+  ],
+  program: [
+    {
+      title: 'Strategy & Research',
+      items: [
+        {
+          id: 'market',
+          label: 'Market Research',
+          breadcrumb: 'AU Market Research',
+          icon: BarChart3,
+        },
+        {
+          id: 'painpoints',
+          label: 'Pain Points & Solutions',
+          breadcrumb: 'Pain Points & Solutions',
+          icon: Lightbulb,
+        },
+        {
+          id: 'benchmark',
+          label: 'Platform Benchmark',
+          breadcrumb: 'Platform Benchmark',
+          icon: Award,
+        },
+      ],
+    },
+    {
+      title: 'Design & Governance',
+      items: [
+        {
+          id: 'capabilities',
+          label: 'Capability List',
+          breadcrumb: 'Program Capability List',
+          icon: ListChecks,
+        },
+        {
+          id: 'architecture',
+          label: 'Architecture',
+          breadcrumb: 'Target Architecture',
+          icon: Network,
+        },
+        {
+          id: 'bpmn',
+          label: 'BPMN Process',
+          breadcrumb: 'BPMN 2.0 Loan Process',
+          icon: Workflow,
+        },
+        {
+          id: 'compliance',
+          label: 'Compliance & Legal',
+          breadcrumb: 'Compliance & Legal Register',
+          icon: Scale,
+        },
+        {
+          id: 'roadmap',
+          label: 'Delivery Roadmap',
+          breadcrumb: 'Delivery Roadmap & Risks',
+          icon: Milestone,
+        },
+      ],
+    },
+  ],
+};
+
+function findPrimaryModeForNav(nav: NavSection): WorkspaceMode {
+  if (nav === 'scenarios' || nav === 'portfolio' || nav === 'policy') return 'banker';
+  if (
+    nav === 'market' ||
+    nav === 'painpoints' ||
+    nav === 'benchmark' ||
+    nav === 'capabilities' ||
+    nav === 'architecture' ||
+    nav === 'bpmn' ||
+    nav === 'compliance' ||
+    nav === 'roadmap'
+  ) {
+    return 'program';
+  }
+  return 'customer';
+}
+
+function getAllNavItems(): NavItem[] {
+  return [
+    ...NAV_GROUPS_BY_MODE.customer.flatMap((g) => g.items),
+    ...NAV_GROUPS_BY_MODE.banker.flatMap((g) => g.items),
+    ...NAV_GROUPS_BY_MODE.program.flatMap((g) => g.items),
+  ];
+}
+
+const ALL_NAV_ITEMS = getAllNavItems();
+
+function isCalculatorSubTab(section: NavSection): section is CalculatorSubTab {
+  return section === 'borrowing' || section === 'products' || section === 'simulator';
+}
+
+function TabLoadingFallback() {
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-8 flex items-center justify-center min-h-[260px]">
+      <div className="flex items-center gap-3 text-sm text-slate-500">
+        <span className="w-4 h-4 rounded-full border-2 border-slate-200 border-t-[#C80000] animate-spin" />
+        <span>Loading view…</span>
+      </div>
+    </div>
+  );
+}
+
+interface SidebarContentProps {
+  workspaceMode: WorkspaceMode;
+  activeNav: NavSection;
+  onModeChange: (mode: WorkspaceMode) => void;
+  onSelectNav: (nav: NavSection) => void;
+}
+
+function SidebarContent({
+  workspaceMode,
+  activeNav,
+  onModeChange,
+  onSelectNav,
+}: SidebarContentProps) {
+  const groups = NAV_GROUPS_BY_MODE[workspaceMode];
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      {/* 3-Mode Audience Switcher */}
+      <div className="px-3 pt-4 pb-2">
+        <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Workspace View
+        </p>
+        <div
+          className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg"
+          role="tablist"
+          aria-label="Workspace mode"
+        >
+          {WORKSPACE_MODES.map((m) => {
+            const active = workspaceMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onModeChange(m.id)}
+                className={`px-2 py-1.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer truncate ${
+                  active
+                    ? 'bg-white text-[#C80000] shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {m.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <nav className="flex-1 px-3 py-3 space-y-5 overflow-y-auto" aria-label="Primary">
+        {groups.map((group, idx) => (
+          <div
+            key={group.title}
+            className={idx > 0 ? 'space-y-1 pt-3 border-t border-slate-100' : 'space-y-1'}
+          >
+            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">{group.title}</p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectNav(item.id)}
+                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-red-50 text-[#C80000]'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 export default function App() {
   const persisted = useMemo(() => loadPersistedState(), []);
   const { user, role, displayName, isCreditOrAdmin, signInWithGoogle, signOut } = useAuth();
 
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('customer');
   const [activeNav, setActiveNav] = useState<NavSection>('journey');
+  const [calculatorSubTab, setCalculatorSubTab] = useState<CalculatorSubTab>('borrowing');
+  const [documentsInitialTab, setDocumentsInitialTab] = useState<DocumentsTab>('required');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [portfolioRefreshToken, setPortfolioRefreshToken] = useState(0);
@@ -272,6 +598,40 @@ export default function App() {
   const [applications, setApplications] = useState<ApplicationRecord[]>(
     persisted?.applications ?? INITIAL_APPLICATIONS
   );
+  const [selectedAppId, setSelectedAppId] = useState<string | null>(
+    (persisted?.applications ?? INITIAL_APPLICATIONS)[0]?.id ?? null
+  );
+
+  // Centralized navigation keeps deep-links ('borrowing' | 'products' | 'simulator') working
+  const navigateTo = (section: NavSection) => {
+    if (isCalculatorSubTab(section)) {
+      setCalculatorSubTab(section);
+      setActiveNav('calculators');
+      setWorkspaceMode('customer');
+      return;
+    }
+
+    setActiveNav(section);
+
+    // Keep the active item visible inside the current mode (documents lives in both customer & banker)
+    const visibleInCurrentMode = NAV_GROUPS_BY_MODE[workspaceMode].some((g) =>
+      g.items.some((i) => i.id === section)
+    );
+    if (!visibleInCurrentMode) {
+      setWorkspaceMode(findPrimaryModeForNav(section));
+    }
+  };
+
+  const handleModeChange = (mode: WorkspaceMode) => {
+    setWorkspaceMode(mode);
+    const hasCurrent = NAV_GROUPS_BY_MODE[mode].some((g) =>
+      g.items.some((i) => i.id === activeNav)
+    );
+    if (!hasCurrent) {
+      const target = WORKSPACE_MODES.find((m) => m.id === mode)?.defaultNav ?? 'journey';
+      setActiveNav(target);
+    }
+  };
 
   // Load shared org credit policy from Firestore when signed in
   useEffect(() => {
@@ -404,8 +764,8 @@ export default function App() {
   const handleLoadScenario = (sc: SavedScenario) => {
     setProfile({ ...sc.profile });
     setProperty({ ...sc.property });
-    setActiveNav('borrowing');
-    showToast(`Loaded "${sc.label}".`);
+    navigateTo('borrowing');
+    showToast(`Loaded "${sc.label}" into Calculators.`);
   };
 
   const handleDeleteScenario = (id: string) => {
@@ -418,7 +778,17 @@ export default function App() {
 
   const handleSubmitApplication = (record: ApplicationRecord) => {
     setApplications((prev) => [record, ...prev]);
+    setSelectedAppId(record.id);
     showToast(`Application ${record.referenceNumber} submitted.`);
+  };
+
+  const handleOpenDocumentsForApp = (appId: string, tab: DocumentsTab = 'outbound') => {
+    setSelectedAppId(appId);
+    setDocumentsInitialTab(tab);
+    setActiveNav('documents');
+    if (workspaceMode === 'program') {
+      setWorkspaceMode('banker');
+    }
   };
 
   const handleUpdateApplicationStatus = (id: string, status: ApplicationStatus) => {
@@ -439,134 +809,38 @@ export default function App() {
     showToast('Prototype restored to default Australian demo data.');
   };
 
-  type NavItem = {
-    id: NavSection;
-    label: string;
-    breadcrumb: string;
-    icon: typeof Calculator;
-  };
-
-  const workbenchItems: NavItem[] = [
-    {
-      id: 'journey',
-      label: 'Home loan prototype',
-      breadcrumb: 'Explore → Close (6-Stage)',
-      icon: GitBranch,
-    },
-    {
-      id: 'borrowing',
-      label: 'Borrowing Power',
-      breadcrumb: 'Borrowing Power & Duty',
-      icon: Calculator,
-    },
-    {
-      id: 'products',
-      label: 'Rates & Splits',
-      breadcrumb: 'Home Loan Products',
-      icon: Layers,
-    },
-    {
-      id: 'simulator',
-      label: 'Offset Simulator',
-      breadcrumb: 'Offset & Repayments',
-      icon: TrendingDown,
-    },
-    {
-      id: 'application',
-      label: 'Customer Pre-Approval',
-      breadcrumb: 'Self-Serve Pre-Approval',
-      icon: FileText,
-    },
-    {
-      id: 'scenarios',
-      label: 'Pipeline & Saved',
-      breadcrumb: 'Origination Pipeline',
-      icon: FolderKanban,
-    },
-    {
-      id: 'portfolio',
-      label: 'Portfolio & DTI Cap',
-      breadcrumb: 'Portfolio & APRA DTI Cap',
-      icon: ShieldCheck,
-    },
-    {
-      id: 'policy',
-      label: 'Policy Controls',
-      breadcrumb: 'Credit Policy Sandbox',
-      icon: Sliders,
-    },
-  ];
-
-  const programDocItems: NavItem[] = [
-    {
-      id: 'market',
-      label: 'Market Research',
-      breadcrumb: 'AU Market Research',
-      icon: BarChart3,
-    },
-    {
-      id: 'painpoints',
-      label: 'Pain Points & Solutions',
-      breadcrumb: 'Pain Points & Solutions',
-      icon: Lightbulb,
-    },
-    {
-      id: 'capabilities',
-      label: 'Capability List',
-      breadcrumb: 'Program Capability List',
-      icon: ListChecks,
-    },
-    {
-      id: 'architecture',
-      label: 'Architecture',
-      breadcrumb: 'Target Architecture',
-      icon: Network,
-    },
-    {
-      id: 'bpmn',
-      label: 'BPMN Process',
-      breadcrumb: 'BPMN 2.0 Loan Process',
-      icon: Workflow,
-    },
-    {
-      id: 'compliance',
-      label: 'Compliance & Legal',
-      breadcrumb: 'Compliance & Legal Register',
-      icon: Scale,
-    },
-    {
-      id: 'documents',
-      label: 'Documents & Letters',
-      breadcrumb: 'Home Loan Documents & Letters',
-      icon: FileCheck2,
-    },
-    {
-      id: 'roadmap',
-      label: 'Delivery Roadmap',
-      breadcrumb: 'Delivery Roadmap & Risks',
-      icon: Milestone,
-    },
-    {
-      id: 'benchmark',
-      label: 'Platform Benchmark',
-      breadcrumb: 'Platform Benchmark',
-      icon: Award,
-    },
-  ];
-
-  const allNavItems = [...workbenchItems, ...programDocItems];
+  const currentModeMeta =
+    WORKSPACE_MODES.find((m) => m.id === workspaceMode) ?? WORKSPACE_MODES[0];
 
   const currentBreadcrumb =
-    allNavItems.find((item) => item.id === activeNav)?.breadcrumb ?? 'Home loan prototype';
+    ALL_NAV_ITEMS.find((item) => item.id === activeNav)?.breadcrumb ?? 'Home loan prototype';
+
+  const revisionDocKey =
+    activeNav === 'calculators'
+      ? calculatorSubTab
+      : activeNav === 'journey' ||
+        activeNav === 'application' ||
+        activeNav === 'scenarios' ||
+        activeNav === 'portfolio' ||
+        activeNav === 'policy'
+      ? activeNav
+      : null;
+
+  const headerCta =
+    workspaceMode === 'program'
+      ? { label: 'Open Prototype', action: () => navigateTo('journey') }
+      : workspaceMode === 'banker'
+      ? { label: 'New Application', action: () => navigateTo('application') }
+      : { label: 'Start Pre-Approval', action: () => navigateTo('application') };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex">
+    <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex print:bg-white print:block">
       {/* Desktop Sidebar Navigation */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30 print:hidden">
         <div className="h-16 px-5 flex items-center border-b border-slate-200">
           <button
             type="button"
-            onClick={() => setActiveNav('journey')}
+            onClick={() => navigateTo('journey')}
             className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
@@ -581,57 +855,12 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Primary">
-          <div className="space-y-1">
-            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
-              Origination Workbench
-            </p>
-            {workbenchItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveNav(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-red-50 text-[#C80000]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-1 pt-3 border-t border-slate-100">
-            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
-              Program Documents
-            </p>
-            {programDocItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveNav(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-red-50 text-[#C80000]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+        <SidebarContent
+          workspaceMode={workspaceMode}
+          activeNav={activeNav}
+          onModeChange={handleModeChange}
+          onSelectNav={navigateTo}
+        />
 
         {/* Eric Home Workspace Badge */}
         <div className="p-4 border-t border-slate-200 flex items-center gap-3">
@@ -651,7 +880,7 @@ export default function App() {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div
             className="fixed inset-0 bg-slate-950/40"
             onClick={() => setMobileMenuOpen(false)}
@@ -678,71 +907,23 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
-              <div className="space-y-1">
-                <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
-                  Origination Workbench
-                </p>
-                {workbenchItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeNav === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveNav(item.id);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                        active
-                          ? 'bg-red-50 text-[#C80000]'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-1 pt-3 border-t border-slate-100">
-                <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">
-                  Program Documents
-                </p>
-                {programDocItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeNav === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveNav(item.id);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                        active
-                          ? 'bg-red-50 text-[#C80000]'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
+            <SidebarContent
+              workspaceMode={workspaceMode}
+              activeNav={activeNav}
+              onModeChange={handleModeChange}
+              onSelectNav={(nav) => {
+                navigateTo(nav);
+                setMobileMenuOpen(false);
+              }}
+            />
           </aside>
         </div>
       )}
 
       {/* Main Content Column */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 print:pl-0">
         {/* Top Bar Contract: Breadcrumb on Left + 1 Primary Action on Right */}
-        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-8">
+        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-8 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -753,7 +934,9 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm text-slate-500 min-w-0">
-              <span className="hidden sm:inline whitespace-nowrap shrink-0">Home Loans AU</span>
+              <span className="hidden sm:inline whitespace-nowrap shrink-0">
+                {currentModeMeta.label}
+              </span>
               <span className="hidden sm:inline text-slate-300" aria-hidden="true">
                 /
               </span>
@@ -794,16 +977,16 @@ export default function App() {
             )}
             <button
               type="button"
-              onClick={() => setActiveNav('application')}
+              onClick={headerCta.action}
               className="px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Start Pre-Approval
+              {headerCta.label}
             </button>
           </div>
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 max-w-[1280px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 max-w-[1280px] w-full mx-auto print:p-0 print:max-w-none">
           {activeNav === 'journey' && (
             <LoanJourney3StageView
               profile={profile}
@@ -817,163 +1000,152 @@ export default function App() {
               onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
               onCompleteFulfillment={handleSubmitApplication}
               onCloudLoanSaved={() => setPortfolioRefreshToken((t) => t + 1)}
-              onOpenPipeline={() => setActiveNav('scenarios')}
-              onOpenCapabilities={() => setActiveNav('capabilities')}
-              onNavigateSection={(section) => setActiveNav(section)}
+              onOpenPipeline={() => navigateTo('scenarios')}
+              onOpenCapabilities={() => navigateTo('capabilities')}
+              onNavigateSection={navigateTo}
               onNotify={showToast}
             />
           )}
 
-          {activeNav === 'borrowing' && (
-            <BorrowingPowerView
-              profile={profile}
-              property={property}
-              policy={policy}
-              assessment={assessment}
-              costs={costs}
-              activeProduct={activeProduct}
-              onProfileChange={(next) => setProfile((prev) => ({ ...prev, ...next }))}
-              onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
-              onSaveScenario={handleSaveScenario}
-              onNavigateProducts={() => setActiveNav('products')}
-              onStartPreApproval={() => setActiveNav('application')}
-            />
-          )}
+          <Suspense fallback={<TabLoadingFallback />}>
+            {activeNav === 'calculators' && (
+              <CalculatorsView
+                activeSubTab={calculatorSubTab}
+                onSubTabChange={setCalculatorSubTab}
+                profile={profile}
+                property={property}
+                policy={policy}
+                assessment={assessment}
+                costs={costs}
+                products={products}
+                activeProduct={activeProduct}
+                onProfileChange={(next) => setProfile((prev) => ({ ...prev, ...next }))}
+                onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
+                onSaveScenario={handleSaveScenario}
+                onStartPreApproval={() => navigateTo('application')}
+              />
+            )}
 
-          {activeNav === 'products' && (
-            <ProductsComparisonView
-              profile={profile}
-              property={property}
-              policy={policy}
-              products={products}
-              loanAmount={costs.loanAmountRequired}
-              lvr={costs.lvr}
-              onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
-              onProceedToSimulator={() => setActiveNav('simulator')}
-              onStartPreApproval={() => setActiveNav('application')}
-            />
-          )}
+            {activeNav === 'application' && (
+              <PreApprovalFlowView
+                profile={profile}
+                property={property}
+                policy={policy}
+                assessment={assessment}
+                costs={costs}
+                activeProduct={activeProduct}
+                onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
+                onSubmitApplication={handleSubmitApplication}
+                onOpenSignPack={(appId) => handleOpenDocumentsForApp(appId, 'sign')}
+                onViewPipeline={() => navigateTo('scenarios')}
+              />
+            )}
 
-          {activeNav === 'simulator' && (
-            <OffsetSimulatorView
-              property={property}
-              loanAmount={costs.loanAmountRequired}
-              activeProduct={activeProduct}
-              onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
-              onStartPreApproval={() => setActiveNav('application')}
-            />
-          )}
+            {activeNav === 'scenarios' && (
+              <ScenariosPipelineView
+                scenarios={scenarios}
+                applications={applications}
+                onLoadScenario={handleLoadScenario}
+                onDeleteScenario={handleDeleteScenario}
+                onUpdateApplicationStatus={handleUpdateApplicationStatus}
+                onStartNewApplication={() => navigateTo('application')}
+                onOpenDocuments={(appId) => handleOpenDocumentsForApp(appId, 'outbound')}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeNav === 'application' && (
-            <PreApprovalFlowView
-              profile={profile}
-              property={property}
-              policy={policy}
-              assessment={assessment}
-              costs={costs}
-              activeProduct={activeProduct}
-              onPropertyChange={(next) => setProperty((prev) => ({ ...prev, ...next }))}
-              onSubmitApplication={handleSubmitApplication}
-              onViewPipeline={() => setActiveNav('scenarios')}
-            />
-          )}
+            {activeNav === 'portfolio' && (
+              <PortfolioDashboardView
+                policy={policy}
+                refreshToken={portfolioRefreshToken}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeNav === 'scenarios' && (
-            <ScenariosPipelineView
-              scenarios={scenarios}
-              applications={applications}
-              onLoadScenario={handleLoadScenario}
-              onDeleteScenario={handleDeleteScenario}
-              onUpdateApplicationStatus={handleUpdateApplicationStatus}
-              onStartNewApplication={() => setActiveNav('application')}
-            />
-          )}
+            {activeNav === 'policy' && (
+              <PolicyControlsView
+                policy={policy}
+                assessment={assessment}
+                costs={costs}
+                activeProduct={activeProduct}
+                canSaveToCloud={isCreditOrAdmin}
+                onSavePolicyToCloud={async () => {
+                  await savePolicyConfigToCloud(policy);
+                  showToast('Shared organisation credit policy saved to cloud.');
+                }}
+                onPolicyChange={(next) => setPolicy((prev) => ({ ...prev, ...next }))}
+                onResetPolicy={() => {
+                  setPolicy(DEFAULT_POLICY);
+                  showToast('Policy parameters restored to APRA baseline.');
+                }}
+                onResetAllDemoData={handleResetAllDemoData}
+              />
+            )}
 
-          {activeNav === 'portfolio' && (
-            <PortfolioDashboardView
-              policy={policy}
-              refreshToken={portfolioRefreshToken}
-              onNotify={showToast}
-            />
-          )}
+            {activeNav === 'market' && (
+              <MarketResearchView
+                onNotify={showToast}
+                onOpenPainPointsDoc={() => navigateTo('painpoints')}
+              />
+            )}
 
-          {activeNav === 'policy' && (
-            <PolicyControlsView
-              policy={policy}
-              assessment={assessment}
-              costs={costs}
-              activeProduct={activeProduct}
-              canSaveToCloud={isCreditOrAdmin}
-              onSavePolicyToCloud={async () => {
-                await savePolicyConfigToCloud(policy);
-                showToast('Shared organisation credit policy saved to cloud.');
-              }}
-              onPolicyChange={(next) => setPolicy((prev) => ({ ...prev, ...next }))}
-              onResetPolicy={() => {
-                setPolicy(DEFAULT_POLICY);
-                showToast('Policy parameters restored to APRA baseline.');
-              }}
-              onResetAllDemoData={handleResetAllDemoData}
-            />
-          )}
+            {activeNav === 'painpoints' && (
+              <PainPointsView
+                onNotify={showToast}
+                onNavigate={navigateTo}
+              />
+            )}
 
-          {workbenchItems.some((item) => item.id === activeNav) && (
-            <DocumentRevisionPanel
-              key={activeNav}
-              docKey={activeNav}
-              onNotify={showToast}
-            />
-          )}
+            {activeNav === 'capabilities' && (
+              <CapabilityListView onNotify={showToast} />
+            )}
 
-          {activeNav === 'market' && (
-            <MarketResearchView
-              onNotify={showToast}
-              onOpenPainPointsDoc={() => setActiveNav('painpoints')}
-            />
-          )}
+            {activeNav === 'architecture' && (
+              <ArchitectureView onNotify={showToast} />
+            )}
 
-          {activeNav === 'painpoints' && (
-            <PainPointsView
-              onNotify={showToast}
-              onNavigate={(section) => setActiveNav(section)}
-            />
-          )}
+            {activeNav === 'bpmn' && <BpmnProcessView onNotify={showToast} />}
 
-          {activeNav === 'capabilities' && (
-            <CapabilityListView onNotify={showToast} />
-          )}
+            {activeNav === 'compliance' && (
+              <ComplianceLegalView onNotify={showToast} />
+            )}
 
-          {activeNav === 'architecture' && (
-            <ArchitectureView onNotify={showToast} />
-          )}
+            {activeNav === 'documents' && (
+              <DocumentsTemplatesView
+                property={property}
+                costs={costs}
+                activeProduct={activeProduct}
+                policy={policy}
+                applications={applications}
+                selectedAppId={selectedAppId}
+                onSelectAppId={setSelectedAppId}
+                initialTab={documentsInitialTab}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeNav === 'bpmn' && <BpmnProcessView onNotify={showToast} />}
+            {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}
 
-          {activeNav === 'compliance' && (
-            <ComplianceLegalView onNotify={showToast} />
-          )}
+            {activeNav === 'benchmark' && (
+              <PlatformBenchmarkView
+                onNotify={showToast}
+                onOpenPrototype={() => navigateTo('journey')}
+              />
+            )}
+          </Suspense>
 
-          {activeNav === 'documents' && (
-            <DocumentsTemplatesView
-              property={property}
-              costs={costs}
-              activeProduct={activeProduct}
-              policy={policy}
-              onNotify={showToast}
-            />
-          )}
-
-          {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}
-
-          {activeNav === 'benchmark' && (
-            <PlatformBenchmarkView
-              onNotify={showToast}
-              onOpenPrototype={() => setActiveNav('journey')}
-            />
+          {revisionDocKey && (
+            <div className="print:hidden">
+              <DocumentRevisionPanel
+                key={revisionDocKey}
+                docKey={revisionDocKey}
+                onNotify={showToast}
+              />
+            </div>
           )}
         </main>
 
-        <footer className="px-4 sm:px-8 py-5 border-t border-slate-200 text-xs text-slate-500 max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-2">
+        <footer className="px-4 sm:px-8 py-5 border-t border-slate-200 text-xs text-slate-500 max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 print:hidden">
           <span>Eric Home · Australian Home Loan Interactive Prototype</span>
           <span>Indicative calculations only · Subject to credit assessment</span>
         </footer>
@@ -984,7 +1156,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"
+          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg print:hidden"
         >
           {toastMessage}
         </div>

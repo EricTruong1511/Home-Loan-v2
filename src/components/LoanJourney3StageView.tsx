@@ -25,7 +25,6 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Wallet,
 } from 'lucide-react';
@@ -33,9 +32,25 @@ import {
   EXPERIENCE_CAPABILITIES,
   L1_STAGES,
   L1Stage,
-  CapFamily,
-  getCapChipClass,
 } from '../data/capabilityData';
+import { JourneyActivityPanels } from './journey/JourneyActivityPanels';
+import { JourneyStage5Manage } from './journey/JourneyStage5Manage';
+import { JourneyStage6Close } from './journey/JourneyStage6Close';
+import {
+  ApplyTab,
+  AuditEvent,
+  CapTag,
+  CapTagGroup,
+  CustomerNotification,
+  FacilitySplit,
+  MainStage,
+  SAMPLE_OCR_PRESETS,
+  SecurityItem,
+  SettlementActivity,
+  TaskStatus,
+  UploadedDocItem,
+  VerificationTask,
+} from './journey/journeyShared';
 import { useAuth } from '../contexts/AuthContext';
 import {
   AU_STATES,
@@ -78,152 +93,6 @@ interface LoanJourney3StageViewProps {
   onNavigateSection?: (section: NavSection) => void;
   onNotify?: (message: string) => void;
 }
-
-type MainStage = 1 | 2 | 3 | 4 | 5 | 6;
-type ApplyTab = 'product' | 'securities' | 'financial' | 'documents';
-type TaskStatus = 'Pending' | 'In Review' | 'Verified' | 'Flagged';
-
-function inferCapFamily(code: string): CapFamily {
-  if (code.startsWith('AV.')) return 'AV';
-  if (code.startsWith('CO.')) return 'CO';
-  if (code.startsWith('E.')) return 'E';
-  if (code.startsWith('A.')) return 'A';
-  if (code.startsWith('S.')) return 'S';
-  return 'C';
-}
-
-function CapTag({ code }: { code: string }) {
-  const family = inferCapFamily(code);
-  return (
-    <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold leading-none rounded border whitespace-nowrap shrink-0 ${getCapChipClass(
-        family,
-        'In Scope'
-      )}`}
-    >
-      {code}
-    </span>
-  );
-}
-
-function CapTagGroup({ codes }: { codes: string[] }) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      {codes.map((code) => (
-        <CapTag key={code} code={code} />
-      ))}
-    </span>
-  );
-}
-
-interface SecurityItem {
-  id: string;
-  address: string;
-  suburb: string;
-  state: AuState;
-  postcode: string;
-  propertyType: PropertyType;
-  estimatedValue: number;
-  titleReference: string;
-  allocatedLoanSharePct: number;
-}
-
-interface FacilitySplit {
-  id: string;
-  name: string;
-  rateType: 'Variable' | 'Fixed 2yr' | 'Fixed 3yr';
-  repaymentType: RepaymentType;
-  hasOffset: boolean;
-  offsetCount: number; // 1–10 linked offset accounts (Macquarie-style)
-  sharePct: number;
-  rateOffset: number; // delta relative to activeProduct.interestRate
-}
-
-interface AuditEvent {
-  id: string;
-  time: string;
-  actor: string;
-  code: string;
-  message: string;
-}
-
-interface CustomerNotification {
-  id: string;
-  time: string;
-  channel: 'SMS' | 'Email' | 'In-App';
-  stage: L1Stage;
-  recipient: string;
-  title: string;
-  preview: string;
-  status: 'Delivered';
-}
-
-interface OcrExtractedField {
-  id: string;
-  label: string;
-  value: string;
-  confidence: number;
-  target?: 'applicant1Income' | 'propertyValue' | 'employerName' | 'depositAvailable';
-  numericValue?: number;
-}
-
-interface UploadedDocItem {
-  id: string;
-  docType: 'Payslip' | 'Notice of Assessment' | 'Contract of Sale';
-  fileName: string;
-  uploadedAt: string;
-  status: 'Extracted' | 'Applied' | 'Manual Review';
-  fields: OcrExtractedField[];
-}
-
-interface VerificationTask {
-  id: string;
-  category: 'Customer' | 'Financial' | 'Security' | 'Credit & Compliance';
-  codes: string[];
-  title: string;
-  detail: string;
-  owner: string;
-  status: TaskStatus;
-  verifiedAt?: string;
-}
-
-interface SettlementActivity {
-  id: string;
-  codes: string[];
-  title: string;
-  party: string;
-  dueLabel: string;
-  completed: boolean;
-}
-
-const SAMPLE_OCR_PRESETS: Record<UploadedDocItem['docType'], { fileName: string; fields: OcrExtractedField[] }> = {
-  Payslip: {
-    fileName: 'Mitchell_Liam_Payslip_Dec2026.pdf',
-    fields: [
-      { id: 'f-emp', label: 'Employer Name', value: 'Canva Pty Ltd', confidence: 99, target: 'employerName' },
-      { id: 'f-sal', label: 'Annualised Gross Base', value: '$168,000', confidence: 96, target: 'applicant1Income', numericValue: 168000 },
-      { id: 'f-pay', label: 'Pay Cycle', value: 'Fortnightly (PAYG)', confidence: 98 },
-      { id: 'f-ytd', label: 'YTD Gross Earnings', value: '$77,538', confidence: 95 },
-    ],
-  },
-  'Notice of Assessment': {
-    fileName: 'ATO_NOA_FY2025_26_Mitchell.pdf',
-    fields: [
-      { id: 'f-tax', label: 'Taxable Income (FY25–26)', value: '$164,200', confidence: 97 },
-      { id: 'f-tfn', label: 'TFN Status', value: 'Redacted (CPS 234 Mask)', confidence: 100 },
-      { id: 'f-hecs', label: 'HELP / HECS Balance', value: '$0.00', confidence: 94 },
-    ],
-  },
-  'Contract of Sale': {
-    fileName: 'COS_18_Banksia_Ave_ManlyVale.pdf',
-    fields: [
-      { id: 'f-price', label: 'Contract Purchase Price', value: '$1,180,000', confidence: 98, target: 'propertyValue', numericValue: 1180000 },
-      { id: 'f-dep', label: 'Initial Deposit Paid', value: '$118,000', confidence: 92 },
-      { id: 'f-set', label: 'Contract Settlement Term', value: '42 days (PEXA)', confidence: 96 },
-      { id: 'f-addr', label: 'Title Folio Reference', value: 'NSW-FOL-4482/12', confidence: 88 },
-    ],
-  },
-};
 
 export function LoanJourney3StageView({
   profile,
@@ -3742,430 +3611,69 @@ export function LoanJourney3StageView({
 
       {/* STAGE 5: MANAGE (EXPERIENCE L2 PREVIEW · CORE OUT OF SCOPE) */}
       {stage === 5 && (
-        <div className="space-y-5">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#C80000]" />
-                  <h2 className="text-lg font-semibold text-slate-900">
-                    Manage — Home Loan Portfolio Space
-                  </h2>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 whitespace-nowrap">
-                    Experience preview · Core out of scope
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Future customer experience layer after settlement. Core servicing workflows sit outside initial origination scope.
-                </p>
-              </div>
-              <div className="text-left sm:text-right text-xs tabular-nums shrink-0">
-                <p className="text-slate-500">{drawdownExecuted ? `Active Loan · ${drawdownRef}` : 'Indicative Settled View'}</p>
-                <p className="text-base font-semibold font-mono text-slate-900 mt-0.5">
-                  {formatAud(costs.loanAmountRequired)} · {blendedSplitRate.toFixed(2)}% p.a.
-                </p>
-                <p className="text-[11px] text-slate-500">{splits.length} split(s) · {formatAud(combinedSplitMonthly)}/mo</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {manageExperiences.map((item) => (
-                <div
-                  key={item.id}
-                  className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-1.5"
-                >
-                  <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                  <p className="text-xs text-slate-600 leading-relaxed">{item.shortNote}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Interactive NAB-Benchmark Customer Self-Serve Hub */}
-            <div className="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Self-Serve Redraw Preview ($500 min, variable only) */}
-              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-900">Self-Serve Redraw (NAB Rule)</p>
-                  <span className="font-mono text-emerald-700 font-semibold">$18,400 avail.</span>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  Variable splits only (≥1 repayment ahead, <strong>$500 min</strong>). Redraw is blocked during fixed-rate terms.
-                </p>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={0}
-                    max={18400}
-                    step={250}
-                    value={redrawAmount}
-                    onChange={(e) => {
-                      setRedrawAmount(Math.max(0, Number(e.target.value)));
-                      setRedrawNotice(null);
-                    }}
-                    aria-label="Redraw amount"
-                    className="w-32 px-2.5 py-1.5 font-mono border border-slate-300 rounded-lg bg-white text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (redrawAmount < 500) {
-                        setRedrawNotice('Minimum online redraw is $500 per transaction.');
-                      } else if (redrawAmount > 18400) {
-                        setRedrawNotice('Amount exceeds available extra repayments ($18,400).');
-                      } else {
-                        setRedrawNotice(`Redraw of ${formatAud(redrawAmount)} queued (CoP check passed).`);
-                        logEvent('M.1', `Self-serve redraw requested for ${formatAud(redrawAmount)}.`);
-                      }
-                    }}
-                    className="px-3 py-1.5 font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
-                  >
-                    Preview Redraw
-                  </button>
-                </div>
-                {redrawNotice && (
-                  <p className={`text-[11px] font-medium ${redrawAmount < 500 || redrawAmount > 18400 ? 'text-amber-800' : 'text-emerald-800'}`}>
-                    {redrawNotice}
-                  </p>
-                )}
-              </div>
-
-              {/* 1-Click Fixed-Rate Refix / Rollover */}
-              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-900">Fixed-Term Expiry &amp; 1-Click Refix</p>
-                  <span className="font-mono text-slate-500">1–5 yr options</span>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  Choose where a maturing fixed split rolls next — variable (with offset) or a new fixed term.
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {(['Variable', '1yr Fixed', '2yr Fixed', '3yr Fixed', '5yr Fixed'] as const).map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        setRefixChoice(opt);
-                        logEvent('M.3', `Customer selected rollover/refix option: ${opt}.`);
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg border font-medium cursor-pointer transition-colors ${
-                        refixChoice === opt
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  Selected: <strong>{refixChoice}</strong>
-                  {refixChoice === 'Variable' ? ' · 100% offset & redraw active' : ' · Offset paused during fixed term'}
-                </p>
-              </div>
-
-              {/* Co-Borrower 48-Hour Digital Consent (NAB App Parity) */}
-              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-900">Co-Borrower 48h Digital Consent</p>
-                  <span className={`font-semibold ${coBorrowerConsent === 'Approved' ? 'text-emerald-700' : coBorrowerConsent === 'Expired' ? 'text-[#C80000]' : 'text-amber-700'}`}>
-                    {coBorrowerConsent}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  Joint borrowers ({primaryName} &amp; {coApplicantName || 'Co-borrower'}) receive SMS and have <strong>48 hours</strong> to approve banker/app changes or the request expires.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCoBorrowerConsent('SMS Sent (48h)');
-                      onNotify?.('48-hour digital consent SMS sent to all joint borrowers.');
-                    }}
-                    className="px-2.5 py-1.5 font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
-                  >
-                    Send SMS Request
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCoBorrowerConsent('Approved');
-                      logEvent('CO.7', 'All co-borrowers digitally approved variation within 48h window.');
-                    }}
-                    className="px-2.5 py-1.5 font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 cursor-pointer"
-                  >
-                    Approve (All)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCoBorrowerConsent('Expired')}
-                    className="px-2.5 py-1.5 font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
-                  >
-                    Simulate 48h Expiry
-                  </button>
-                </div>
-              </div>
-
-              {/* Construction Progress Payment Tracker */}
-              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
-                {(() => {
-                  const stages = [
-                    { id: 'slab', label: 'Slab Down', pct: 15 },
-                    { id: 'frame', label: 'Frame', pct: 20 },
-                    { id: 'lockup', label: 'Lock-up', pct: 25 },
-                    { id: 'fixing', label: 'Fixing', pct: 25 },
-                    { id: 'completion', label: 'Completion', pct: 15 },
-                  ];
-                  const drawnPct = stages.reduce(
-                    (sum, s) => sum + (buildStagesDone[s.id] ? s.pct : 0),
-                    0
-                  );
-                  const drawnAmt = Math.round((costs.loanAmountRequired * drawnPct) / 100);
-                  return (
-                    <>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-slate-900">Construction Progress Payments</p>
-                        <span className="font-mono font-semibold text-slate-900">
-                          {drawnPct}% · {formatAud(drawnAmt)}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-500">
-                        Interest is charged only on funds actually drawn down to the builder.
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {stages.map((s) => (
-                          <label
-                            key={s.id}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer text-[11px] ${
-                              buildStagesDone[s.id]
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900 font-medium'
-                                : 'bg-white border-slate-200 text-slate-600'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={Boolean(buildStagesDone[s.id])}
-                              onChange={(e) =>
-                                setBuildStagesDone((prev) => ({
-                                  ...prev,
-                                  [s.id]: e.target.checked,
-                                }))
-                              }
-                              className="accent-emerald-700"
-                            />
-                            <span>{s.label} ({s.pct}%)</span>
-                          </label>
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setStage(4)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Back to Setup & Get
-              </button>
-              <button
-                type="button"
-                onClick={() => setStage(6)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
-              >
-                View Close Stage
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <JourneyStage5Manage
+          drawdownExecuted={drawdownExecuted}
+          drawdownRef={drawdownRef}
+          loanAmountRequired={costs.loanAmountRequired}
+          blendedSplitRate={blendedSplitRate}
+          splitCount={splits.length}
+          combinedSplitMonthly={combinedSplitMonthly}
+          manageExperiences={manageExperiences}
+          redrawAmount={redrawAmount}
+          redrawNotice={redrawNotice}
+          refixChoice={refixChoice}
+          coBorrowerConsent={coBorrowerConsent}
+          primaryName={primaryName}
+          coApplicantName={coApplicantName}
+          buildStagesDone={buildStagesDone}
+          onRedrawAmountChange={setRedrawAmount}
+          onRedrawNoticeChange={setRedrawNotice}
+          onRefixChoiceChange={setRefixChoice}
+          onCoBorrowerConsentChange={setCoBorrowerConsent}
+          onBuildStageToggle={(id, checked) =>
+            setBuildStagesDone((prev) => ({ ...prev, [id]: checked }))
+          }
+          onLogEvent={logEvent}
+          onNotify={onNotify}
+          onBack={() => setStage(4)}
+          onNext={() => setStage(6)}
+        />
       )}
 
       {/* STAGE 6: CLOSE (OUT OF INITIAL SCOPE) */}
       {stage === 6 && (
-        <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-8 space-y-5">
-          <div className="max-w-2xl space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Lock className="w-5 h-5 text-slate-500" />
-              <h2 className="text-lg font-semibold text-slate-900">
-                Close — Discharge & Payout
-              </h2>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-slate-300 bg-white text-slate-600 whitespace-nowrap">
-                Out of initial scope
-              </span>
-            </div>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Full payout, outgoing refinance discharge, and title release sit under the future{' '}
-              <strong className="text-slate-800">Home Loan Portfolio Space</strong> and are intentionally out of scope for the initial origination release.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
-              <p className="text-xs font-semibold text-slate-800">Discharge Request · 10-Day SLA</p>
-              <p className="text-xs text-slate-500">
-                Standard discharge fee: <strong className="font-mono text-slate-900">{formatAud(policy.dischargeFeeAud)}</strong>. Target turnaround: <strong>10 business days</strong> (currently Day {dischargeDaysElapsed} of 10).
-              </p>
-              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div
-                  className="h-full bg-emerald-600 rounded-full"
-                  style={{ width: `${Math.min(100, (dischargeDaysElapsed / 10) * 100)}%` }}
-                />
-              </div>
-              <p className="text-[10px] text-slate-400">
-                Note: state cooling-off applies to property purchase contracts, not executed loan contracts.
-              </p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-slate-800">Final Payout & Break Cost</p>
-              <p className="text-xs text-slate-500 mt-1">
-                {hasFixedSplit
-                  ? `Indicative break cost if rates fell 0.50% (18 mo left): ${formatAud(indicativeBreakCost)}.`
-                  : 'Variable split has $0 fixed-rate break cost; accrued interest applies.'}
-              </p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-slate-800">Mortgage Release</p>
-              <p className="text-xs text-slate-500 mt-1">Lodge release of security and archive 7-year records.</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setStage(5)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Manage
-            </button>
-            <button
-              type="button"
-              onClick={onOpenPipeline}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
-            >
-              Open Pipeline
-            </button>
-            {onOpenCapabilities && (
-              <button
-                type="button"
-                onClick={onOpenCapabilities}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
-              >
-                <ListChecks className="w-3.5 h-3.5" />
-                Open Capability List
-              </button>
-            )}
-          </div>
-        </div>
+        <JourneyStage6Close
+          dischargeFeeAud={policy.dischargeFeeAud}
+          dischargeDaysElapsed={dischargeDaysElapsed}
+          hasFixedSplit={hasFixedSplit}
+          indicativeBreakCost={indicativeBreakCost}
+          onBack={() => setStage(5)}
+          onOpenPipeline={onOpenPipeline}
+          onOpenCapabilities={onOpenCapabilities}
+        />
       )}
 
-      {/* Customer Notifications Inbox / Log (CO.7) */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors">
-          <button
-            type="button"
-            onClick={() => setShowNotifications((v) => !v)}
-            className="flex items-center gap-2 text-xs text-left flex-1 min-w-0 cursor-pointer"
-          >
-            <Bell className="w-4 h-4 text-[#C80000] shrink-0" />
-            <span className="font-semibold text-slate-900">Customer Notifications Sent</span>
-            <CapTag code="CO.7" />
-            <span className="text-slate-500 tabular-nums">
-              ({customerNotifications.length} sent to {primaryName})
-            </span>
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                const currentStageLabel =
-                  L1_STAGES.find((_, idx) => idx + 1 === stage)?.id ?? 'Explore';
-                pushCustomerNotification(
-                  'In-App',
-                  currentStageLabel,
-                  `${currentStageLabel} milestone update`,
-                  `Hi ${primaryName}, your home loan is now in the ${currentStageLabel} stage. Est. time-to-yes: ${estimatedTimeToYes}.`
-                );
-                setShowNotifications(true);
-                onNotify?.(`Status update sent to ${primaryName} (CO.7).`);
-              }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
-            >
-              <Send className="w-3 h-3 text-[#C80000]" />
-              Send Status Update
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowNotifications((v) => !v)}
-              className="text-xs font-medium text-slate-500 cursor-pointer whitespace-nowrap"
-            >
-              {showNotifications ? 'Hide' : 'Show alerts'}
-            </button>
-          </div>
-        </div>
-        {showNotifications && (
-          <div className="border-t border-slate-100 divide-y divide-slate-100 max-h-60 overflow-y-auto">
-            {customerNotifications.map((ntf) => (
-              <div
-                key={ntf.id}
-                className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-              >
-                <div className="space-y-0.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
-                      {ntf.channel}
-                    </span>
-                    <span className="font-semibold text-slate-900">{ntf.title}</span>
-                    <span className="text-[11px] text-emerald-700 font-medium">{ntf.status}</span>
-                  </div>
-                  <p className="text-slate-600">{ntf.preview}</p>
-                </div>
-                <span className="text-[11px] text-slate-400 font-mono tabular-nums whitespace-nowrap shrink-0">
-                  {ntf.recipient} · {ntf.stage} · {ntf.time}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Compact Live Audit & Event History (CO.11) */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowAuditLog((v) => !v)}
-          className="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-2 text-xs">
-            <History className="w-4 h-4 text-slate-500" />
-            <span className="font-semibold text-slate-900">Activity &amp; Audit History</span>
-            <CapTag code="CO.11" />
-            <span className="text-slate-500 tabular-nums">({auditEvents.length} events)</span>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            {showAuditLog ? 'Hide' : 'Show log'}
-          </span>
-        </button>
-        {showAuditLog && (
-          <div className="border-t border-slate-100 divide-y divide-slate-100 max-h-56 overflow-y-auto">
-            {auditEvents.map((ev) => (
-              <div key={ev.id} className="px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <CapTag code={ev.code} />
-                  <span className="text-slate-800">{ev.message}</span>
-                </div>
-                <span className="text-[11px] text-slate-400 font-mono tabular-nums whitespace-nowrap">
-                  {ev.actor} · {ev.time}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <JourneyActivityPanels
+        customerNotifications={customerNotifications}
+        auditEvents={auditEvents}
+        primaryName={primaryName}
+        showNotifications={showNotifications}
+        showAuditLog={showAuditLog}
+        onToggleNotifications={() => setShowNotifications((v) => !v)}
+        onToggleAuditLog={() => setShowAuditLog((v) => !v)}
+        onSendStatusUpdate={() => {
+          const currentStageLabel =
+            L1_STAGES.find((_, idx) => idx + 1 === stage)?.id ?? 'Explore';
+          pushCustomerNotification(
+            'In-App',
+            currentStageLabel,
+            `${currentStageLabel} milestone update`,
+            `Hi ${primaryName}, your home loan is now in the ${currentStageLabel} stage. Est. time-to-yes: ${estimatedTimeToYes}.`
+          );
+          setShowNotifications(true);
+          onNotify?.(`Status update sent to ${primaryName} (CO.7).`);
+        }}
+      />
     </div>
   );
 }

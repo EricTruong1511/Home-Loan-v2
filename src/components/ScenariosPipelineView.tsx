@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardCheck,
+  FileCheck2,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -22,6 +23,8 @@ interface ScenariosPipelineViewProps {
   onDeleteScenario: (id: string) => void;
   onUpdateApplicationStatus: (id: string, status: ApplicationStatus) => void;
   onStartNewApplication: () => void;
+  onOpenDocuments: (appId: string) => void;
+  onNotify?: (message: string) => void;
 }
 
 const STATUS_FLOW: ApplicationStatus[] = [
@@ -39,6 +42,8 @@ export function ScenariosPipelineView({
   onDeleteScenario,
   onUpdateApplicationStatus,
   onStartNewApplication,
+  onOpenDocuments,
+  onNotify,
 }: ScenariosPipelineViewProps) {
   const [activeTab, setActiveTab] = useState<'pipeline' | 'scenarios'>('pipeline');
   const [searchQuery, setSearchQuery] = useState('');
@@ -176,7 +181,7 @@ export function ScenariosPipelineView({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search reference, CIS, applicant, suburb..."
+                  placeholder="Search reference, applicant, suburb, product..."
                   className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg"
                 />
               </div>
@@ -194,7 +199,7 @@ export function ScenariosPipelineView({
               <div className="p-10 text-center space-y-3">
                 <p className="text-sm font-medium text-slate-900">No matching applications</p>
                 <p className="text-xs text-slate-500">
-                  Clear your search filter or originate a new digital pre-approval.
+                  Clear your search filter or start a new application.
                 </p>
                 <button
                   type="button"
@@ -350,27 +355,39 @@ export function ScenariosPipelineView({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const msg = `48h digital consent SMS queued for ${selectedApp.applicantName} (auto-expires if unsigned).`;
                         setBankerActionNotes((prev) => ({
                           ...prev,
-                          [selectedApp.id]: `48h digital consent SMS queued for ${selectedApp.applicantName} (auto-expires if unsigned).`,
-                        }))
-                      }
+                          [selectedApp.id]: msg,
+                        }));
+                        onNotify?.(msg);
+                      }}
                       className="px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Send 48h Consent SMS
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const msg = `Missing documents reminder emailed for ${selectedApp.referenceNumber} (1 bus. day review SLA).`;
                         setBankerActionNotes((prev) => ({
                           ...prev,
-                          [selectedApp.id]: `Missing documents reminder emailed for ${selectedApp.referenceNumber} (1 bus. day review SLA).`,
-                        }))
-                      }
+                          [selectedApp.id]: msg,
+                        }));
+                        onNotify?.(msg);
+                      }}
                       className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Request Missing Docs
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDocuments(selectedApp.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-50 border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <FileCheck2 className="w-3.5 h-3.5 text-[#C80000]" />
+                      Letters &amp; Sign Pack
                     </button>
                   </div>
                   {bankerActionNotes[selectedApp.id] && (
