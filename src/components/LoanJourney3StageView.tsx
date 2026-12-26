@@ -333,6 +333,31 @@ export function LoanJourney3StageView({
   >('PAYG Full-Time');
   const [employerName, setEmployerName] = useState('Canva Pty Ltd');
   const [vulnerabilityFlag, setVulnerabilityFlag] = useState(false);
+  const [dfvSafeMode, setDfvSafeMode] = useState(false);
+  const [offsetLinkVerified, setOffsetLinkVerified] = useState(false);
+  const [copStatus, setCopStatus] = useState<'pending' | 'match' | 'close' | 'nomatch'>('pending');
+  const [dischargeDaysElapsed] = useState(3);
+  const [hasGuarantor, setHasGuarantor] = useState(false);
+  const [guarantorIlaVerified, setGuarantorIlaVerified] = useState(false);
+  const [groupDebtUnder5m, setGroupDebtUnder5m] = useState(false);
+  const [climateRisk, setClimateRisk] = useState<'Low' | 'Elevated (Flood/Bushfire)'>('Low');
+  const [nathersEligible, setNathersEligible] = useState(false);
+  const [sourceOfFunds, setSourceOfFunds] = useState('Genuine savings (salary)');
+  const [uboVerified, setUboVerified] = useState(true);
+  const [bidConfirmed, setBidConfirmed] = useState(false);
+  const [consentReceiptRef, setConsentReceiptRef] = useState<string | null>(null);
+  const [scamHoldReviewed, setScamHoldReviewed] = useState(false);
+  const [redrawAmount, setRedrawAmount] = useState(2500);
+  const [redrawNotice, setRedrawNotice] = useState<string | null>(null);
+  const [refixChoice, setRefixChoice] = useState<'Variable' | '1yr Fixed' | '2yr Fixed' | '3yr Fixed' | '5yr Fixed'>('Variable');
+  const [coBorrowerConsent, setCoBorrowerConsent] = useState<'Idle' | 'SMS Sent (48h)' | 'Approved' | 'Expired'>('Idle');
+  const [buildStagesDone, setBuildStagesDone] = useState<Record<string, boolean>>({
+    slab: true,
+    frame: true,
+    lockup: false,
+    fixing: false,
+    completion: false,
+  });
 
   // Stage 1: Multi-Security Collateral List
   const [crossCollateralised, setCrossCollateralised] = useState(true);
@@ -469,7 +494,7 @@ export function LoanJourney3StageView({
     {
       id: 'act-pexa',
       codes: ['S.9'],
-      title: 'PEXA Workspace Invited & VOI Verified',
+      title: 'PEXA Workspace · ARNECC VOI Safe Harbour & Client Auth (REG-19)',
       party: 'Conveyancer',
       dueLabel: 'T-7 days',
       completed: true,
@@ -1555,6 +1580,27 @@ export function LoanJourney3StageView({
                     />
                     <span>Vulnerability / Accessibility Support</span>
                   </label>
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasGuarantor}
+                      onChange={(e) => {
+                        setHasGuarantor(e.target.checked);
+                        if (!e.target.checked) setGuarantorIlaVerified(false);
+                      }}
+                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                    />
+                    <span>Family Guarantor (ILA &amp; Meeting Gate)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={groupDebtUnder5m}
+                      onChange={(e) => setGroupDebtUnder5m(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                    />
+                    <span>Small Biz / Trust &lt;$5M Group Debt (BCOP 2025)</span>
+                  </label>
                 </div>
 
                 <button
@@ -1565,6 +1611,95 @@ export function LoanJourney3StageView({
                   Continue to Apply
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
+              </div>
+
+              {vulnerabilityFlag && (
+                <div className="p-3.5 rounded-lg bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-amber-900">
+                      Banking Code 2025 Specialist Support Active
+                    </p>
+                    <p className="text-amber-800 mt-0.5 leading-snug">
+                      {dfvSafeMode
+                        ? 'Safe Mode ON: shared portal alerts masked, safe contact channel enforced, and joint redraw freeze flagged.'
+                        : 'Enable Safe Mode for family violence or financial abuse to mask shared alerts and protect redraw access.'}
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 font-medium text-amber-950 whitespace-nowrap shrink-0 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={dfvSafeMode}
+                      onChange={(e) => {
+                        setDfvSafeMode(e.target.checked);
+                        logEvent(
+                          'REG-12',
+                          e.target.checked
+                            ? 'DFV Safe Mode enabled (masked shared alerts & redraw freeze flagged).'
+                            : 'DFV Safe Mode disabled.'
+                        );
+                      }}
+                      className="w-4 h-4 rounded border-amber-400 accent-[#C80000]"
+                    />
+                    <span>DFV Safe Mode</span>
+                  </label>
+                </div>
+              )}
+
+              {(hasGuarantor || groupDebtUnder5m) && (
+                <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  {hasGuarantor && (
+                    <label className="flex items-start gap-2 text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={guarantorIlaVerified}
+                        onChange={(e) => {
+                          setGuarantorIlaVerified(e.target.checked);
+                          logEvent(
+                            'REG-13',
+                            e.target.checked
+                              ? 'Guarantor meeting logged, Independent Legal Advice (ILA) cert & substantial benefit verified.'
+                              : 'Guarantor ILA verification cleared — settlement gate active.'
+                          );
+                        }}
+                        className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                      />
+                      <span>
+                        <strong>Guarantor Gate (REG-13):</strong> Meeting logged, ILA certificate uploaded &amp; substantial-benefit / no-coercion check passed.
+                      </span>
+                    </label>
+                  )}
+                  {groupDebtUnder5m && (
+                    <p className="text-[11px] text-emerald-800">
+                      <strong>BCOP 2025 Small Business Protection Active (REG-14):</strong> Total group exposure (incl. undrawn &amp; new) is under $5M.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* AML/CTF Tranche 2 — Source of Funds & ≥25% UBO (REG-15) */}
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1 block">
+                  <span className="font-medium text-slate-700">Deposit Source of Funds (AML/CTF · REG-15)</span>
+                  <select
+                    value={sourceOfFunds}
+                    onChange={(e) => setSourceOfFunds(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800"
+                  >
+                    <option>Genuine savings (salary)</option>
+                    <option>Sale of existing property</option>
+                    <option>Family gift (statutory declaration)</option>
+                    <option>Trust / Company distribution</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 pt-4 text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={uboVerified}
+                    onChange={(e) => setUboVerified(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 accent-[#C80000] shrink-0"
+                  />
+                  <span>≥25% UBO &amp; Tranche 2 conveyancer KYC checked</span>
+                </label>
               </div>
             </section>
           </div>
@@ -1642,6 +1777,22 @@ export function LoanJourney3StageView({
                   </span>
                   <CapTag code="A.17" />
                 </button>
+                {cdrPrefilled && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                    <span>Auto-purge raw feed: 90d</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCdrPrefilled(false);
+                        logEvent('REG-18', 'CDR consent revoked by borrower; raw feed purge queued.');
+                        onNotify?.('CDR consent revoked and raw bank feed scheduled for purge.');
+                      }}
+                      className="font-medium text-[#C80000] hover:underline cursor-pointer"
+                    >
+                      Revoke CDR
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={handleCheckAvm}
@@ -1659,6 +1810,41 @@ export function LoanJourney3StageView({
                   </span>
                   <CapTag code="AV.14" />
                 </button>
+                {/* APRA CPG 229 Climate Risk & NatHERS Green Loan (REG-24) */}
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-slate-700">Climate Risk (CPG 229)</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setClimateRisk((prev) =>
+                          prev === 'Low' ? 'Elevated (Flood/Bushfire)' : 'Low'
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${
+                        climateRisk === 'Low'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      }`}
+                    >
+                      {climateRisk}
+                    </button>
+                  </div>
+                  {climateRisk !== 'Low' && (
+                    <p className="text-[10px] text-amber-800 leading-snug">
+                      Mandatory building insurance &amp; valuation hazard review triggered pre-settlement.
+                    </p>
+                  )}
+                  <label className="flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={nathersEligible}
+                      onChange={(e) => setNathersEligible(e.target.checked)}
+                      className="rounded border-slate-300 accent-emerald-700"
+                    />
+                    <span>NatHERS ≥7★ Green Home Loan eligible</span>
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -2646,17 +2832,55 @@ export function LoanJourney3StageView({
             <label className="flex items-start gap-2 pt-2 border-t border-slate-100 text-xs text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
+                checked={bidConfirmed}
+                onChange={(e) => {
+                  setBidConfirmed(e.target.checked);
+                  logEvent(
+                    'REG-07',
+                    e.target.checked
+                      ? 'Broker Best Interests Duty (BID) worksheet confirmed (3+ products compared & signed).'
+                      : 'Broker BID confirmation cleared.'
+                  );
+                }}
+                className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+              />
+              <span>
+                <strong>Broker BID Check (RG 273):</strong> 3+ products compared against borrower goals; signed credit proposal ready.
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2 pt-2 border-t border-slate-100 text-xs text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
                 checked={consentAccepted}
                 onChange={(e) => {
                   setConsentAccepted(e.target.checked);
-                  logEvent('A.10', e.target.checked ? 'Compliance consent accepted.' : 'Compliance consent unchecked.');
+                  if (e.target.checked) {
+                    const ref = `CNS-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(Math.floor(1000 + Math.random() * 8999))}`;
+                    setConsentReceiptRef(ref);
+                    logEvent('REG-17', `Timestamped Privacy & Credit-Pull consent receipt issued (${ref}).`);
+                  } else {
+                    setConsentReceiptRef(null);
+                    logEvent('A.10', 'Compliance consent unchecked.');
+                  }
                 }}
                 className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
               />
               <span>
                 Upfront privacy, credit bureau &amp; CDR consent captured <span className="font-mono text-[10px] text-slate-500">(A.10)</span>.
+                {consentReceiptRef && (
+                  <span className="block text-[10px] font-mono text-emerald-700 mt-0.5">
+                    Receipt: {consentReceiptRef}
+                  </span>
+                )}
               </span>
             </label>
+
+            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-snug">
+              <strong className="text-slate-800">Automated Decisions Notice (APP 1.7–1.9):</strong>{' '}
+              Eric Home uses automated rules, OCR extraction, and AVM checks to assist assessment.{' '}
+              <strong className="text-slate-800">No loan is auto-declined by AI</strong> — you can always request human credit review.
+            </div>
 
             <div className="space-y-2">
               {!canSubmitToAssess && (
@@ -2728,12 +2952,12 @@ export function LoanJourney3StageView({
               <button
                 type="button"
                 onClick={() => {
-                  logEvent('CO.8', `Draft saved for ${primaryName}.`);
-                  onNotify?.(`Draft saved for ${primaryName} (CO.8).`);
+                  logEvent('CO.8', `Draft saved for ${primaryName} (30-day mobile-verified resume window).`);
+                  onNotify?.(`Draft saved for ${primaryName} — resume within 30 days (CO.8).`);
                 }}
                 className="w-full py-2 px-4 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                Save Draft (CO.8)
+                Save Draft · 30-Day Resume (CO.8)
               </button>
             </div>
           </aside>
@@ -3144,6 +3368,26 @@ export function LoanJourney3StageView({
                 />
               </div>
 
+              <label className="flex items-start gap-2 p-2.5 rounded-lg bg-teal-50/60 border border-teal-200 text-[11px] text-teal-900 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={offsetLinkVerified}
+                  onChange={(e) => {
+                    setOffsetLinkVerified(e.target.checked);
+                    logEvent(
+                      'REP-837',
+                      e.target.checked
+                        ? 'Offset account linkage verified against split accounts (ASIC Report 837 control).'
+                        : 'Offset linkage verification cleared.'
+                    );
+                  }}
+                  className="w-3.5 h-3.5 mt-0.5 rounded border-teal-400 accent-teal-700 shrink-0"
+                />
+                <span>
+                  <strong>Offset linkage verified (ASIC REP 837):</strong> Confirm every linked offset BSB/account applies 100% interest offset before drawdown.
+                </span>
+              </label>
+
               <button
                 type="button"
                 onClick={handleOpenLoanAccount}
@@ -3205,6 +3449,93 @@ export function LoanJourney3StageView({
                     className="w-full px-3 py-2 text-xs font-mono text-slate-900 bg-white border border-slate-300 rounded-lg"
                   />
                 </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900">
+                      Confirmation of Payee (CoP) &amp; Scam Hold (SPF Act 2025)
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Verify conveyancer / payout account name matches BSB &amp; number before funds leave.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 p-0.5 bg-white border border-slate-200 rounded-lg text-[11px]">
+                    {(
+                      [
+                        { id: 'match', label: 'Match' },
+                        { id: 'close', label: 'Close' },
+                        { id: 'nomatch', label: 'No Match' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setCopStatus(opt.id);
+                          logEvent(
+                            'REG-30',
+                            opt.id === 'nomatch'
+                              ? 'CoP NO MATCH — SPF scam hold triggered pending callback verification.'
+                              : `CoP check returned ${opt.label.toUpperCase()} for settlement account.`
+                          );
+                          if (opt.id === 'nomatch') {
+                            onNotify?.('SPF Scam Hold active: CoP account name did not match.');
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                          copStatus === opt.id
+                            ? opt.id === 'match'
+                              ? 'bg-emerald-700 text-white'
+                              : opt.id === 'close'
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-[#C80000] text-white'
+                            : 'text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {copStatus === 'nomatch' && (
+                  <div className="text-[11px] text-[#C80000] font-medium bg-red-50 border border-red-200 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span>
+                      Scam Risk Hold active (SPF Act 2025): payout paused pending callback verification. Customers retain AFCA scam dispute rights.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScamHoldReviewed(true);
+                        logEvent('REG-29', 'SPF Act 2025 scam review escalated — disruption logged & AFCA pathway issued.');
+                        onNotify?.('SPF scam hold escalated for manual disruption review (AFCA rights shared).');
+                      }}
+                      className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                        scamHoldReviewed
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                      }`}
+                    >
+                      {scamHoldReviewed ? 'SPF Review Logged' : 'Escalate SPF Review'}
+                    </button>
+                  </div>
+                )}
+                {hasGuarantor && !guarantorIlaVerified && (
+                  <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <strong>Guarantor Gate (REG-13):</strong> Settlement blocked until guarantor meeting log &amp; ILA certificate are verified in Stage 1.
+                  </p>
+                )}
+                {copStatus === 'close' && (
+                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    Close match warning: confirm payee spelling with {conveyancerName || 'your conveyancer'} before releasing settlement funds.
+                  </p>
+                )}
+                {copStatus === 'match' && (
+                  <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                    CoP verified: account name matches BSB &amp; account number — cleared for PEXA disbursement.
+                  </p>
+                )}
               </div>
 
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
@@ -3449,6 +3780,188 @@ export function LoanJourney3StageView({
               ))}
             </div>
 
+            {/* Interactive NAB-Benchmark Customer Self-Serve Hub */}
+            <div className="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Self-Serve Redraw Preview ($500 min, variable only) */}
+              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">Self-Serve Redraw (NAB Rule)</p>
+                  <span className="font-mono text-emerald-700 font-semibold">$18,400 avail.</span>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Variable splits only (≥1 repayment ahead, <strong>$500 min</strong>). Redraw is blocked during fixed-rate terms.
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={18400}
+                    step={250}
+                    value={redrawAmount}
+                    onChange={(e) => {
+                      setRedrawAmount(Math.max(0, Number(e.target.value)));
+                      setRedrawNotice(null);
+                    }}
+                    aria-label="Redraw amount"
+                    className="w-32 px-2.5 py-1.5 font-mono border border-slate-300 rounded-lg bg-white text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (redrawAmount < 500) {
+                        setRedrawNotice('Minimum online redraw is $500 per transaction.');
+                      } else if (redrawAmount > 18400) {
+                        setRedrawNotice('Amount exceeds available extra repayments ($18,400).');
+                      } else {
+                        setRedrawNotice(`Redraw of ${formatAud(redrawAmount)} queued (CoP check passed).`);
+                        logEvent('M.1', `Self-serve redraw requested for ${formatAud(redrawAmount)}.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
+                  >
+                    Preview Redraw
+                  </button>
+                </div>
+                {redrawNotice && (
+                  <p className={`text-[11px] font-medium ${redrawAmount < 500 || redrawAmount > 18400 ? 'text-amber-800' : 'text-emerald-800'}`}>
+                    {redrawNotice}
+                  </p>
+                )}
+              </div>
+
+              {/* 1-Click Fixed-Rate Refix / Rollover */}
+              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">Fixed-Term Expiry &amp; 1-Click Refix</p>
+                  <span className="font-mono text-slate-500">1–5 yr options</span>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Choose where a maturing fixed split rolls next — variable (with offset) or a new fixed term.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['Variable', '1yr Fixed', '2yr Fixed', '3yr Fixed', '5yr Fixed'] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => {
+                        setRefixChoice(opt);
+                        logEvent('M.3', `Customer selected rollover/refix option: ${opt}.`);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg border font-medium cursor-pointer transition-colors ${
+                        refixChoice === opt
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  Selected: <strong>{refixChoice}</strong>
+                  {refixChoice === 'Variable' ? ' · 100% offset & redraw active' : ' · Offset paused during fixed term'}
+                </p>
+              </div>
+
+              {/* Co-Borrower 48-Hour Digital Consent (NAB App Parity) */}
+              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">Co-Borrower 48h Digital Consent</p>
+                  <span className={`font-semibold ${coBorrowerConsent === 'Approved' ? 'text-emerald-700' : coBorrowerConsent === 'Expired' ? 'text-[#C80000]' : 'text-amber-700'}`}>
+                    {coBorrowerConsent}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Joint borrowers ({primaryName} &amp; {coApplicantName || 'Co-borrower'}) receive SMS and have <strong>48 hours</strong> to approve banker/app changes or the request expires.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoBorrowerConsent('SMS Sent (48h)');
+                      onNotify?.('48-hour digital consent SMS sent to all joint borrowers.');
+                    }}
+                    className="px-2.5 py-1.5 font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
+                  >
+                    Send SMS Request
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoBorrowerConsent('Approved');
+                      logEvent('CO.7', 'All co-borrowers digitally approved variation within 48h window.');
+                    }}
+                    className="px-2.5 py-1.5 font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 cursor-pointer"
+                  >
+                    Approve (All)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCoBorrowerConsent('Expired')}
+                    className="px-2.5 py-1.5 font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                  >
+                    Simulate 48h Expiry
+                  </button>
+                </div>
+              </div>
+
+              {/* Construction Progress Payment Tracker */}
+              <div className="border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                {(() => {
+                  const stages = [
+                    { id: 'slab', label: 'Slab Down', pct: 15 },
+                    { id: 'frame', label: 'Frame', pct: 20 },
+                    { id: 'lockup', label: 'Lock-up', pct: 25 },
+                    { id: 'fixing', label: 'Fixing', pct: 25 },
+                    { id: 'completion', label: 'Completion', pct: 15 },
+                  ];
+                  const drawnPct = stages.reduce(
+                    (sum, s) => sum + (buildStagesDone[s.id] ? s.pct : 0),
+                    0
+                  );
+                  const drawnAmt = Math.round((costs.loanAmountRequired * drawnPct) / 100);
+                  return (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-slate-900">Construction Progress Payments</p>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {drawnPct}% · {formatAud(drawnAmt)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500">
+                        Interest is charged only on funds actually drawn down to the builder.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {stages.map((s) => (
+                          <label
+                            key={s.id}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer text-[11px] ${
+                              buildStagesDone[s.id]
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900 font-medium'
+                                : 'bg-white border-slate-200 text-slate-600'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={Boolean(buildStagesDone[s.id])}
+                              onChange={(e) =>
+                                setBuildStagesDone((prev) => ({
+                                  ...prev,
+                                  [s.id]: e.target.checked,
+                                }))
+                              }
+                              className="accent-emerald-700"
+                            />
+                            <span>{s.label} ({s.pct}%)</span>
+                          </label>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -3491,10 +4004,19 @@ export function LoanJourney3StageView({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-slate-800">Discharge Request</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Standard mortgage discharge fee: <strong className="font-mono text-slate-900">{formatAud(policy.dischargeFeeAud)}</strong> (PEXA release & title booking).
+            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-slate-800">Discharge Request · 10-Day SLA</p>
+              <p className="text-xs text-slate-500">
+                Standard discharge fee: <strong className="font-mono text-slate-900">{formatAud(policy.dischargeFeeAud)}</strong>. Target turnaround: <strong>10 business days</strong> (currently Day {dischargeDaysElapsed} of 10).
+              </p>
+              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 rounded-full"
+                  style={{ width: `${Math.min(100, (dischargeDaysElapsed / 10) * 100)}%` }}
+                />
+              </div>
+              <p className="text-[10px] text-slate-400">
+                Note: state cooling-off applies to property purchase contracts, not executed loan contracts.
               </p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4">

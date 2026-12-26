@@ -329,6 +329,33 @@ export function PortfolioDashboardView({
   const [usersList, setUsersList] = useState<CloudUserRow[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
+  const [hardshipOpen, setHardshipOpen] = useState(false);
+  const [hardshipReason, setHardshipReason] = useState('Job loss / income reduction');
+  const [hardshipType, setHardshipType] = useState<'Temporary' | 'Permanent'>('Temporary');
+  const [hardshipSingleCoBorrower, setHardshipSingleCoBorrower] = useState(false);
+  const [hardshipRecords, setHardshipRecords] = useState<
+    Record<
+      string,
+      {
+        loggedAt: string;
+        reason: string;
+        hardshipType: 'Temporary' | 'Permanent';
+        singleCoBorrower: boolean;
+        dueDate: string;
+      }
+    >
+  >({});
+
+  const [idrOpen, setIdrOpen] = useState(false);
+  const [idrCategory, setIdrCategory] = useState('Service delay / settlement');
+  const [idrSystemic, setIdrSystemic] = useState(false);
+  const [idrRecords, setIdrRecords] = useState<
+    Record<string, { category: string; systemic: boolean; dueDate: string }>
+  >({});
+
+  const [smrFlags, setSmrFlags] = useState<Record<string, boolean>>({});
+  const canViewFinCrimeSmr = isPreviewMode || isStaff || isAdmin || role === 'credit_officer';
+
   const loadPortfolio = useCallback(async () => {
     if (!user) return;
     setLoading(true);
@@ -893,6 +920,256 @@ export function PortfolioDashboardView({
                     <p className="text-[11px] text-slate-500 italic">
                       Terminal status locked by Firestore security rules.
                     </p>
+                  )}
+
+                  {/* NCC s.72 Hardship Notice & FHI Reporting (REG-25 / REG-28) */}
+                  {selectedLoan.status !== 'Declined' && selectedLoan.status !== 'Closed' && (
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      {hardshipRecords[selectedLoan.id] ? (
+                        <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] space-y-1">
+                          <div className="flex items-center justify-between gap-2 font-semibold text-amber-900">
+                            <span>Hardship Active (NCC s.72)</span>
+                            <span className="font-mono">21d SLA</span>
+                          </div>
+                          <p className="text-amber-800">
+                            {hardshipRecords[selectedLoan.id].reason}
+                            {hardshipRecords[selectedLoan.id].singleCoBorrower ? ' · Single co-borrower request' : ''}
+                          </p>
+                          <p className="text-amber-900">
+                            Response due by <strong>{hardshipRecords[selectedLoan.id].dueDate}</strong>
+                          </p>
+                          <p className="text-[10px] text-slate-600 pt-0.5">
+                            FHI marker ({hardshipRecords[selectedLoan.id].hardshipType} · CCR): excluded from credit score &amp; auto-hidden after 12 months.
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setHardshipOpen((v) => !v)}
+                            className="w-full py-1.5 px-3 text-[11px] font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
+                          >
+                            {hardshipOpen ? 'Cancel Hardship Form' : 'Log Hardship Notice (NCC s.72 · 21d SLA)'}
+                          </button>
+                          {hardshipOpen && (
+                            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+                              <select
+                                value={hardshipReason}
+                                onChange={(e) => setHardshipReason(e.target.value)}
+                                aria-label="Hardship reason"
+                                className="w-full px-2 py-1.5 border border-slate-300 rounded-md bg-white text-slate-800"
+                              >
+                                <option>Job loss / income reduction</option>
+                                <option>Medical / illness</option>
+                                <option>Family violence / relationship breakdown</option>
+                                <option>Natural disaster</option>
+                              </select>
+                              <div className="flex items-center gap-3 text-slate-700">
+                                {(['Temporary', 'Permanent'] as const).map((t) => (
+                                  <label key={t} className="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input
+                                      type="radio"
+                                      name={`fhi-type-${selectedLoan.id}`}
+                                      checked={hardshipType === t}
+                                      onChange={() => setHardshipType(t)}
+                                      className="accent-[#C80000]"
+                                    />
+                                    <span>FHI: {t}</span>
+                                  </label>
+                                ))}
+                              </div>
+                              <label className="flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={hardshipSingleCoBorrower}
+                                  onChange={(e) => setHardshipSingleCoBorrower(e.target.checked)}
+                                  className="rounded border-slate-300 accent-[#C80000]"
+                                />
+                                <span>Single co-borrower independent request</span>
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const due = new Date(Date.now() + 21 * 86400000).toLocaleDateString('en-AU', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  });
+                                  const loggedAt = new Date().toLocaleDateString('en-AU');
+                                  setHardshipRecords((prev) => ({
+                                    ...prev,
+                                    [selectedLoan.id]: {
+                                      loggedAt,
+                                      reason: hardshipReason,
+                                      hardshipType,
+                                      singleCoBorrower: hardshipSingleCoBorrower,
+                                      dueDate: due,
+                                    },
+                                  }));
+                                  setAuditEvents((prev) => [
+                                    {
+                                      id: `hs-${Date.now()}`,
+                                      ownerId: 'preview',
+                                      actorUid: 'preview-user',
+                                      actorName: user?.displayName ?? 'Preview Banker',
+                                      code: 'REG-25',
+                                      message: `NCC s.72 hardship notice logged (${hardshipReason}, FHI ${hardshipType}${hardshipSingleCoBorrower ? ', single co-borrower' : ''}). 21d response due ${due}.`,
+                                      createdAtMs: Date.now(),
+                                    },
+                                    ...prev,
+                                  ]);
+                                  setNotifications((prev) => [
+                                    {
+                                      id: `hsn-${Date.now()}`,
+                                      ownerId: 'preview',
+                                      channel: 'Email',
+                                      stage: 'Hardship (s.72)',
+                                      title: 'Hardship notice received (21-day SLA)',
+                                      preview: `We will respond with a decision by ${due}. Free AFCA escalation rights apply.`,
+                                      status: 'Delivered',
+                                      createdAtMs: Date.now(),
+                                    },
+                                    ...prev,
+                                  ]);
+                                  setHardshipOpen(false);
+                                  onNotify(`Hardship notice logged — 21d SLA due ${due}.`);
+                                }}
+                                className="w-full py-1.5 px-3 font-medium text-white bg-[#C80000] rounded-md hover:bg-[#A10000] cursor-pointer"
+                              >
+                                Submit Notice &amp; Start 21-Day Timer
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {/* General Complaint / IDR Case (ASIC RG 271 · 30d SLA · REG-11) */}
+                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    {idrRecords[selectedLoan.id] ? (
+                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] space-y-1">
+                        <div className="flex items-center justify-between font-semibold text-slate-900">
+                          <span>IDR Complaint Open (RG 271)</span>
+                          <span className="font-mono">30d SLA</span>
+                        </div>
+                        <p className="text-slate-700">
+                          {idrRecords[selectedLoan.id].category}
+                          {idrRecords[selectedLoan.id].systemic ? ' · Systemic issue flagged' : ''}
+                        </p>
+                        <p className="text-slate-600">
+                          Written IDR response due by <strong>{idrRecords[selectedLoan.id].dueDate}</strong> (AFCA notice included).
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setIdrOpen((v) => !v)}
+                          className="w-full py-1.5 px-3 text-[11px] font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                        >
+                          {idrOpen ? 'Cancel Complaint Form' : 'Log Complaint / IDR Case (RG 271 · 30d SLA)'}
+                        </button>
+                        {idrOpen && (
+                          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+                            <select
+                              value={idrCategory}
+                              onChange={(e) => setIdrCategory(e.target.value)}
+                              aria-label="Complaint category"
+                              className="w-full px-2 py-1.5 border border-slate-300 rounded-md bg-white text-slate-800"
+                            >
+                              <option>Service delay / settlement</option>
+                              <option>Fee, offset or interest charge</option>
+                              <option>Credit decision / decline review</option>
+                              <option>Scam / fraud dispute</option>
+                            </select>
+                            <label className="flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={idrSystemic}
+                                onChange={(e) => setIdrSystemic(e.target.checked)}
+                                className="rounded border-slate-300 accent-[#C80000]"
+                              />
+                              <span>Flag as potential systemic issue (ASIC report)</span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const due = new Date(Date.now() + 30 * 86400000).toLocaleDateString('en-AU', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                });
+                                setIdrRecords((prev) => ({
+                                  ...prev,
+                                  [selectedLoan.id]: {
+                                    category: idrCategory,
+                                    systemic: idrSystemic,
+                                    dueDate: due,
+                                  },
+                                }));
+                                setAuditEvents((prev) => [
+                                  {
+                                    id: `idr-${Date.now()}`,
+                                    ownerId: 'preview',
+                                    actorUid: 'preview-user',
+                                    actorName: user?.displayName ?? 'Preview Banker',
+                                    code: 'REG-11',
+                                    message: `RG 271 complaint opened (${idrCategory}${idrSystemic ? ', systemic flag' : ''}). 30d SLA due ${due}.`,
+                                    createdAtMs: Date.now(),
+                                  },
+                                  ...prev,
+                                ]);
+                                setNotifications((prev) => [
+                                  {
+                                    id: `idrn-${Date.now()}`,
+                                    ownerId: 'preview',
+                                    channel: 'Email',
+                                    stage: 'IDR (RG 271)',
+                                    title: 'Complaint logged (30-day response SLA)',
+                                    preview: `We will respond in writing by ${due}. Free AFCA escalation details included.`,
+                                    status: 'Delivered',
+                                    createdAtMs: Date.now(),
+                                  },
+                                  ...prev,
+                                ]);
+                                setIdrOpen(false);
+                                onNotify(`Complaint logged — RG 271 30d SLA due ${due}.`);
+                              }}
+                              className="w-full py-1.5 px-3 font-medium text-white bg-slate-800 rounded-md hover:bg-slate-900 cursor-pointer"
+                            >
+                              Open IDR Case &amp; Start 30-Day Timer
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Role-Gated FinCrime SMR Flag (AML/CTF s.41/s.123 · REG-16) */}
+                  {canViewFinCrimeSmr && (
+                    <div className="pt-2 border-t border-slate-100">
+                      <label className="flex items-start gap-2 p-2 rounded-lg bg-slate-900 text-slate-100 text-[11px] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(smrFlags[selectedLoan.id])}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSmrFlags((prev) => ({ ...prev, [selectedLoan.id]: checked }));
+                            onNotify(
+                              checked
+                                ? 'FinCrime SMR flag set internally — zero tipping-off enforced.'
+                                : 'FinCrime SMR flag cleared.'
+                            );
+                          }}
+                          className="mt-0.5 rounded border-slate-500 accent-[#C80000] shrink-0"
+                        />
+                        <span>
+                          <strong>FinCrime Only — SMR Flag (s.41/s.123):</strong>{' '}
+                          Hidden from customer &amp; broker portals (zero tipping-off).
+                        </span>
+                      </label>
+                    </div>
                   )}
                 </div>
 

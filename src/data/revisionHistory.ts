@@ -6,7 +6,8 @@ export type ProgramDocKey =
   | 'bpmn'
   | 'compliance'
   | 'roadmap'
-  | 'benchmark';
+  | 'benchmark'
+  | 'documents';
 
 export type WorkbenchPageKey =
   | 'journey'
@@ -213,11 +214,32 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'compliance-and-legal.md',
     entries: [
       {
+        version: 'v1.8',
+        updatedAt: '26 Dec 2026 · 08:31',
+        author: 'Eric',
+        changeSummary: 'Closed remaining 14 prototype gaps to reach 30/30 (100% prototype workflow alignment) and added Production Residual Risks register (PRR-01..PRR-08) in Audit tab and Markdown export.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.7',
+        updatedAt: '26 Dec 2026 · 08:25',
+        author: 'Eric',
+        changeSummary: 'Added Audit tab separating Supported Compliance & Legal functions from Partial/Not Supported items with risk levels (Critical / High / Medium / Low), regulatory exposure, owners, and mitigations.',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.6',
+        updatedAt: '26 Dec 2026 · 08:20',
+        author: 'Eric',
+        changeSummary: 'Implemented P0/P1 compliance controls across live prototype (TMD gate, DFV Safe Mode, CDR revoke/purge, ADM notice, Offset REP 837 check, CoP & SPF scam hold, 10-day discharge SLA, NCC s.72 hardship & FHI notice) and re-scored Prototype Alignment audit.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.5',
         updatedAt: '26 Dec 2026 · 08:11',
         author: 'Eric',
         changeSummary: 'Added Prototype Alignment tab auditing the actual Eric Home codebase against all 30 AU obligations (Aligned / Partial / Gap), with P0–P2 priorities, effort estimates, and concrete improvement recommendations.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.4',
@@ -262,11 +284,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'delivery-roadmap.md',
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '26 Dec 2026 · 08:31',
+        author: 'Eric',
+        changeSummary: 'Added RSK-08 (SPF Act 2025 / CoP Jul 2027) and RSK-09 (General Counsel TMD/UCT/ADM & 7-yr WORM sign-off) aligned with Compliance Residual Risks.',
+        status: 'Current',
+      },
+      {
         version: 'v1.2',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision history tracking to Roadmap view and Markdown export.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -290,11 +319,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'platform-benchmark.md',
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '26 Dec 2026 · 08:40',
+        author: 'Eric',
+        changeSummary: 'Added NAB Home Loan System vs. Eric Home Customer & Banker comparison matrix (10 areas covering 30d save/resume, 48h co-borrower digital consent, live queue SLAs, redraw rules, refix, and construction progress payments).',
+        status: 'Current',
+      },
+      {
         version: 'v1.2',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision history tracking to Platform Benchmark view and Markdown export.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -312,6 +348,34 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
       },
     ],
   },
+  documents: {
+    docKey: 'documents',
+    docTitle: 'Home Loan Documents & Letters',
+    fileName: 'home-loan-documents.md',
+    entries: [
+      {
+        version: 'v1.2',
+        updatedAt: '26 Dec 2026 · 08:57',
+        author: 'Eric',
+        changeSummary: 'Upgraded Outbound Bank Letters and Customer Sign Pack from plain text to authentic visual A4 Bank PDF layouts (Eric Home Loans letterhead, structured financial schedule tables, legal warning callouts, numbered clauses, interactive electronic signature execution blocks, SMS phone mockup, and Print/Save PDF button).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.1',
+        updatedAt: '26 Dec 2026 · 08:52',
+        author: 'Eric',
+        changeSummary: 'Added Customer Sign Pack tab with 8 outbound contract & legal files requiring customer/guarantor review and signature (Loan Contract, Privacy/Credit Consent, Mortgage, DDR, Guarantor ILA Deed, Rate Lock, Discharge, and 48h Variation Form).',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.0',
+        updatedAt: '26 Dec 2026 · 08:46',
+        author: 'Eric',
+        changeSummary: 'Created 24-item AU required home loan documents checklist (across 7 categories with interactive check-off & borrower filters) and 10 live-templated outbound bank customer letters/SMS covering Apply through Discharge.',
+        status: 'Baseline',
+      },
+    ],
+  },
   journey: {
     docKey: 'journey',
     docTitle: 'Home Loan Prototype (6-Stage)',
@@ -319,11 +383,32 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.7',
+        updatedAt: '26 Dec 2026 · 08:40',
+        author: 'Eric',
+        changeSummary: 'NAB parity upgrade: added 30-day draft resume window (Stage 2) and interactive Stage 5 Customer Self-Serve Hub (Redraw $500 min, 1–5yr Refix/Rollover, 48h Co-Borrower Digital Consent SMS, and 5-stage Construction Progress Payments).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.6',
+        updatedAt: '26 Dec 2026 · 08:31',
+        author: 'Eric',
+        changeSummary: 'Added Guarantor/ILA gate (REG-13), Small Biz <$5M flag (REG-14), Source of Funds & ≥25% UBO/Tranche 2 check (REG-15), CPG 229 Climate/NatHERS (REG-24), Broker BID check (REG-07), Consent Receipt (REG-17), ARNECC VOI label (REG-19), and SPF Review escalation button (REG-29).',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.5',
+        updatedAt: '26 Dec 2026 · 08:20',
+        author: 'Eric',
+        changeSummary: 'Added DFV Safe Mode (REG-12), Revoke CDR consent & 90d purge (REG-18), APP 1.7–1.9 ADM notice (REG-27), ASIC REP 837 Offset Linkage check, CoP + SPF scam hold (REG-29/30), and 10-business-day discharge SLA bar (REG-26).',
+        status: 'Updated',
+      },
+      {
         version: 'v1.4',
         updatedAt: '23 Dec 2026 · 05:36',
         author: 'Eric',
         changeSummary: 'Added collapsible Revision History panel with local entry logging.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.3',
@@ -391,11 +476,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '26 Dec 2026 · 08:20',
+        author: 'Eric',
+        changeSummary: 'Added live DDO / Target Market Determination (TMD) eligibility gating per product (REG-08) based on LVR, repayment type & purpose.',
+        status: 'Current',
+      },
+      {
         version: 'v1.2',
         updatedAt: '23 Dec 2026 · 05:36',
         author: 'Eric',
         changeSummary: 'Added collapsible Revision History panel with local entry logging.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -471,11 +563,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.2',
+        updatedAt: '26 Dec 2026 · 08:40',
+        author: 'Eric',
+        changeSummary: 'Added NAB Broker Portal-style Live Credit Queue SLA strip and 1-click Banker actions (Send 48h Consent SMS & Request Missing Docs).',
+        status: 'Current',
+      },
+      {
         version: 'v1.1',
         updatedAt: '23 Dec 2026 · 05:36',
         author: 'Eric',
         changeSummary: 'Added collapsible Revision History panel with local entry logging.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.0',
@@ -493,11 +592,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.5',
+        updatedAt: '26 Dec 2026 · 08:31',
+        author: 'Eric',
+        changeSummary: 'Added Temporary vs. Permanent FHI marker (REG-28), RG 271 Complaints/IDR 30-day SLA intake with systemic-issue flag (REG-11), and role-gated FinCrime-Only SMR Flag (REG-16).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.4',
+        updatedAt: '26 Dec 2026 · 08:20',
+        author: 'Eric',
+        changeSummary: 'Added interactive NCC s.72 Hardship Notice intake with 21-day SLA countdown, single co-borrower option, CO.11/CO.7 logs & FHI protection note (REG-25/28).',
+        status: 'Updated',
+      },
+      {
         version: 'v1.3',
         updatedAt: '23 Dec 2026 · 05:36',
         author: 'Eric',
         changeSummary: 'Added collapsible Revision History panel with local entry logging.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.2',
@@ -529,11 +642,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '26 Dec 2026 · 08:31',
+        author: 'Eric',
+        changeSummary: 'Added FAR Accountable Officers table (REG-23), CPS 230 Vendor Fallback Queue simulator (REG-04), and CPS 234 / OAIC NDB 72h Breach Checklist (REG-05/17).',
+        status: 'Current',
+      },
+      {
         version: 'v1.2',
         updatedAt: '23 Dec 2026 · 05:36',
         author: 'Eric',
         changeSummary: 'Added collapsible Revision History panel with local entry logging.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',

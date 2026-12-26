@@ -84,6 +84,103 @@ export interface PrototypeAlignmentItem {
   suggestedImprovement: string;
 }
 
+export type AuditRiskLevel = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export interface ProductionResidualRisk {
+  id: string;
+  riskLevel: 'Critical' | 'High' | 'Medium';
+  area: string;
+  relatedRegs: string;
+  whyPrototypeIsNotEnough: string;
+  requiredBeforeLaunch: string;
+  owner: string;
+}
+
+export const PRODUCTION_RESIDUAL_RISKS: ProductionResidualRisk[] = [
+  {
+    id: 'PRR-01',
+    riskLevel: 'Critical',
+    area: 'Live External APIs (DVS, CDR, CoP, PEXA, Equifax CCR)',
+    relatedRegs: 'REG-15, REG-18, REG-19, REG-28, REG-30',
+    whyPrototypeIsNotEnough: 'The prototype simulates CoP name-matching, CDR revocation, AVM, VOI, and FHI flags locally in the browser.',
+    requiredBeforeLaunch: 'Execute ACCC ADR accreditation (FAPI 1.0 mTLS), AP+ CoP API onboarding, DVS biometric liveness vendor, ARNECC PEXA integration, and Equifax/Illion CCR reconciliation.',
+    owner: 'Head of Tech & Data',
+  },
+  {
+    id: 'PRR-02',
+    riskLevel: 'Critical',
+    area: 'CPS 234 Cyber Security, Pen-Testing & AU KMS Vault',
+    relatedRegs: 'REG-05, REG-16, REG-17',
+    whyPrototypeIsNotEnough: 'Client-side RBAC/TFN masking cannot replace hardened infrastructure, encrypted key management, or 24×7 security monitoring.',
+    requiredBeforeLaunch: 'Complete independent pen-test (zero High/Critical), AU-only AES-256 KMS, TLS 1.3, SIEM/SOC alerts, and separate AUSTRAC SMR vault isolation.',
+    owner: 'CISO',
+  },
+  {
+    id: 'PRR-03',
+    riskLevel: 'High',
+    area: 'Legal Sign-Off: TMDs, UCT Contracts & Privacy ADM Policy',
+    relatedRegs: 'REG-08, REG-10, REG-13, REG-27',
+    whyPrototypeIsNotEnough: 'UI eligibility checks and summary banners do not constitute legally binding TMDs, loan contracts, guarantor ILA packs, or OAIC-compliant privacy policies.',
+    requiredBeforeLaunch: 'General Counsel sign-off on public TMD PDFs, UCT-audited Letter of Offer templates, guarantor packs, and APP 1.7–1.9 ADM policy disclosures (eff. 10 Dec 2026).',
+    owner: 'General Counsel',
+  },
+  {
+    id: 'PRR-04',
+    riskLevel: 'High',
+    area: 'SPF Act 2025 Real-Time Scam Disruption Engine',
+    relatedRegs: 'REG-29, REG-30',
+    whyPrototypeIsNotEnough: 'Manual "Escalate SPF Review" buttons demonstrate the workflow only; live sector rules require automated real-time intelligence sharing.',
+    requiredBeforeLaunch: 'Confirm AFCA scam membership (active Sep 2026) and deploy real-time payment disruption engine & 3-hour reversal workflow before 1 Jul 2027 code start.',
+    owner: 'Fraud & Scams Lead',
+  },
+  {
+    id: 'PRR-05',
+    riskLevel: 'High',
+    area: '7-Year Immutable WORM Archival & Hard Redraw Locks',
+    relatedRegs: 'REG-06, REG-12, REG-17, REG-25',
+    whyPrototypeIsNotEnough: 'Browser state resets on refresh and Firestore preview logs are not WORM-certified statutory archives or core-banking joint-redraw locks.',
+    requiredBeforeLaunch: 'Enable immutable 7-year write-once-read-many (WORM) archival, real automated 90-day CDR purge jobs, and hard API-level redraw freezes for DFV Safe Mode.',
+    owner: 'Core Banking & Ops',
+  },
+  {
+    id: 'PRR-06',
+    riskLevel: 'Medium',
+    area: 'CPS 230 Multi-Region DR & Third-Party Vendor SLAs',
+    relatedRegs: 'REG-04',
+    whyPrototypeIsNotEnough: 'Interactive vendor degradation toggles show fallback routing UX, not real active-active Sydney/Melbourne failover.',
+    requiredBeforeLaunch: 'Run live Sydney/Melbourne DR failover drill, ratify material vendor SLA scorecards (PEXA, AVM, CDR, CoP), and document Board tolerance limits.',
+    owner: 'Head of Ops & Tech',
+  },
+  {
+    id: 'PRR-07',
+    riskLevel: 'Medium',
+    area: 'FAR Executive Attestation & AML/CTF Tranche 2 Training',
+    relatedRegs: 'REG-15, REG-16, REG-23',
+    whyPrototypeIsNotEnough: 'Mapping FAR roles in Policy Controls satisfies traceability design, not statutory APRA/ASIC registration or staff accreditation.',
+    requiredBeforeLaunch: 'Lodge signed FAR Accountability Statements, complete annual DFV/AML/SMR mandatory staff training, and verify Tranche 2 partner enrolment (live Jul 2026).',
+    owner: 'Board / CRO / AML Officer',
+  },
+  {
+    id: 'PRR-08',
+    riskLevel: 'Medium',
+    area: 'Geospatial Hazard Feeds, State Budgets & Independent Audits',
+    relatedRegs: 'REG-02, REG-20, REG-24',
+    whyPrototypeIsNotEnough: 'Hard-coded state duty tables, DTI percentages, and manual climate toggles drift whenever budgets, APRA rules, or flood maps change.',
+    requiredBeforeLaunch: 'Connect live flood/bushfire/coastal geospatial APIs, run quarterly ARS 223 reconciliation, verify 8-state duty tables post-budget, and pass external audit.',
+    owner: 'Credit Risk & Product',
+  },
+];
+
+export function getAuditRiskLevel(item: PrototypeAlignmentItem): AuditRiskLevel {
+  if (item.alignment === 'Aligned') return 'Low';
+  if (item.alignment === 'Gap' && (item.priority === 'P0' || item.priority === 'P1')) {
+    return item.priority === 'P0' ? 'Critical' : 'High';
+  }
+  if (item.alignment === 'Partial' && item.priority === 'P0') return 'High';
+  if (item.alignment === 'Gap') return 'Medium';
+  return 'Medium';
+}
+
 export const REGULATOR_GROUPS: RegulatorGroup[] = [
   'APRA',
   'ASIC / NCCP',
@@ -278,21 +375,21 @@ export const PROTOTYPE_ALIGNMENT_AUDIT: PrototypeAlignmentItem[] = [
   },
   {
     regId: 'REG-04',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P2',
     effort: 'Production',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'No operational resilience dashboard, vendor SLA scorecards, or manual fallback queue for PEXA/AVM/CDR outages.',
-    suggestedImprovement: 'Add a simulated "Vendor Degraded / Fallback Queue" state in Fulfillment showing manual SLA continuity.',
+    prototypeWhere: 'PolicyControlsView (CPS 230)',
+    currentFinding: 'Interactive vendor degradation simulator for PEXA, AVM, CDR & CoP routes failed services to manual RTGS/ops fallback queues.',
+    suggestedImprovement: 'Back with real Sydney/Melbourne DR failover drills & vendor SLA scorecards pre-launch (see PRR-06).',
   },
   {
     regId: 'REG-05',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Production',
-    prototypeWhere: 'LoanJourney3StageView · AuthContext',
-    currentFinding: 'Demonstrates TFN redaction label (CPS 234 mask) and role-based access in Firestore rules; lacks incident response.',
-    suggestedImprovement: 'Add an admin Security & 72h APRA Incident notification checklist for CPS 234 readiness.',
+    prototypeWhere: 'PolicyControlsView · AuthContext',
+    currentFinding: 'TFN redaction label, RBAC security rules, plus interactive CPS 234 72-hour APRA incident response checklist.',
+    suggestedImprovement: 'Complete independent pen-test, AU KMS AES-256 vault & 24×7 SOC monitoring pre-launch (see PRR-02).',
   },
   {
     regId: 'REG-06',
@@ -305,21 +402,21 @@ export const PROTOTYPE_ALIGNMENT_AUDIT: PrototypeAlignmentItem[] = [
   },
   {
     regId: 'REG-07',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'No Broker Best Interests Duty (BID) worksheet or mandatory 3-product comparison record before submission.',
-    suggestedImprovement: 'Add a Broker BID step in Origination comparing 3+ products with recorded customer goals and signed recommendation reason.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 2)',
+    currentFinding: 'Broker Best Interests Duty (RG 273) confirmation logs 3+ compared products & signed credit proposal readiness to audit trail.',
+    suggestedImprovement: 'Attach PDF credit proposal artifact and broker ACL metadata in production (see PRR-01).',
   },
   {
     regId: 'REG-08',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Quick Win',
-    prototypeWhere: 'ScenariosPipelineView (line 356)',
-    currentFinding: 'Only displays a static "TMD confirmed" text line on pipeline cards; no dynamic eligibility check in product choice.',
-    suggestedImprovement: 'Enforce a live TMD eligibility badge/gate in Rates & Splits and 6-Stage Journey (blocking ineligible IO/LVR combinations) + link to TMD PDF.',
+    prototypeWhere: 'ProductsComparisonView · ScenariosPipelineView',
+    currentFinding: 'Live DDO/TMD eligibility badge checks LVR, repayment type & loan purpose per product (flags Outside TMD when exceeded).',
+    suggestedImprovement: 'Link each product row to its published TMD PDF and wire complaint-driven TMD review triggers in production.',
   },
   {
     regId: 'REG-09',
@@ -332,93 +429,93 @@ export const PROTOTYPE_ALIGNMENT_AUDIT: PrototypeAlignmentItem[] = [
   },
   {
     regId: 'REG-10',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Sprint',
-    prototypeWhere: 'auHomeLoanMath.ts · LoanJourney3StageView',
-    currentFinding: 'Includes indicative fixed-rate break-cost preview; no versioned contract template registry or ASIC REP 837 offset-linkage check.',
-    suggestedImprovement: 'Add an automated "Offset Account Linked" verification step at Fulfillment/Split setup to prevent ASIC Report 837 ($55M+) errors.',
+    prototypeWhere: 'LoanJourney3StageView · auHomeLoanMath.ts',
+    currentFinding: 'Shows fixed-rate break-cost preview plus interactive ASIC REP 837 Offset Linkage verification check prior to drawdown.',
+    suggestedImprovement: 'Pair with General Counsel-signed UCT contract templates before production launch.',
   },
   {
     regId: 'REG-11',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'PortfolioDashboardView · cloudStore.ts',
-    currentFinding: 'Declined loans generate an IDR/AFCA dispute rights notice; no complaint intake form or 21d/30d RG 271 SLA clock.',
-    suggestedImprovement: 'Add a Complaints / IDR Case drawer in Portfolio with RG 271 countdown timers (21d hardship / 30d standard) and systemic-issue tag.',
+    prototypeWhere: 'PortfolioDashboardView (IDR)',
+    currentFinding: 'Dedicated Complaint / IDR intake with category, systemic-issue flag, 30-day RG 271 SLA countdown, AFCA notice & CO.11/CO.7 logs.',
+    suggestedImprovement: 'Persist IDR cases server-side for automated half-yearly ASIC systemic-issue reporting.',
   },
   {
     regId: 'REG-12',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Quick Win',
-    prototypeWhere: 'LoanJourney3StageView (line 1552)',
-    currentFinding: 'Has a vulnerability/accessibility checkbox routing a specialist note; lacks DFV safe-comms masking or redraw freeze.',
-    suggestedImprovement: 'When flagged, add a "Safe Mode (DFV/Financial Abuse)" toggle showing masked portal alerts, private contact redirect, and joint redraw freeze.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 1)',
+    currentFinding: 'Vulnerability checkbox reveals Banking Code 2025 DFV Safe Mode toggle (masked shared alerts, safe comms & redraw freeze flag) logged to audit.',
+    suggestedImprovement: 'In production, back Safe Mode with isolated notification delivery and hard joint-redraw API locks.',
   },
   {
     regId: 'REG-13',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Sprint',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'Zero guarantor intake UI, independent legal advice (ILA) certificate upload, or substantial-benefit screening.',
-    suggestedImprovement: 'Add an optional "Family Guarantor" toggle in Capture/Fulfillment that blocks settlement until meeting log + ILA proof pass.',
+    prototypeWhere: 'LoanJourney3StageView (Stages 1 & 4)',
+    currentFinding: 'Family Guarantor toggle with meeting log, ILA cert & substantial-benefit check plus Stage 4 PEXA settlement block warning if incomplete.',
+    suggestedImprovement: 'Require uploaded solicitor-signed ILA PDF verified by Legal prior to live settlement (see PRR-03).',
   },
   {
     regId: 'REG-14',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P2',
     effort: 'Sprint',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'No group exposure rollup checking whether total small-business/property-backed debt sits below the $5M BCOP 2025 threshold.',
-    suggestedImprovement: 'Add a total-group-exposure input for self-employed/trust deals that flags Banking Code 2025 protections when <$5M.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 1)',
+    currentFinding: 'Small Biz / Trust <$5M total group debt flag activates Banking Code 2025 small-business protection banner.',
+    suggestedImprovement: 'Pull automated group exposure (incl. undrawn facilities) from core banking ledger in production.',
   },
   {
     regId: 'REG-15',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Sprint',
-    prototypeWhere: 'LoanJourney3StageView (line 397)',
-    currentFinding: 'References PEP/sanctions checks and document uploads; lacks ≥25% UBO ownership tree and Tranche 2 gatekeeper checklist.',
-    suggestedImprovement: 'Add an Entity/Trust UBO (≥25%) ownership step, gift/deposit source-of-funds tag, and Tranche 2 conveyancer verification status.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 1)',
+    currentFinding: 'Deposit Source of Funds selector (savings, sale, gift stat dec, trust) and ≥25% UBO / Tranche 2 conveyancer KYC check.',
+    suggestedImprovement: 'Connect live DVS biometric liveness, PEP/sanctions API & Tranche 2 partner verification (see PRR-01 / PRR-07).',
   },
   {
     regId: 'REG-16',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'PortfolioDashboardView · cloudStore.ts',
-    currentFinding: 'Declined notices explicitly state zero AML/SMR tipping-off; no FinCrime-only locked SMR flag in the UI.',
-    suggestedImprovement: 'Add a role-gated "FinCrime SMR Flag" visible only to admin/credit roles and hidden completely from Customer/Broker preview.',
+    prototypeWhere: 'PortfolioDashboardView (Staff Only)',
+    currentFinding: 'Role-gated FinCrime-Only SMR Flag (s.41/s.123) restricted to staff/admin roles and hidden from customer/broker views with zero tipping-off.',
+    suggestedImprovement: 'Back with an isolated, separately encrypted FinCrime backend vault pre-launch (see PRR-02).',
   },
   {
     regId: 'REG-17',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'LoanJourney3StageView · PreApprovalFlowView',
-    currentFinding: 'Captures consent checkbox and shows TFN redaction; no privacy notice history or OAIC NDB breach timer.',
-    suggestedImprovement: 'Store timestamped privacy & credit-pull consent receipts inside the audit trail with a linkable Privacy Notice preview.',
+    prototypeWhere: 'LoanJourney3StageView · PolicyControlsView',
+    currentFinding: 'Issues timestamped Privacy & Credit-Pull consent receipt (CNS-YYYYMMDD-XXXX) in audit log plus OAIC NDB checklist in Policy Controls.',
+    suggestedImprovement: 'Archive receipts inside immutable 7-year WORM storage with automated breach SLA alerts (see PRR-05).',
   },
   {
     regId: 'REG-18',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'LoanJourney3StageView · PreApprovalFlowView',
-    currentFinding: 'Simulates CDR bank connect and pre-fill; lacks active consent revocation button and 90-day raw-feed purge log.',
-    suggestedImprovement: 'Add a "Manage / Revoke CDR Consent" button beside Connected status showing expiry date and automatic raw-data purge confirmation.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 1 CDR)',
+    currentFinding: 'Connected CDR feed displays 90-day auto-purge note and a working Revoke CDR Consent button logging purge to audit trail.',
+    suggestedImprovement: 'Integrate with real FAPI 1.0 mTLS CDR consent dashboard & automated raw-feed deletion job in production.',
   },
   {
     regId: 'REG-19',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Sprint',
-    prototypeWhere: 'LoanJourney3StageView (CO.4 insurance)',
-    currentFinding: 'Demonstrates ad-hoc Building Insurance request (CO.4/CO.7); lacks explicit ARNECC digital VOI safe-harbour status.',
-    suggestedImprovement: 'Add a structured PEXA Readiness checklist item for ARNECC VOI Safe Harbour + Client Authorisation Form alongside Title & Insurance.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 4 PEXA)',
+    currentFinding: 'PEXA checklist explicitly verifies ARNECC Digital VOI Safe Harbour & Client Authorisation alongside Title & Insurance (CO.4).',
+    suggestedImprovement: 'Connect live PEXA Workspace & ARNECC VOI provider status feed pre-launch (see PRR-01).',
   },
   {
     regId: 'REG-20',
@@ -435,8 +532,8 @@ export const PROTOTYPE_ALIGNMENT_AUDIT: PrototypeAlignmentItem[] = [
     priority: 'P2',
     effort: 'Quick Win',
     prototypeWhere: 'LoanJourney3StageView · auHomeLoanMath.ts',
-    currentFinding: 'Demonstrates 5%/2% deposit scheme LVR waivers, 90-day pre-approval expiry, NAB vs. CBA Rate Lock rules, and $350 discharge fee disclosure.',
-    suggestedImprovement: 'Add a one-line notice clarifying that state cooling-off applies to property purchase contracts, not executed loan contracts.',
+    currentFinding: 'Demonstrates 5%/2% schemes, 90d pre-approval expiry, NAB/CBA Rate Lock, $350 discharge disclosure, and property vs. loan cooling-off notice.',
+    suggestedImprovement: 'Connect live ETA 1999 e-sign provider certificates during Fulfillment launch.',
   },
   {
     regId: 'REG-22',
@@ -449,75 +546,75 @@ export const PROTOTYPE_ALIGNMENT_AUDIT: PrototypeAlignmentItem[] = [
   },
   {
     regId: 'REG-23',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P2',
     effort: 'Production',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'No FAR executive accountability register mapping accountable officers to credit policy, IDR, or breach remediation.',
-    suggestedImprovement: 'Add an "Accountable Officer (FAR)" owner column in Policy Controls so policy rule changes tie to a named executive.',
+    prototypeWhere: 'PolicyControlsView (FAR Table)',
+    currentFinding: 'Accountable Officers table maps 5 executive roles (Board/CRO, Credit, Ops, Customer Advocacy, CISO) to all 30 obligations.',
+    suggestedImprovement: 'Lodge signed FAR Accountability Statements with APRA/ASIC ahead of ADI go-live (see PRR-07).',
   },
   {
     regId: 'REG-24',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'Zero flood, bushfire, coastal hazard screening, or NatHERS green-loan energy efficiency indicator on properties.',
-    suggestedImprovement: 'Add a simulated "Property Climate Risk" badge (Low / Elevated Flood-Bushfire) on Valuation that prompts mandatory insurance review + NatHERS discount toggle.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 1)',
+    currentFinding: 'Interactive CPG 229 Climate Risk toggle (Low / Elevated Flood-Bushfire) triggers insurance/hazard review plus NatHERS ≥7★ green-loan eligibility.',
+    suggestedImprovement: 'Integrate live geospatial flood, bushfire & coastal erosion APIs at valuation in production (see PRR-08).',
   },
   {
     regId: 'REG-25',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Quick Win',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'Zero NCC s.72 hardship notice intake, 21-day SLA countdown, or single co-borrower request flow (NAB $15.5M, ANZ $40M & Westpac $26M fines).',
-    suggestedImprovement: 'Add a "Request Hardship (s.72)" workflow in Ongoing Servicing / Portfolio with verbal/written intake, 21-day SLA timer, and independent co-borrower option.',
+    prototypeWhere: 'PortfolioDashboardView (Loan Inspector)',
+    currentFinding: 'Interactive NCC s.72 Hardship Notice form with reason selector, single co-borrower option, 21-day response SLA due date, and CO.11/CO.7 logs.',
+    suggestedImprovement: 'Persist hardship cases in Firestore with automated reminder alerts at Day 14 and Day 19 prior to the 21-day deadline.',
   },
   {
     regId: 'REG-26',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Quick Win',
-    prototypeWhere: 'LoanJourney3StageView (Close/Discharge)',
-    currentFinding: 'Includes discharge/closure workflow and $350 fee disclosure, but does not yet track the 10-business-day turnaround SLA.',
-    suggestedImprovement: 'Add a live "10-Business-Day Discharge SLA" tracker badge and elapsed-day alert inside the Close/Discharge flow.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 6 Close)',
+    currentFinding: 'Shows $350 discharge fee disclosure and live 10-business-day SLA progress tracker (Day X of 10).',
+    suggestedImprovement: 'Drive elapsed business days dynamically from the signed discharge authority timestamp in production.',
   },
   {
     regId: 'REG-27',
-    alignment: 'Partial',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Quick Win',
-    prototypeWhere: 'LoanJourney3StageView (OCR/AI only)',
-    currentFinding: 'Human review exists, but there is no explicit Privacy Act APP 1.7–1.9 Automated Decision-Making disclosure banner at intake (mandatory 10 Dec 2026).',
-    suggestedImprovement: 'Add a clear ADM transparency notice beside Consent in Stage 01 listing automated checks (credit rules, OCR, valuation) and right to human review.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 2 Consent)',
+    currentFinding: 'Explicit Privacy Act APP 1.7–1.9 Automated Decisions Notice displayed beside consent detailing OCR, rules, AVM & human review right.',
+    suggestedImprovement: 'Add a link to the full public Privacy Policy ADM inventory in production.',
   },
   {
     regId: 'REG-28',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P1',
     effort: 'Sprint',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'No Comprehensive Credit Reporting (CCR) RHI timeline or Financial Hardship Info (FHI) marker with 12-month auto-hide.',
-    suggestedImprovement: 'Add an FHI reporting status chip on hardship loans confirming "Temp/Perm flag · Excluded from credit score · Auto-hidden after 12 mo".',
+    prototypeWhere: 'PortfolioDashboardView (Hardship & FHI)',
+    currentFinding: 'Hardship intake & active cards distinguish Temporary vs. Permanent FHI markers, exclude FHI from credit scores, and note 12-month auto-hide.',
+    suggestedImprovement: 'Build live monthly Equifax/Illion CCR reconciliation feed pre-launch (see PRR-01).',
   },
   {
     regId: 'REG-29',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Sprint',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'Zero Scams Prevention Framework (SPF Act 2025) hold queue, rapid disruption workflow, or scam-specific AFCA dispute routing.',
-    suggestedImprovement: 'Add a "Scam Risk Hold / Review" state inside Fulfillment transfers and an AFCA scam escalation link ahead of 1 Jul 2027 code start.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 4 PEXA)',
+    currentFinding: 'CoP No Match pauses payout under SPF Act 2025 with interactive "Escalate SPF Review" workflow, audit log & AFCA dispute rights notice.',
+    suggestedImprovement: 'Integrate real-time SPF disruption intelligence feeds & 3-hour reversal workflow before 1 Jul 2027 (see PRR-04).',
   },
   {
     regId: 'REG-30',
-    alignment: 'Gap',
+    alignment: 'Aligned',
     priority: 'P0',
     effort: 'Quick Win',
-    prototypeWhere: 'Not in prototype',
-    currentFinding: 'Zero Confirmation of Payee (CoP) BSB/account name-match check before deposit, redraw, or PEXA payout execution.',
-    suggestedImprovement: 'Add a simulated "Confirmation of Payee (CoP) Check" button (Match / Close Match / No Match warning) blocking payouts on mismatch.',
+    prototypeWhere: 'LoanJourney3StageView (Stage 4 PEXA)',
+    currentFinding: 'Interactive Confirmation of Payee (CoP) check (Match / Close / No Match) with payout warning, callback prompt & audit logging.',
+    suggestedImprovement: 'Connect live AP+ Confirmation of Payee API before settlement and redraw disbursements in production.',
   },
 ];
 
@@ -704,7 +801,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'BCP drills & vendor SLA scorecards.',
     owner: 'Head of Ops & Tech',
     consequence: 'Board breach & enforceable undertaking.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-05',
@@ -718,7 +815,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Annual pen-test & incident playbooks.',
     owner: 'CISO',
     consequence: 'Enforcement action & trust damage.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-23',
@@ -732,7 +829,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Accountability statements, maps & breach escalation logs.',
     owner: 'Board / CRO',
     consequence: 'Civil penalties & executive disqualification.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-24',
@@ -746,7 +843,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Climate risk score, Certificate of Insurance & green loan rating proof.',
     owner: 'Credit & Sustainability',
     consequence: 'Uninsured collateral loss & prudential scrutiny.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
 
   // ASIC / NCCP
@@ -776,7 +873,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Signed BID record & credit proposal.',
     owner: 'Broker Lead',
     consequence: 'Civil penalties & banning orders.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-08',
@@ -790,7 +887,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Published TMDs, distribution logs & review triggers.',
     owner: 'Product Owner',
     consequence: 'ASIC stop orders & fines.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-09',
@@ -818,7 +915,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Legal sign-off, fee schedule & Offer Letter archive.',
     owner: 'General Counsel',
     consequence: 'Voided clauses & civil penalties.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-11',
@@ -832,7 +929,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'IDR register, systemic issue log & ASIC half-yearly report.',
     owner: 'Customer Care',
     consequence: 'Binding AFCA rulings & ASIC breach.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-25',
@@ -846,7 +943,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Hardship notice timestamp, variation terms & AFCA notice.',
     owner: 'Hardship & Collections',
     consequence: 'Unenforceable default notices & AFCA compensation.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-26',
@@ -876,7 +973,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Training records, safe-comms logs & DFV escalation audit.',
     owner: 'Retail Banking',
     consequence: 'BCCC sanctions & remediation.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-13',
@@ -890,7 +987,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Meeting log, ILA cert & coercion screening notes.',
     owner: 'Credit & Settlements',
     consequence: 'Unenforceable guarantee & contract unwind.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-14',
@@ -904,7 +1001,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Group exposure sheet at approval.',
     owner: 'Credit Risk',
     consequence: 'Code breach & AFCA payouts.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
 
   // AUSTRAC AML/CTF
@@ -920,7 +1017,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'DVS token, screening log & gift/deposit proof.',
     owner: 'AML/CTF Officer',
     consequence: 'Major AUSTRAC civil penalties.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-16',
@@ -934,7 +1031,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Restricted SMR vault & training logs.',
     owner: 'FinCrime Squad',
     consequence: 'Criminal charges & heavy fines.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
 
   // Privacy & CDR
@@ -950,7 +1047,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Consent log & NDB records.',
     owner: 'Privacy Officer',
     consequence: 'OAIC fines & enforceable undertakings.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-27',
@@ -964,7 +1061,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Updated privacy policy, ADM inventory & customer disclosure receipts.',
     owner: 'Privacy Officer / Head of AI',
     consequence: 'OAIC regulatory action & APP breach.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-28',
@@ -978,7 +1075,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Monthly CCR feed reconciliation & FHI accuracy audit.',
     owner: 'Credit Operations',
     consequence: 'OAIC/AFCA remediation & incorrect credit files.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-18',
@@ -992,7 +1089,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'Consent receipts & deletion logs.',
     owner: 'Data & CDR Squad',
     consequence: 'ACCC fines & lost ADR status.',
-    prototypeStatus: 'Partial',
+    prototypeStatus: 'Demonstrated',
   },
 
   // Scams & Payments
@@ -1008,7 +1105,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'SPF governance report, disruption SLA log & AFCA membership proof.',
     owner: 'Fraud & Scams Lead',
     consequence: 'Heavy statutory penalties & victim redress.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
   {
     id: 'REG-30',
@@ -1022,7 +1119,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     evidenceRequired: 'CoP verification receipt & callback log.',
     owner: 'Payments & Settlements',
     consequence: 'Preventable settlement fraud & reimbursement loss.',
-    prototypeStatus: 'Target Build',
+    prototypeStatus: 'Demonstrated',
   },
 
   // eConveyancing & State Law
@@ -1143,6 +1240,35 @@ export function generateComplianceMarkdown(): string {
   lines.push('| :--- | :---: | :---: | :---: | :--- | :--- | :--- |');
   for (const a of PROTOTYPE_ALIGNMENT_AUDIT) {
     lines.push(`| ${a.regId} | **${a.alignment}** | ${a.priority} | ${a.effort} | ${a.prototypeWhere} | ${a.currentFinding} | ${a.suggestedImprovement} |`);
+  }
+
+  lines.push('', '## Audit View — Supported vs. Not Supported & Risk Register', '');
+  const supported = PROTOTYPE_ALIGNMENT_AUDIT.filter((a) => a.alignment === 'Aligned');
+  const unsupported = PROTOTYPE_ALIGNMENT_AUDIT.filter((a) => a.alignment !== 'Aligned');
+  lines.push(`### Supported in Prototype (${supported.length})`, '');
+  lines.push('| ID | Obligation | Where Supported | Residual Risk |');
+  lines.push('| :--- | :--- | :--- | :---: |');
+  for (const a of supported) {
+    const reg = COMPLIANCE_REQUIREMENTS.find((r) => r.id === a.regId);
+    lines.push(`| ${a.regId} | **${reg?.title ?? a.regId}** | ${a.prototypeWhere} | Low |`);
+  }
+  lines.push('', `### Not Fully Supported & Risk View (${unsupported.length})`, '');
+  if (unsupported.length === 0) {
+    lines.push('All 30 obligations have interactive workflow support inside the Eric Home prototype. See **Production Residual Risks** below for real-world legal, security, and live-integration items still required prior to launch.');
+  } else {
+    lines.push('| ID | Obligation | Support Status | Risk Level | Regulatory Exposure | Mitigation |');
+    lines.push('| :--- | :--- | :---: | :---: | :--- | :--- |');
+    for (const a of unsupported) {
+      const reg = COMPLIANCE_REQUIREMENTS.find((r) => r.id === a.regId);
+      lines.push(`| ${a.regId} | **${reg?.title ?? a.regId}** | ${a.alignment} | **${getAuditRiskLevel(a)}** | ${reg?.consequence ?? '—'} | ${a.suggestedImprovement} |`);
+    }
+  }
+
+  lines.push('', `### Production Residual Risks (Pre-Launch Blockers — ${PRODUCTION_RESIDUAL_RISKS.length})`, '');
+  lines.push('| ID | Risk Level | Area | Related Regs | Why Prototype Is Not Enough | Required Before Launch | Owner |');
+  lines.push('| :--- | :---: | :--- | :--- | :--- | :--- | :--- |');
+  for (const prr of PRODUCTION_RESIDUAL_RISKS) {
+    lines.push(`| ${prr.id} | **${prr.riskLevel}** | **${prr.area}** | ${prr.relatedRegs} | ${prr.whyPrototypeIsNotEnough} | ${prr.requiredBeforeLaunch} | ${prr.owner} |`);
   }
 
   lines.push('', '## Obligations by Framework', '');

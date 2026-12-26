@@ -171,6 +171,20 @@ export function ProductsComparisonView({
             <tbody className="divide-y divide-slate-200 text-sm">
               {filteredProducts.map((product) => {
                 const isSelected = product.id === property.selectedProductId;
+                const exceedsStandardLvr = lvr > policy.maxLvrStandard;
+                const ioOwnerOccHighLvr =
+                  property.repaymentType === 'interest_only' &&
+                  profile.purpose === 'owner_occupier' &&
+                  lvr > 80;
+                const fixedOver90 = product.category === 'fixed' && lvr > 90;
+                const tmdEligible = !exceedsStandardLvr && !ioOwnerOccHighLvr && !fixedOver90;
+                const tmdReason = exceedsStandardLvr
+                  ? `LVR > ${policy.maxLvrStandard}%`
+                  : ioOwnerOccHighLvr
+                  ? 'OO IO > 80% LVR'
+                  : fixedOver90
+                  ? 'Fixed > 90% LVR'
+                  : 'Matches target market';
                 return (
                   <tr
                     key={product.id}
@@ -180,7 +194,7 @@ export function ProductsComparisonView({
                     }`}
                   >
                     <td className="py-4 px-5 max-w-xs">
-                      <div className="font-semibold text-slate-900 flex items-center gap-2">
+                      <div className="font-semibold text-slate-900 flex flex-wrap items-center gap-2">
                         <span>{product.name}</span>
                         {isSelected && (
                           <span className="text-xs font-medium text-[#C80000]">Selected</span>
@@ -188,6 +202,13 @@ export function ProductsComparisonView({
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                         {product.tagline}
+                      </p>
+                      <p
+                        className={`mt-1 text-[11px] font-medium ${
+                          tmdEligible ? 'text-emerald-700' : 'text-amber-700'
+                        }`}
+                      >
+                        DDO/TMD: {tmdEligible ? 'Eligible' : 'Outside TMD'} · {tmdReason}
                       </p>
                     </td>
                     <td className="py-4 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
@@ -327,10 +348,15 @@ export function ProductsComparisonView({
         </div>
       </div>
 
-      {/* Australian NCCP Comparison Rate Statutory Warning */}
-      <p className="text-xs text-slate-500 leading-relaxed">
-        *Comparison rate warning: Comparison rates are calculated in accordance with the National Consumer Credit Protection Regulations based on a secured loan of $150,000 over a 25-year term. WARNING: This comparison rate is true only for the examples given and may not include all fees and charges. Different terms, fees or other loan amounts might result in a different comparison rate.
-      </p>
+      {/* Australian NCCP Comparison Rate & DDO/TMD Statutory Warning */}
+      <div className="space-y-1.5 text-xs text-slate-500 leading-relaxed">
+        <p>
+          *Comparison rate warning: Comparison rates are calculated in accordance with the National Consumer Credit Protection Regulations based on a secured loan of $150,000 over a 25-year term. WARNING: This comparison rate is true only for the examples given and may not include all fees and charges. Different terms, fees or other loan amounts might result in a different comparison rate.
+        </p>
+        <p>
+          DDO / Target Market Determination (Corps Act s.994A–C): Each product&apos;s eligibility badge above is checked live against your LVR, repayment type, and loan purpose. Applications outside a product&apos;s TMD require specialist review before credit submission.
+        </p>
+      </div>
     </div>
   );
 }

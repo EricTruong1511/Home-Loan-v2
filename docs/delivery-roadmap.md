@@ -87,11 +87,14 @@
 | RSK-05 | **PII / TFN Leak in Logs or AI** (Security) | Low / Critical | Redact TFN/PII upfront; AU-only endpoints & AES-256 KMS. | CISO |
 | RSK-06 | **Low Broker Adoption** (Delivery) | Medium / High | Support LIXI 2.2 straight-through intake & live status feeds. | Broker Lead |
 | RSK-07 | **State Duty / Scheme Drift** (Regulatory) | High / Medium | Review duty tables & caps after every federal/state budget. | Product Owner |
+| RSK-08 | **SPF Act 2025 & CoP Live Readiness (Jul 2027)** (Regulatory) | Medium / Critical | Onboard AP+ CoP API, confirm AFCA scam membership & deploy real-time disruption engine. | Fraud & Scams Lead |
+| RSK-09 | **Legal Sign-Off (TMDs, UCT, ADM & 7-Yr Archive)** (Regulatory) | High / High | Complete General Counsel sign-off on TMDs/contracts/APP 1.7–1.9 policy & WORM storage before launch. | General Counsel |
 
 ## Revision History
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.2** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Roadmap view and Markdown export. | Current |
+| **v1.3** | 26 Dec 2026 · 08:31 | Eric | Added RSK-08 (SPF Act 2025 / CoP Jul 2027) and RSK-09 (General Counsel TMD/UCT/ADM & 7-yr WORM sign-off) aligned with Compliance Residual Risks. | Current |
+| **v1.2** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Roadmap view and Markdown export. | Updated |
 | **v1.1** | 23 Dec 2026 · 05:17 | Eric | Updated MS-01 and MS-02 to reflect completed Version 3 prototype, BPMN, and compliance baseline. | Updated |
 | **v1.0** | 10 Dec 2026 · 11:30 | Eric | Initial 3-phase delivery roadmap (MVP, Pilot, Scale) and risk register. | Baseline |

@@ -45,6 +45,15 @@ export function ScenariosPipelineView({
   const [selectedAppId, setSelectedAppId] = useState<string | null>(
     applications[0]?.id ?? null
   );
+  const [bankerActionNotes, setBankerActionNotes] = useState<Record<string, string>>({});
+
+  const slaQueues = [
+    { queue: 'Purchase', days: '1–2 bus. days' },
+    { queue: 'Refinance', days: '2–3 bus. days' },
+    { queue: 'Home Guarantee', days: '2 bus. days' },
+    { queue: 'Supporting Docs', days: '1 bus. day' },
+    { queue: 'Splits / Refix', days: '1 bus. day' },
+  ];
 
   const filteredApps = applications.filter((app) => {
     const q = searchQuery.trim().toLowerCase();
@@ -132,6 +141,29 @@ export function ScenariosPipelineView({
                 {applications.filter((a) => a.cdrConnected).length} / {applications.length}
               </p>
               <p className="mt-1 text-xs text-slate-500">Open Banking income & expenses matched</p>
+            </div>
+          </div>
+
+          {/* Live Queue SLA Turnaround Strip (NAB Broker Portal benchmark) */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-900">
+                Live Credit Queue SLAs (NAB Broker Benchmark)
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Current turnaround guide by queue once supporting documents &amp; 48h co-borrower consent are complete.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {slaQueues.map((q) => (
+                <div
+                  key={q.queue}
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px]"
+                >
+                  <span className="text-slate-500">{q.queue}: </span>
+                  <strong className="font-mono text-slate-900">{q.days}</strong>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -311,6 +343,41 @@ export function ScenariosPipelineView({
                       Max Borrowing Power: {formatAud(selectedApp.borrowingPower)}
                     </p>
                   </div>
+                </div>
+
+                {/* 1-Click Banker Follow-Up Actions */}
+                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBankerActionNotes((prev) => ({
+                          ...prev,
+                          [selectedApp.id]: `48h digital consent SMS queued for ${selectedApp.applicantName} (auto-expires if unsigned).`,
+                        }))
+                      }
+                      className="px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Send 48h Consent SMS
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBankerActionNotes((prev) => ({
+                          ...prev,
+                          [selectedApp.id]: `Missing documents reminder emailed for ${selectedApp.referenceNumber} (1 bus. day review SLA).`,
+                        }))
+                      }
+                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Request Missing Docs
+                    </button>
+                  </div>
+                  {bankerActionNotes[selectedApp.id] && (
+                    <p className="text-[11px] font-medium text-emerald-800">
+                      {bankerActionNotes[selectedApp.id]}
+                    </p>
+                  )}
                 </div>
               </div>
 

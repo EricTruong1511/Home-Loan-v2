@@ -1,4 +1,5 @@
-import { CloudUpload, RotateCcw, Sliders } from 'lucide-react';
+import { useState } from 'react';
+import { CloudUpload, RotateCcw, Server, ShieldAlert, Sliders } from 'lucide-react';
 import {
   BorrowingAssessment,
   DEFAULT_POLICY,
@@ -30,6 +31,29 @@ export function PolicyControlsView({
   onResetPolicy,
   onResetAllDemoData,
 }: PolicyControlsViewProps) {
+  const [vendors, setVendors] = useState<
+    Record<'PEXA' | 'AVM' | 'CDR' | 'CoP', 'Healthy' | 'Degraded'>
+  >({
+    PEXA: 'Healthy',
+    AVM: 'Healthy',
+    CDR: 'Healthy',
+    CoP: 'Healthy',
+  });
+  const [breachChecks, setBreachChecks] = useState({
+    contain: true,
+    assess72h: false,
+    apraNotify: false,
+    oaicNdb: false,
+  });
+  const degradedCount = Object.values(vendors).filter((s) => s === 'Degraded').length;
+  const farOwners = [
+    { role: 'Board / CRO', person: 'Chief Risk Officer', scope: 'DTI cap, risk appetite & APS 220 compliance', ref: 'REG-01, REG-02, REG-23' },
+    { role: 'Credit Risk', person: 'Head of Retail Credit', scope: 'Underwriting rules, HEM & CPG 229 climate policy', ref: 'REG-03, REG-14, REG-24' },
+    { role: 'Settlements & Ops', person: 'GM Home Loan Ops', scope: 'PEXA VOI, CoP, 10d discharge & CPS 230 DR', ref: 'REG-04, REG-19, REG-26, REG-30' },
+    { role: 'Customer Care / IDR', person: 'Head of Customer Advocacy', scope: 'Hardship (21d), IDR (30d), DFV & AFCA', ref: 'REG-11, REG-12, REG-25' },
+    { role: 'Cyber & Privacy', person: 'CISO & Privacy Officer', scope: 'CPS 234 72h breach, NDB, ADM & FinCrime SMR', ref: 'REG-05, REG-16, REG-17, REG-27' },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -414,6 +438,149 @@ export function PolicyControlsView({
               APRA +{DEFAULT_POLICY.apraBufferRate.toFixed(2)}%, DTI cap {DEFAULT_POLICY.dtiPortfolioCapPct}%,
               Discharge {formatAud(DEFAULT_POLICY.dischargeFeeAud)}.
             </p>
+          </div>
+        </section>
+      </div>
+
+      {/* FAR Accountable Officers (REG-23) */}
+      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Accountable Officers (FAR Act 2023)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Named executive accountability mapped to credit policy, operational resilience, IDR &amp; remediation (REG-23).
+            </p>
+          </div>
+          <span className="text-xs font-mono text-emerald-700 font-semibold">
+            {farOwners.length} roles mapped
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 font-semibold">
+                <th className="py-2.5 px-5">Portfolio / Function</th>
+                <th className="py-2.5 px-4">Accountable Officer</th>
+                <th className="py-2.5 px-4">Covered Decisions &amp; Controls</th>
+                <th className="py-2.5 px-5 whitespace-nowrap">Reg Ref</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {farOwners.map((row) => (
+                <tr key={row.role} className="hover:bg-slate-50/60">
+                  <td className="py-2.5 px-5 font-semibold text-slate-900 whitespace-nowrap">{row.role}</td>
+                  <td className="py-2.5 px-4 text-slate-700 whitespace-nowrap">{row.person}</td>
+                  <td className="py-2.5 px-4 text-slate-600">{row.scope}</td>
+                  <td className="py-2.5 px-5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{row.ref}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* CPS 230 Resilience & CPS 234 / NDB 72h Readiness */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Server className="w-4 h-4 text-[#C80000]" />
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  CPS 230 Vendor &amp; Fallback Queue
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Simulate critical third-party degradation &amp; manual queue routing (REG-04).
+                </p>
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-semibold whitespace-nowrap ${
+                degradedCount > 0 ? 'text-amber-700' : 'text-emerald-700'
+              }`}
+            >
+              {degradedCount > 0 ? `${degradedCount} in fallback queue` : 'All healthy'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {(['PEXA', 'AVM', 'CDR', 'CoP'] as const).map((name) => {
+              const isDegraded = vendors[name] === 'Degraded';
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() =>
+                    setVendors((prev) => ({
+                      ...prev,
+                      [name]: prev[name] === 'Healthy' ? 'Degraded' : 'Healthy',
+                    }))
+                  }
+                  className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                    isDegraded
+                      ? 'bg-amber-50 border-amber-200 text-amber-900'
+                      : 'bg-slate-50/70 border-slate-200 text-slate-800 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span>{name}</span>
+                    <span className={isDegraded ? 'text-amber-700' : 'text-emerald-700'}>
+                      {vendors[name]}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    {isDegraded
+                      ? name === 'PEXA'
+                        ? 'Routed to manual RTGS desk'
+                        : 'Routed to manual ops queue'
+                      : 'Primary API · AU failover ready'}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-[#C80000]" />
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  CPS 234 &amp; OAIC NDB 72h Breach Checklist
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Incident response playbook for material cyber or privacy breaches (REG-05, REG-17).
+                </p>
+              </div>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap">
+              {Object.values(breachChecks).filter(Boolean).length}/4 steps
+            </span>
+          </div>
+          <div className="space-y-2 text-xs text-slate-700">
+            {[
+              { key: 'contain', label: 'Contain incident, rotate KMS keys & preserve immutable logs' },
+              { key: 'assess72h', label: 'Assess materiality & PII exposure inside 72-hour window' },
+              { key: 'apraNotify', label: 'Notify APRA within 72h of material security incident (CPS 234)' },
+              { key: 'oaicNdb', label: 'Lodge OAIC NDB statement & notify affected borrowers (if eligible)' },
+            ].map((item) => (
+              <label key={item.key} className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={breachChecks[item.key as keyof typeof breachChecks]}
+                  onChange={(e) =>
+                    setBreachChecks((prev) => ({
+                      ...prev,
+                      [item.key]: e.target.checked,
+                    }))
+                  }
+                  className="w-3.5 h-3.5 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
           </div>
         </section>
       </div>

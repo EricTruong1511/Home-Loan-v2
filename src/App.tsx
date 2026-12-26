@@ -3,6 +3,7 @@ import {
   Award,
   BarChart3,
   Calculator,
+  FileCheck2,
   FileText,
   FolderKanban,
   GitBranch,
@@ -27,6 +28,7 @@ import { BpmnProcessView } from './components/BpmnProcessView';
 import { CapabilityListView } from './components/CapabilityListView';
 import { ComplianceLegalView } from './components/ComplianceLegalView';
 import { DocumentRevisionPanel } from './components/DocumentRevisionPanel';
+import { DocumentsTemplatesView } from './components/DocumentsTemplatesView';
 import { LoanJourney3StageView } from './components/LoanJourney3StageView';
 import { MarketResearchView } from './components/MarketResearchView';
 import { OffsetSimulatorView } from './components/OffsetSimulatorView';
@@ -533,6 +535,12 @@ export default function App() {
       icon: Scale,
     },
     {
+      id: 'documents',
+      label: 'Documents & Letters',
+      breadcrumb: 'Home Loan Documents & Letters',
+      icon: FileCheck2,
+    },
+    {
       id: 'roadmap',
       label: 'Delivery Roadmap',
       breadcrumb: 'Delivery Roadmap & Risks',
@@ -943,6 +951,16 @@ export default function App() {
 
           {activeNav === 'compliance' && (
             <ComplianceLegalView onNotify={showToast} />
+          )}
+
+          {activeNav === 'documents' && (
+            <DocumentsTemplatesView
+              property={property}
+              costs={costs}
+              activeProduct={activeProduct}
+              policy={policy}
+              onNotify={showToast}
+            />
           )}
 
           {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}

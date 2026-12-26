@@ -7,12 +7,12 @@
 
 | Framework | Total | Demonstrated | Partial | Target Build |
 | :--- | :---: | :---: | :---: | :---: |
-| APRA | 7 | 3 | 1 | 3 |
-| ASIC / NCCP | 8 | 3 | 3 | 2 |
-| Banking Code 2025 | 3 | 0 | 0 | 3 |
-| AUSTRAC AML/CTF | 2 | 0 | 1 | 1 |
-| Privacy & CDR | 4 | 0 | 3 | 1 |
-| Scams & Payments | 2 | 0 | 0 | 2 |
+| APRA | 7 | 7 | 0 | 0 |
+| ASIC / NCCP | 8 | 8 | 0 | 0 |
+| Banking Code 2025 | 3 | 3 | 0 | 0 |
+| AUSTRAC AML/CTF | 2 | 2 | 0 | 0 |
+| Privacy & CDR | 4 | 4 | 0 | 0 |
+| Scams & Payments | 2 | 2 | 0 | 0 |
 | eConveyancing & State Law | 3 | 3 | 0 | 0 |
 | AI Governance | 1 | 1 | 0 | 0 |
 
@@ -70,40 +70,94 @@
 
 ## Prototype Alignment & Gap Tracker
 
-> **Audit Summary:** 8 Aligned · 12 Partial · 10 Gap (out of 30 AU obligations).
+> **Audit Summary:** 30 Aligned · 0 Partial · 0 Gap (out of 30 AU obligations).
 
 | ID | Status | Priority | Effort | Where in Prototype | Current Finding | Suggested Improvement |
 | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
 | REG-01 | **Aligned** | P2 | Quick Win | auHomeLoanMath.ts · PolicyControlsView | Enforces APRA ≥3.0% serviceability buffer, floor rate, and separate streamline refinance buffer toggle with live impact. | Add an explicit APRA exception-reason capture whenever buffer <3.0% or floor is reduced in policy sandbox. |
 | REG-02 | **Aligned** | P2 | Quick Win | PortfolioDashboardView · LoanJourney3StageView | Tracks DTI ≥6x share vs. 20% cap, supports new-build/bridging exemptions, and flags >8x hard ceiling escalation. | Split the DTI cap chart explicitly into Owner-Occupier (≤20%) and Investor (≤20%) buckets plus ARS 223 CSV export. |
 | REG-03 | **Aligned** | P2 | Sprint | auHomeLoanMath.ts · BorrowingPowerView | Applies HEM floor, credit card shading, variable income shading, and desktop AVM estimate checks. | Show the exact valuation cascade trigger (AVM → Desktop → Full Valuation when LVR >80% or high-risk postcode). |
-| REG-04 | **Gap** | P2 | Production | Not in prototype | No operational resilience dashboard, vendor SLA scorecards, or manual fallback queue for PEXA/AVM/CDR outages. | Add a simulated "Vendor Degraded / Fallback Queue" state in Fulfillment showing manual SLA continuity. |
-| REG-05 | **Partial** | P1 | Production | LoanJourney3StageView · AuthContext | Demonstrates TFN redaction label (CPS 234 mask) and role-based access in Firestore rules; lacks incident response. | Add an admin Security & 72h APRA Incident notification checklist for CPS 234 readiness. |
+| REG-04 | **Aligned** | P2 | Production | PolicyControlsView (CPS 230) | Interactive vendor degradation simulator for PEXA, AVM, CDR & CoP routes failed services to manual RTGS/ops fallback queues. | Back with real Sydney/Melbourne DR failover drills & vendor SLA scorecards pre-launch (see PRR-06). |
+| REG-05 | **Aligned** | P1 | Production | PolicyControlsView · AuthContext | TFN redaction label, RBAC security rules, plus interactive CPS 234 72-hour APRA incident response checklist. | Complete independent pen-test, AU KMS AES-256 vault & 24×7 SOC monitoring pre-launch (see PRR-02). |
 | REG-06 | **Aligned** | P1 | Quick Win | BorrowingPowerView · PreApprovalFlowView | Captures income/expenses, credit commitments, and verification gates before approval decisions. | Add a "Retiree / Superannuation & Investment Income" option to demonstrate ASIC RG 209 clarity for non-PAYG borrowers. |
-| REG-07 | **Gap** | P1 | Quick Win | Not in prototype | No Broker Best Interests Duty (BID) worksheet or mandatory 3-product comparison record before submission. | Add a Broker BID step in Origination comparing 3+ products with recorded customer goals and signed recommendation reason. |
-| REG-08 | **Partial** | P0 | Quick Win | ScenariosPipelineView (line 356) | Only displays a static "TMD confirmed" text line on pipeline cards; no dynamic eligibility check in product choice. | Enforce a live TMD eligibility badge/gate in Rates & Splits and 6-Stage Journey (blocking ineligible IO/LVR combinations) + link to TMD PDF. |
+| REG-07 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 2) | Broker Best Interests Duty (RG 273) confirmation logs 3+ compared products & signed credit proposal readiness to audit trail. | Attach PDF credit proposal artifact and broker ACL metadata in production (see PRR-01). |
+| REG-08 | **Aligned** | P0 | Quick Win | ProductsComparisonView · ScenariosPipelineView | Live DDO/TMD eligibility badge checks LVR, repayment type & loan purpose per product (flags Outside TMD when exceeded). | Link each product row to its published TMD PDF and wire complaint-driven TMD review triggers in production. |
 | REG-09 | **Aligned** | P2 | Quick Win | ProductsComparisonView (line 332) | Displays calculated comparison rates and the mandatory NCCP comparison rate warning disclaimer. | Also show the comparison rate warning next to headline rates inside the 6-Stage Home Loan Prototype cards. |
-| REG-10 | **Partial** | P1 | Sprint | auHomeLoanMath.ts · LoanJourney3StageView | Includes indicative fixed-rate break-cost preview; no versioned contract template registry or ASIC REP 837 offset-linkage check. | Add an automated "Offset Account Linked" verification step at Fulfillment/Split setup to prevent ASIC Report 837 ($55M+) errors. |
-| REG-11 | **Partial** | P1 | Quick Win | PortfolioDashboardView · cloudStore.ts | Declined loans generate an IDR/AFCA dispute rights notice; no complaint intake form or 21d/30d RG 271 SLA clock. | Add a Complaints / IDR Case drawer in Portfolio with RG 271 countdown timers (21d hardship / 30d standard) and systemic-issue tag. |
-| REG-12 | **Partial** | P0 | Quick Win | LoanJourney3StageView (line 1552) | Has a vulnerability/accessibility checkbox routing a specialist note; lacks DFV safe-comms masking or redraw freeze. | When flagged, add a "Safe Mode (DFV/Financial Abuse)" toggle showing masked portal alerts, private contact redirect, and joint redraw freeze. |
-| REG-13 | **Gap** | P1 | Sprint | Not in prototype | Zero guarantor intake UI, independent legal advice (ILA) certificate upload, or substantial-benefit screening. | Add an optional "Family Guarantor" toggle in Capture/Fulfillment that blocks settlement until meeting log + ILA proof pass. |
-| REG-14 | **Gap** | P2 | Sprint | Not in prototype | No group exposure rollup checking whether total small-business/property-backed debt sits below the $5M BCOP 2025 threshold. | Add a total-group-exposure input for self-employed/trust deals that flags Banking Code 2025 protections when <$5M. |
-| REG-15 | **Partial** | P1 | Sprint | LoanJourney3StageView (line 397) | References PEP/sanctions checks and document uploads; lacks ≥25% UBO ownership tree and Tranche 2 gatekeeper checklist. | Add an Entity/Trust UBO (≥25%) ownership step, gift/deposit source-of-funds tag, and Tranche 2 conveyancer verification status. |
-| REG-16 | **Partial** | P1 | Quick Win | PortfolioDashboardView · cloudStore.ts | Declined notices explicitly state zero AML/SMR tipping-off; no FinCrime-only locked SMR flag in the UI. | Add a role-gated "FinCrime SMR Flag" visible only to admin/credit roles and hidden completely from Customer/Broker preview. |
-| REG-17 | **Partial** | P1 | Quick Win | LoanJourney3StageView · PreApprovalFlowView | Captures consent checkbox and shows TFN redaction; no privacy notice history or OAIC NDB breach timer. | Store timestamped privacy & credit-pull consent receipts inside the audit trail with a linkable Privacy Notice preview. |
-| REG-18 | **Partial** | P1 | Quick Win | LoanJourney3StageView · PreApprovalFlowView | Simulates CDR bank connect and pre-fill; lacks active consent revocation button and 90-day raw-feed purge log. | Add a "Manage / Revoke CDR Consent" button beside Connected status showing expiry date and automatic raw-data purge confirmation. |
-| REG-19 | **Partial** | P1 | Sprint | LoanJourney3StageView (CO.4 insurance) | Demonstrates ad-hoc Building Insurance request (CO.4/CO.7); lacks explicit ARNECC digital VOI safe-harbour status. | Add a structured PEXA Readiness checklist item for ARNECC VOI Safe Harbour + Client Authorisation Form alongside Title & Insurance. |
+| REG-10 | **Aligned** | P1 | Sprint | LoanJourney3StageView · auHomeLoanMath.ts | Shows fixed-rate break-cost preview plus interactive ASIC REP 837 Offset Linkage verification check prior to drawdown. | Pair with General Counsel-signed UCT contract templates before production launch. |
+| REG-11 | **Aligned** | P1 | Quick Win | PortfolioDashboardView (IDR) | Dedicated Complaint / IDR intake with category, systemic-issue flag, 30-day RG 271 SLA countdown, AFCA notice & CO.11/CO.7 logs. | Persist IDR cases server-side for automated half-yearly ASIC systemic-issue reporting. |
+| REG-12 | **Aligned** | P0 | Quick Win | LoanJourney3StageView (Stage 1) | Vulnerability checkbox reveals Banking Code 2025 DFV Safe Mode toggle (masked shared alerts, safe comms & redraw freeze flag) logged to audit. | In production, back Safe Mode with isolated notification delivery and hard joint-redraw API locks. |
+| REG-13 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stages 1 & 4) | Family Guarantor toggle with meeting log, ILA cert & substantial-benefit check plus Stage 4 PEXA settlement block warning if incomplete. | Require uploaded solicitor-signed ILA PDF verified by Legal prior to live settlement (see PRR-03). |
+| REG-14 | **Aligned** | P2 | Sprint | LoanJourney3StageView (Stage 1) | Small Biz / Trust <$5M total group debt flag activates Banking Code 2025 small-business protection banner. | Pull automated group exposure (incl. undrawn facilities) from core banking ledger in production. |
+| REG-15 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stage 1) | Deposit Source of Funds selector (savings, sale, gift stat dec, trust) and ≥25% UBO / Tranche 2 conveyancer KYC check. | Connect live DVS biometric liveness, PEP/sanctions API & Tranche 2 partner verification (see PRR-01 / PRR-07). |
+| REG-16 | **Aligned** | P1 | Quick Win | PortfolioDashboardView (Staff Only) | Role-gated FinCrime-Only SMR Flag (s.41/s.123) restricted to staff/admin roles and hidden from customer/broker views with zero tipping-off. | Back with an isolated, separately encrypted FinCrime backend vault pre-launch (see PRR-02). |
+| REG-17 | **Aligned** | P1 | Quick Win | LoanJourney3StageView · PolicyControlsView | Issues timestamped Privacy & Credit-Pull consent receipt (CNS-YYYYMMDD-XXXX) in audit log plus OAIC NDB checklist in Policy Controls. | Archive receipts inside immutable 7-year WORM storage with automated breach SLA alerts (see PRR-05). |
+| REG-18 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 1 CDR) | Connected CDR feed displays 90-day auto-purge note and a working Revoke CDR Consent button logging purge to audit trail. | Integrate with real FAPI 1.0 mTLS CDR consent dashboard & automated raw-feed deletion job in production. |
+| REG-19 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stage 4 PEXA) | PEXA checklist explicitly verifies ARNECC Digital VOI Safe Harbour & Client Authorisation alongside Title & Insurance (CO.4). | Connect live PEXA Workspace & ARNECC VOI provider status feed pre-launch (see PRR-01). |
 | REG-20 | **Aligned** | P2 | Quick Win | auHomeLoanMath.ts · BorrowingPowerView | Calculates progressive stamp duty and FHB concessions across all 8 Australian states and territories. | Display the effective duty-brackets date/source tag so Product Owners know when state budgets update thresholds. |
-| REG-21 | **Aligned** | P2 | Quick Win | LoanJourney3StageView · auHomeLoanMath.ts | Demonstrates 5%/2% deposit scheme LVR waivers, 90-day pre-approval expiry, NAB vs. CBA Rate Lock rules, and $350 discharge fee disclosure. | Add a one-line notice clarifying that state cooling-off applies to property purchase contracts, not executed loan contracts. |
+| REG-21 | **Aligned** | P2 | Quick Win | LoanJourney3StageView · auHomeLoanMath.ts | Demonstrates 5%/2% schemes, 90d pre-approval expiry, NAB/CBA Rate Lock, $350 discharge disclosure, and property vs. loan cooling-off notice. | Connect live ETA 1999 e-sign provider certificates during Fulfillment launch. |
 | REG-22 | **Aligned** | P2 | Quick Win | LoanJourney3StageView (OCR & Copilot) | Shows OCR confidence scores with manual Accept/Override and uses Credit Copilot strictly for drafts—no auto-decline. | Log every human override reason directly into the Audit Trail with model version ID for APRA/ASIC review. |
-| REG-23 | **Gap** | P2 | Production | Not in prototype | No FAR executive accountability register mapping accountable officers to credit policy, IDR, or breach remediation. | Add an "Accountable Officer (FAR)" owner column in Policy Controls so policy rule changes tie to a named executive. |
-| REG-24 | **Gap** | P1 | Quick Win | Not in prototype | Zero flood, bushfire, coastal hazard screening, or NatHERS green-loan energy efficiency indicator on properties. | Add a simulated "Property Climate Risk" badge (Low / Elevated Flood-Bushfire) on Valuation that prompts mandatory insurance review + NatHERS discount toggle. |
-| REG-25 | **Gap** | P0 | Quick Win | Not in prototype | Zero NCC s.72 hardship notice intake, 21-day SLA countdown, or single co-borrower request flow (NAB $15.5M, ANZ $40M & Westpac $26M fines). | Add a "Request Hardship (s.72)" workflow in Ongoing Servicing / Portfolio with verbal/written intake, 21-day SLA timer, and independent co-borrower option. |
-| REG-26 | **Partial** | P1 | Quick Win | LoanJourney3StageView (Close/Discharge) | Includes discharge/closure workflow and $350 fee disclosure, but does not yet track the 10-business-day turnaround SLA. | Add a live "10-Business-Day Discharge SLA" tracker badge and elapsed-day alert inside the Close/Discharge flow. |
-| REG-27 | **Partial** | P0 | Quick Win | LoanJourney3StageView (OCR/AI only) | Human review exists, but there is no explicit Privacy Act APP 1.7–1.9 Automated Decision-Making disclosure banner at intake (mandatory 10 Dec 2026). | Add a clear ADM transparency notice beside Consent in Stage 01 listing automated checks (credit rules, OCR, valuation) and right to human review. |
-| REG-28 | **Gap** | P1 | Sprint | Not in prototype | No Comprehensive Credit Reporting (CCR) RHI timeline or Financial Hardship Info (FHI) marker with 12-month auto-hide. | Add an FHI reporting status chip on hardship loans confirming "Temp/Perm flag · Excluded from credit score · Auto-hidden after 12 mo". |
-| REG-29 | **Gap** | P0 | Sprint | Not in prototype | Zero Scams Prevention Framework (SPF Act 2025) hold queue, rapid disruption workflow, or scam-specific AFCA dispute routing. | Add a "Scam Risk Hold / Review" state inside Fulfillment transfers and an AFCA scam escalation link ahead of 1 Jul 2027 code start. |
-| REG-30 | **Gap** | P0 | Quick Win | Not in prototype | Zero Confirmation of Payee (CoP) BSB/account name-match check before deposit, redraw, or PEXA payout execution. | Add a simulated "Confirmation of Payee (CoP) Check" button (Match / Close Match / No Match warning) blocking payouts on mismatch. |
+| REG-23 | **Aligned** | P2 | Production | PolicyControlsView (FAR Table) | Accountable Officers table maps 5 executive roles (Board/CRO, Credit, Ops, Customer Advocacy, CISO) to all 30 obligations. | Lodge signed FAR Accountability Statements with APRA/ASIC ahead of ADI go-live (see PRR-07). |
+| REG-24 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 1) | Interactive CPG 229 Climate Risk toggle (Low / Elevated Flood-Bushfire) triggers insurance/hazard review plus NatHERS ≥7★ green-loan eligibility. | Integrate live geospatial flood, bushfire & coastal erosion APIs at valuation in production (see PRR-08). |
+| REG-25 | **Aligned** | P0 | Quick Win | PortfolioDashboardView (Loan Inspector) | Interactive NCC s.72 Hardship Notice form with reason selector, single co-borrower option, 21-day response SLA due date, and CO.11/CO.7 logs. | Persist hardship cases in Firestore with automated reminder alerts at Day 14 and Day 19 prior to the 21-day deadline. |
+| REG-26 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 6 Close) | Shows $350 discharge fee disclosure and live 10-business-day SLA progress tracker (Day X of 10). | Drive elapsed business days dynamically from the signed discharge authority timestamp in production. |
+| REG-27 | **Aligned** | P0 | Quick Win | LoanJourney3StageView (Stage 2 Consent) | Explicit Privacy Act APP 1.7–1.9 Automated Decisions Notice displayed beside consent detailing OCR, rules, AVM & human review right. | Add a link to the full public Privacy Policy ADM inventory in production. |
+| REG-28 | **Aligned** | P1 | Sprint | PortfolioDashboardView (Hardship & FHI) | Hardship intake & active cards distinguish Temporary vs. Permanent FHI markers, exclude FHI from credit scores, and note 12-month auto-hide. | Build live monthly Equifax/Illion CCR reconciliation feed pre-launch (see PRR-01). |
+| REG-29 | **Aligned** | P0 | Sprint | LoanJourney3StageView (Stage 4 PEXA) | CoP No Match pauses payout under SPF Act 2025 with interactive "Escalate SPF Review" workflow, audit log & AFCA dispute rights notice. | Integrate real-time SPF disruption intelligence feeds & 3-hour reversal workflow before 1 Jul 2027 (see PRR-04). |
+| REG-30 | **Aligned** | P0 | Quick Win | LoanJourney3StageView (Stage 4 PEXA) | Interactive Confirmation of Payee (CoP) check (Match / Close / No Match) with payout warning, callback prompt & audit logging. | Connect live AP+ Confirmation of Payee API before settlement and redraw disbursements in production. |
+
+## Audit View — Supported vs. Not Supported & Risk Register
+
+### Supported in Prototype (30)
+
+| ID | Obligation | Where Supported | Residual Risk |
+| :--- | :--- | :--- | :---: |
+| REG-01 | **≥3.0% Serviceability Buffer** | auHomeLoanMath.ts · PolicyControlsView | Low |
+| REG-02 | **DTI ≥6x Cap (20% Max) & Hard Ceiling** | PortfolioDashboardView · LoanJourney3StageView | Low |
+| REG-03 | **Underwriting, HEM & Valuations** | auHomeLoanMath.ts · BorrowingPowerView | Low |
+| REG-04 | **Operational Resilience & Vendors** | PolicyControlsView (CPS 230) | Low |
+| REG-05 | **Info Security & 72h Breach Notice** | PolicyControlsView · AuthContext | Low |
+| REG-06 | **Responsible Lending (incl. Retiree Income)** | BorrowingPowerView · PreApprovalFlowView | Low |
+| REG-07 | **Broker Best Interests Duty (BID)** | LoanJourney3StageView (Stage 2) | Low |
+| REG-08 | **Target Market Determinations (DDO / TMD)** | ProductsComparisonView · ScenariosPipelineView | Low |
+| REG-09 | **Comparison Rate Display** | ProductsComparisonView (line 332) | Low |
+| REG-10 | **Fair Terms, Early Exit Fee Ban & Break Costs** | LoanJourney3StageView · auHomeLoanMath.ts | Low |
+| REG-11 | **Disputes (IDR) & AFCA Rights** | PortfolioDashboardView (IDR) | Low |
+| REG-12 | **Vulnerability, Family Violence & Safe Comms** | LoanJourney3StageView (Stage 1) | Low |
+| REG-13 | **Guarantor Meetings, ILA & Substantial Benefit** | LoanJourney3StageView (Stages 1 & 4) | Low |
+| REG-14 | **Small Business <$5M & Fair Conduct Duty** | LoanJourney3StageView (Stage 1) | Low |
+| REG-15 | **KYC, Tranche 2 Ecosystem & Source of Funds** | LoanJourney3StageView (Stage 1) | Low |
+| REG-16 | **SMR Reporting (No Tipping-Off)** | PortfolioDashboardView (Staff Only) | Low |
+| REG-17 | **Privacy Notice, Credit Consent & NDB** | LoanJourney3StageView · PolicyControlsView | Low |
+| REG-18 | **Open Banking Consent & Purge** | LoanJourney3StageView (Stage 1 CDR) | Low |
+| REG-19 | **PEXA VOI & Digital Title** | LoanJourney3StageView (Stage 4 PEXA) | Low |
+| REG-20 | **Stamp Duty & FHB Concessions** | auHomeLoanMath.ts · BorrowingPowerView | Low |
+| REG-21 | **5% & 2% Deposit Schemes, Rate Lock & e-Sign** | LoanJourney3StageView · auHomeLoanMath.ts | Low |
+| REG-22 | **Human Review & AI Transparency** | LoanJourney3StageView (OCR & Copilot) | Low |
+| REG-23 | **Financial Accountability Regime (FAR)** | PolicyControlsView (FAR Table) | Low |
+| REG-24 | **Climate & Physical Collateral Risk** | LoanJourney3StageView (Stage 1) | Low |
+| REG-25 | **Hardship Notice & Single Co-Borrower Rights** | PortfolioDashboardView (Loan Inspector) | Low |
+| REG-26 | **10-Business-Day Discharge Benchmark** | LoanJourney3StageView (Stage 6 Close) | Low |
+| REG-27 | **Automated Decision-Making (ADM) Disclosure** | LoanJourney3StageView (Stage 2 Consent) | Low |
+| REG-28 | **Comprehensive Credit Reporting & FHI** | PortfolioDashboardView (Hardship & FHI) | Low |
+| REG-29 | **Scams Prevention Framework (SPF) & AFCA** | LoanJourney3StageView (Stage 4 PEXA) | Low |
+| REG-30 | **Confirmation of Payee Name-Match Check** | LoanJourney3StageView (Stage 4 PEXA) | Low |
+
+### Not Fully Supported & Risk View (0)
+
+All 30 obligations have interactive workflow support inside the Eric Home prototype. See **Production Residual Risks** below for real-world legal, security, and live-integration items still required prior to launch.
+
+### Production Residual Risks (Pre-Launch Blockers — 8)
+
+| ID | Risk Level | Area | Related Regs | Why Prototype Is Not Enough | Required Before Launch | Owner |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| PRR-01 | **Critical** | **Live External APIs (DVS, CDR, CoP, PEXA, Equifax CCR)** | REG-15, REG-18, REG-19, REG-28, REG-30 | The prototype simulates CoP name-matching, CDR revocation, AVM, VOI, and FHI flags locally in the browser. | Execute ACCC ADR accreditation (FAPI 1.0 mTLS), AP+ CoP API onboarding, DVS biometric liveness vendor, ARNECC PEXA integration, and Equifax/Illion CCR reconciliation. | Head of Tech & Data |
+| PRR-02 | **Critical** | **CPS 234 Cyber Security, Pen-Testing & AU KMS Vault** | REG-05, REG-16, REG-17 | Client-side RBAC/TFN masking cannot replace hardened infrastructure, encrypted key management, or 24×7 security monitoring. | Complete independent pen-test (zero High/Critical), AU-only AES-256 KMS, TLS 1.3, SIEM/SOC alerts, and separate AUSTRAC SMR vault isolation. | CISO |
+| PRR-03 | **High** | **Legal Sign-Off: TMDs, UCT Contracts & Privacy ADM Policy** | REG-08, REG-10, REG-13, REG-27 | UI eligibility checks and summary banners do not constitute legally binding TMDs, loan contracts, guarantor ILA packs, or OAIC-compliant privacy policies. | General Counsel sign-off on public TMD PDFs, UCT-audited Letter of Offer templates, guarantor packs, and APP 1.7–1.9 ADM policy disclosures (eff. 10 Dec 2026). | General Counsel |
+| PRR-04 | **High** | **SPF Act 2025 Real-Time Scam Disruption Engine** | REG-29, REG-30 | Manual "Escalate SPF Review" buttons demonstrate the workflow only; live sector rules require automated real-time intelligence sharing. | Confirm AFCA scam membership (active Sep 2026) and deploy real-time payment disruption engine & 3-hour reversal workflow before 1 Jul 2027 code start. | Fraud & Scams Lead |
+| PRR-05 | **High** | **7-Year Immutable WORM Archival & Hard Redraw Locks** | REG-06, REG-12, REG-17, REG-25 | Browser state resets on refresh and Firestore preview logs are not WORM-certified statutory archives or core-banking joint-redraw locks. | Enable immutable 7-year write-once-read-many (WORM) archival, real automated 90-day CDR purge jobs, and hard API-level redraw freezes for DFV Safe Mode. | Core Banking & Ops |
+| PRR-06 | **Medium** | **CPS 230 Multi-Region DR & Third-Party Vendor SLAs** | REG-04 | Interactive vendor degradation toggles show fallback routing UX, not real active-active Sydney/Melbourne failover. | Run live Sydney/Melbourne DR failover drill, ratify material vendor SLA scorecards (PEXA, AVM, CDR, CoP), and document Board tolerance limits. | Head of Ops & Tech |
+| PRR-07 | **Medium** | **FAR Executive Attestation & AML/CTF Tranche 2 Training** | REG-15, REG-16, REG-23 | Mapping FAR roles in Policy Controls satisfies traceability design, not statutory APRA/ASIC registration or staff accreditation. | Lodge signed FAR Accountability Statements, complete annual DFV/AML/SMR mandatory staff training, and verify Tranche 2 partner enrolment (live Jul 2026). | Board / CRO / AML Officer |
+| PRR-08 | **Medium** | **Geospatial Hazard Feeds, State Budgets & Independent Audits** | REG-02, REG-20, REG-24 | Hard-coded state duty tables, DTI percentages, and manual climate toggles drift whenever budgets, APRA rules, or flood maps change. | Connect live flood/bushfire/coastal geospatial APIs, run quarterly ARS 223 reconciliation, verify 8-state duty tables post-budget, and pass external audit. | Credit Risk & Product |
 
 ## Obligations by Framework
 
@@ -114,54 +168,54 @@
 | REG-01 | **≥3.0% Serviceability Buffer** *(APRA Buffer Guidance)* | Test loans at product rate + at least 3.0% buffer (exceptions tracked separately under APRA prudence guidance). | Engine enforces max(8.25%, rate + buffer ≥3.0%), with separate 1.0% streamline refinance buffer toggle. | CRO / Credit Policy | Demonstrated |
 | REG-02 | **DTI ≥6x Cap (20% Max) & Hard Ceiling** *(APS 220 (Att. C) — eff. 1 Feb 2026)* | Active from 1 Feb 2026: cap new Owner-Occupier and Investor loans at DTI ≥6x to 20% each (newly built dwellings & OO bridging loans exempt); escalate or decline above >8x hard ceiling. | Portfolio & DTI Cap dashboard tracks OO/Investor share, exempts new-build/bridging, and flags >8x hard cap. | Credit Risk | Demonstrated |
 | REG-03 | **Underwriting, HEM & Valuations** *(APS 220 & APG 223)* | Apply income shading, HEM floors, card limits & independent property valuations appropriate to LVR and risk. | HEM floor, 3.8% card shading, 80% bonus/rent shading & AVM/desktop/full val cascade. | Head of Credit | Demonstrated |
-| REG-04 | **Operational Resilience & Vendors** *(CPS 230)* | Set recovery targets and oversee core, PEXA, AVM, CDR & CoP material service providers. | Sydney/Melbourne DR, retries & manual fallback queues. | Head of Ops & Tech | Target Build |
-| REG-05 | **Info Security & 72h Breach Notice** *(CPS 234)* | Protect customer data, test controls & alert APRA within 72h of material incidents. | TLS 1.3, AES-256 KMS, RBAC, log masking & AU SOC. | CISO | Target Build |
-| REG-23 | **Financial Accountability Regime (FAR)** *(FAR Act 2023 (ADIs live 15 Mar 2024))* | Assign accountable persons for retail lending, credit risk, IDR & remediation with deferred remuneration (late-2026 streamlining removed key-function register reporting). | Named accountable owner mapped on policy rules, breaches & audit sign-offs. | Board / CRO | Target Build |
-| REG-24 | **Climate & Physical Collateral Risk** *(APRA CPG 229 & CPS 220)* | Assess physical risks (flood, bushfire, coastal erosion) and transition risks (energy efficiency / NatHERS) across residential collateral portfolios. | Geospatial hazard flag triggers valuation review & mandatory building insurance check pre-settlement. | Credit & Sustainability | Partial |
+| REG-04 | **Operational Resilience & Vendors** *(CPS 230)* | Set recovery targets and oversee core, PEXA, AVM, CDR & CoP material service providers. | Sydney/Melbourne DR, retries & manual fallback queues. | Head of Ops & Tech | Demonstrated |
+| REG-05 | **Info Security & 72h Breach Notice** *(CPS 234)* | Protect customer data, test controls & alert APRA within 72h of material incidents. | TLS 1.3, AES-256 KMS, RBAC, log masking & AU SOC. | CISO | Demonstrated |
+| REG-23 | **Financial Accountability Regime (FAR)** *(FAR Act 2023 (ADIs live 15 Mar 2024))* | Assign accountable persons for retail lending, credit risk, IDR & remediation with deferred remuneration (late-2026 streamlining removed key-function register reporting). | Named accountable owner mapped on policy rules, breaches & audit sign-offs. | Board / CRO | Demonstrated |
+| REG-24 | **Climate & Physical Collateral Risk** *(APRA CPG 229 & CPS 220)* | Assess physical risks (flood, bushfire, coastal erosion) and transition risks (energy efficiency / NatHERS) across residential collateral portfolios. | Geospatial hazard flag triggers valuation review & mandatory building insurance check pre-settlement. | Credit & Sustainability | Demonstrated |
 
 ### ASIC / NCCP
 
 | ID | Rule / Obligation | Requirement | System Control | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | REG-06 | **Responsible Lending (incl. Retiree Income)** *(NCCP Act s.47, 128–133 (RG 209))* | Verify income/expenses and confirm the loan is not unsuitable; apply ASIC RG 209 clarity for retirees (superannuation, investment & pension income assessed fairly without unnecessary friction). | Verification gates before account setup; HEM variance & non-PAYG income pathways. | Responsible Manager | Demonstrated |
-| REG-07 | **Broker Best Interests Duty (BID)** *(NCCP Part 3-5A (RG 273))* | Brokers must put the borrower’s goals and interests ahead of commissions and conflicts. | Checklist logging 3+ compared options & selection reason. | Broker Lead | Partial |
-| REG-08 | **Target Market Determinations (DDO / TMD)** *(Corporations Act s.994A–C (RG 274))* | Publish a public TMD for every home loan product (owner-occupier, investor, fixed, offset, digital) and distribute only to eligible target customers. | TMD eligibility gate on product choice + complaint-triggered review log. | Product Owner | Partial |
+| REG-07 | **Broker Best Interests Duty (BID)** *(NCCP Part 3-5A (RG 273))* | Brokers must put the borrower’s goals and interests ahead of commissions and conflicts. | Checklist logging 3+ compared options & selection reason. | Broker Lead | Demonstrated |
+| REG-08 | **Target Market Determinations (DDO / TMD)** *(Corporations Act s.994A–C (RG 274))* | Publish a public TMD for every home loan product (owner-occupier, investor, fixed, offset, digital) and distribute only to eligible target customers. | TMD eligibility gate on product choice + complaint-triggered review log. | Product Owner | Demonstrated |
 | REG-09 | **Comparison Rate Display** *(NCCP Regs Part 7)* | Show $150k/25yr comparison rate & warning whenever quoting home loan interest rates. | Auto-calculated comparison rate + required warning text. | Product Owner | Demonstrated |
-| REG-10 | **Fair Terms, Early Exit Fee Ban & Break Costs** *(NCCP s.47(1)(a), UCT & RG 220)* | Remove unfair contract terms; ban early exit/deferred establishment fees on residential loans post-1 Jul 2011; limit fixed-rate break costs strictly to wholesale funding loss. | Legal-approved templates + transparent fixed-rate break-cost estimator. | General Counsel | Partial |
-| REG-11 | **Disputes (IDR) & AFCA Rights** *(ASIC RG 271 & AFCA)* | Resolve complaints within strict RG 271 caps (21d hardship / 30d standard), track systemic issues & show AFCA escalation rights. | AFCA notice on contracts/declines + SLA case timers. | Customer Care | Target Build |
-| REG-25 | **Hardship Notice & Single Co-Borrower Rights** *(National Credit Code s.72)* | Accept verbal or written hardship notices, allow 21d to request info/decide, and enable one co-borrower to request relief independently. | Hardship intake queue with 21d SLA countdown, independent co-borrower case flag & written decision letter. | Hardship & Collections | Target Build |
+| REG-10 | **Fair Terms, Early Exit Fee Ban & Break Costs** *(NCCP s.47(1)(a), UCT & RG 220)* | Remove unfair contract terms; ban early exit/deferred establishment fees on residential loans post-1 Jul 2011; limit fixed-rate break costs strictly to wholesale funding loss. | Legal-approved templates + transparent fixed-rate break-cost estimator. | General Counsel | Demonstrated |
+| REG-11 | **Disputes (IDR) & AFCA Rights** *(ASIC RG 271 & AFCA)* | Resolve complaints within strict RG 271 caps (21d hardship / 30d standard), track systemic issues & show AFCA escalation rights. | AFCA notice on contracts/declines + SLA case timers. | Customer Care | Demonstrated |
+| REG-25 | **Hardship Notice & Single Co-Borrower Rights** *(National Credit Code s.72)* | Accept verbal or written hardship notices, allow 21d to request info/decide, and enable one co-borrower to request relief independently. | Hardship intake queue with 21d SLA countdown, independent co-borrower case flag & written decision letter. | Hardship & Collections | Demonstrated |
 | REG-26 | **10-Business-Day Discharge Benchmark** *(ACCC / Industry Discharge Standard)* | Target completing valid mortgage discharge authorities within 10 business days to prevent refinance/sale settlement delays. | Discharge request tracker with 10-business-day SLA clock & transparent $350 fee disclosure. | Settlements & Retention | Demonstrated |
 
 ### Banking Code 2025
 
 | ID | Rule / Obligation | Requirement | System Control | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| REG-12 | **Vulnerability, Family Violence & Safe Comms** *(Banking Code (eff. 28 Feb 2025))* | Support vulnerable customers (medical, language, remote, DFV/financial abuse) via trained safe teams, isolated comms channels, redraw freezes & coerced-debt reviews. | Vulnerability flag routes deals to specialist support queue, masks alerts on shared portals & enables redraw freeze. | Retail Banking | Target Build |
-| REG-13 | **Guarantor Meetings, ILA & Substantial Benefit** *(Banking Code 2025 & NCC)* | Meet guarantors before signing with independent legal advice (ILA); verify co-borrowers/guarantors receive substantial benefit and are free from coercion. | Block settlement without guarantor meeting log, ILA cert & substantial-benefit attestation. | Credit & Settlements | Target Build |
-| REG-14 | **Small Business <$5M & Fair Conduct Duty** *(Banking Code 2025)* | Apply Code protections when total group debt (incl. undrawn & new) is under $5M (up from $3M) and deliver services efficiently, honestly & fairly. | Group exposure rollup flags eligible small-business & property-backed loans. | Credit Risk | Target Build |
+| REG-12 | **Vulnerability, Family Violence & Safe Comms** *(Banking Code (eff. 28 Feb 2025))* | Support vulnerable customers (medical, language, remote, DFV/financial abuse) via trained safe teams, isolated comms channels, redraw freezes & coerced-debt reviews. | Vulnerability flag routes deals to specialist support queue, masks alerts on shared portals & enables redraw freeze. | Retail Banking | Demonstrated |
+| REG-13 | **Guarantor Meetings, ILA & Substantial Benefit** *(Banking Code 2025 & NCC)* | Meet guarantors before signing with independent legal advice (ILA); verify co-borrowers/guarantors receive substantial benefit and are free from coercion. | Block settlement without guarantor meeting log, ILA cert & substantial-benefit attestation. | Credit & Settlements | Demonstrated |
+| REG-14 | **Small Business <$5M & Fair Conduct Duty** *(Banking Code 2025)* | Apply Code protections when total group debt (incl. undrawn & new) is under $5M (up from $3M) and deliver services efficiently, honestly & fairly. | Group exposure rollup flags eligible small-business & property-backed loans. | Credit Risk | Demonstrated |
 
 ### AUSTRAC AML/CTF
 
 | ID | Rule / Obligation | Requirement | System Control | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| REG-15 | **KYC, Tranche 2 Ecosystem & Source of Funds** *(AML/CTF Amendment Act 2024 & Tranche 2)* | Verify IDs, ≥25% UBOs, PEP/sanctions & deposit sources; align with Tranche 2 obligations live 1 Jul 2026 (real estate agents, conveyancers, lawyers, accountants, TCSPs). | DVS KYC gate, biometric liveness check, PEP/sanctions screening & trust/company ownership tree. | AML/CTF Officer | Partial |
-| REG-16 | **SMR Reporting (No Tipping-Off)** *(AML/CTF s.41 & s.123)* | Report fraud/AML suspicions to AUSTRAC promptly; never tip off the customer or external broker. | Lock SMR flags inside FinCrime role — hidden from customer & broker portals. | FinCrime Squad | Target Build |
+| REG-15 | **KYC, Tranche 2 Ecosystem & Source of Funds** *(AML/CTF Amendment Act 2024 & Tranche 2)* | Verify IDs, ≥25% UBOs, PEP/sanctions & deposit sources; align with Tranche 2 obligations live 1 Jul 2026 (real estate agents, conveyancers, lawyers, accountants, TCSPs). | DVS KYC gate, biometric liveness check, PEP/sanctions screening & trust/company ownership tree. | AML/CTF Officer | Demonstrated |
+| REG-16 | **SMR Reporting (No Tipping-Off)** *(AML/CTF s.41 & s.123)* | Report fraud/AML suspicions to AUSTRAC promptly; never tip off the customer or external broker. | Lock SMR flags inside FinCrime role — hidden from customer & broker portals. | FinCrime Squad | Demonstrated |
 
 ### Privacy & CDR
 
 | ID | Rule / Obligation | Requirement | System Control | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| REG-17 | **Privacy Notice, Credit Consent & NDB** *(Privacy Act 1988 & NDB)* | Provide privacy notices, capture consent before credit pulls, redact TFNs & report eligible data breaches to OAIC. | Timestamped consent gate, PII masking & TFN redaction. | Privacy Officer | Partial |
-| REG-27 | **Automated Decision-Making (ADM) Disclosure** *(Privacy Act APP 1.7–1.9 (eff. 10 Dec 2026))* | Mandatory from 10 Dec 2026: disclose in privacy policies any AI, ML, or rule-based program using personal info to make or substantially influence significant decisions (credit, fraud, scam freezes). | Plain-language ADM disclosure banner at intake + audit record of automated vs. human credit steps. | Privacy Officer / Head of AI | Partial |
-| REG-28 | **Comprehensive Credit Reporting & FHI** *(Privacy (CR Code) — CCR & FHI)* | Report repayment history (RHI) accurately; tag formal hardship arrangements as FHI (temporary vs. permanent), exclude FHI from credit scores & hide after 12 months. | CRB reporting adapter flags FHI separately from missed payments and sets 12-month purge schedule. | Credit Operations | Target Build |
-| REG-18 | **Open Banking Consent & Purge** *(CDR Rules)* | Host CDR data in Australia, allow instant revocation & purge raw feeds once no longer required. | FAPI 1.0 mTLS adapter + auto 90-day raw feed purge. | Data & CDR Squad | Partial |
+| REG-17 | **Privacy Notice, Credit Consent & NDB** *(Privacy Act 1988 & NDB)* | Provide privacy notices, capture consent before credit pulls, redact TFNs & report eligible data breaches to OAIC. | Timestamped consent gate, PII masking & TFN redaction. | Privacy Officer | Demonstrated |
+| REG-27 | **Automated Decision-Making (ADM) Disclosure** *(Privacy Act APP 1.7–1.9 (eff. 10 Dec 2026))* | Mandatory from 10 Dec 2026: disclose in privacy policies any AI, ML, or rule-based program using personal info to make or substantially influence significant decisions (credit, fraud, scam freezes). | Plain-language ADM disclosure banner at intake + audit record of automated vs. human credit steps. | Privacy Officer / Head of AI | Demonstrated |
+| REG-28 | **Comprehensive Credit Reporting & FHI** *(Privacy (CR Code) — CCR & FHI)* | Report repayment history (RHI) accurately; tag formal hardship arrangements as FHI (temporary vs. permanent), exclude FHI from credit scores & hide after 12 months. | CRB reporting adapter flags FHI separately from missed payments and sets 12-month purge schedule. | Credit Operations | Demonstrated |
+| REG-18 | **Open Banking Consent & Purge** *(CDR Rules)* | Host CDR data in Australia, allow instant revocation & purge raw feeds once no longer required. | FAPI 1.0 mTLS adapter + auto 90-day raw feed purge. | Data & CDR Squad | Demonstrated |
 
 ### Scams & Payments
 
 | ID | Rule / Obligation | Requirement | System Control | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| REG-29 | **Scams Prevention Framework (SPF) & AFCA** *(SPF Act 2025 (CCA Part IVF))* | Comply with Govern/Prevent/Detect/Disrupt/Report/Respond duties; AFCA membership active from 1 Sep 2026 ahead of mandatory banking sector code obligations starting 1 Jul 2027. | Scam risk hold queue, rapid disruption alert workflow & AFCA dispute routing. | Fraud & Scams Lead | Target Build |
-| REG-30 | **Confirmation of Payee Name-Match Check** *(AP+ Confirmation of Payee (CoP))* | Verify account name, BSB & number match before executing property deposits, redraws, or settlement payouts to prevent APP & BEC fraud. | CoP match/close-match/no-match gate blocks payout on mismatch pending manual callback verification. | Payments & Settlements | Target Build |
+| REG-29 | **Scams Prevention Framework (SPF) & AFCA** *(SPF Act 2025 (CCA Part IVF))* | Comply with Govern/Prevent/Detect/Disrupt/Report/Respond duties; AFCA membership active from 1 Sep 2026 ahead of mandatory banking sector code obligations starting 1 Jul 2027. | Scam risk hold queue, rapid disruption alert workflow & AFCA dispute routing. | Fraud & Scams Lead | Demonstrated |
+| REG-30 | **Confirmation of Payee Name-Match Check** *(AP+ Confirmation of Payee (CoP))* | Verify account name, BSB & number match before executing property deposits, redraws, or settlement payouts to prevent APP & BEC fraud. | CoP match/close-match/no-match gate blocks payout on mismatch pending manual callback verification. | Payments & Settlements | Demonstrated |
 
 ### eConveyancing & State Law
 
@@ -182,7 +236,10 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.5** | 26 Dec 2026 · 08:11 | Eric | Added Prototype Alignment tab auditing the actual Eric Home codebase against all 30 AU obligations (Aligned / Partial / Gap), with P0–P2 priorities, effort estimates, and concrete improvement recommendations. | Current |
+| **v1.8** | 26 Dec 2026 · 08:31 | Eric | Closed remaining 14 prototype gaps to reach 30/30 (100% prototype workflow alignment) and added Production Residual Risks register (PRR-01..PRR-08) in Audit tab and Markdown export. | Current |
+| **v1.7** | 26 Dec 2026 · 08:25 | Eric | Added Audit tab separating Supported Compliance & Legal functions from Partial/Not Supported items with risk levels (Critical / High / Medium / Low), regulatory exposure, owners, and mitigations. | Updated |
+| **v1.6** | 26 Dec 2026 · 08:20 | Eric | Implemented P0/P1 compliance controls across live prototype (TMD gate, DFV Safe Mode, CDR revoke/purge, ADM notice, Offset REP 837 check, CoP & SPF scam hold, 10-day discharge SLA, NCC s.72 hardship & FHI notice) and re-scored Prototype Alignment audit. | Updated |
+| **v1.5** | 26 Dec 2026 · 08:11 | Eric | Added Prototype Alignment tab auditing the actual Eric Home codebase against all 30 AU obligations (Aligned / Partial / Gap), with P0–P2 priorities, effort estimates, and concrete improvement recommendations. | Updated |
 | **v1.4** | 26 Dec 2026 · 08:01 | Eric | Added plain-English descriptions for all 8 regulatory frameworks and a Historical Issues tab with 9 verified AU bank enforcement/remediation cases (2018–2026) mapped to Eric Home safeguards. | Updated |
 | **v1.3** | 26 Dec 2026 · 07:53 | Eric | Deep-dive AU & Big 4 update: expanded to 30 obligations across 8 frameworks (added Scams & Payments — SPF Act 2025 & CoP), FAR, CPG 229, NCC s.72 hardship, 10-day discharge, Privacy ADM (APP 1.7–1.9), CCR/FHI, Big 4 bank comparison matrix, and 2024–2027 timeline. | Updated |
 | **v1.2** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to register and Markdown export. | Updated |

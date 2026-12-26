@@ -209,6 +209,26 @@ export const PROGRAM_RISKS: ProgramRisk[] = [
     owner: 'Product Owner',
     contingency: 'Verify SRO notice before settlement.',
   },
+  {
+    id: 'RSK-08',
+    domain: 'Regulatory',
+    title: 'SPF Act 2025 & CoP Live Readiness (Jul 2027)',
+    likelihood: 'Medium',
+    impact: 'Critical',
+    mitigation: 'Onboard AP+ CoP API, confirm AFCA scam membership & deploy real-time disruption engine.',
+    owner: 'Fraud & Scams Lead',
+    contingency: 'Manual callback hold on all high-value payouts.',
+  },
+  {
+    id: 'RSK-09',
+    domain: 'Regulatory',
+    title: 'Legal Sign-Off (TMDs, UCT, ADM & 7-Yr Archive)',
+    likelihood: 'High',
+    impact: 'High',
+    mitigation: 'Complete General Counsel sign-off on TMDs/contracts/APP 1.7–1.9 policy & WORM storage before launch.',
+    owner: 'General Counsel',
+    contingency: 'Hold customer go-live until signed legal pack.',
+  },
 ];
 
 export function generateRoadmapMarkdown(): string {

@@ -9,9 +9,11 @@ import {
   ComplianceRequirement,
   FRAMEWORK_GUIDES,
   generateComplianceMarkdown,
+  getAuditRiskLevel,
   HISTORICAL_BANK_ISSUES,
   ImpactedStage,
   ObligationClass,
+  PRODUCTION_RESIDUAL_RISKS,
   PROTOTYPE_ALIGNMENT_AUDIT,
   REGULATOR_GROUPS,
   REGULATORY_TIMELINE,
@@ -46,7 +48,8 @@ function getStatusClass(status: ComplianceRequirement['prototypeStatus']): strin
 }
 
 export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
-  const [activeTab, setActiveTab] = useState<'register' | 'alignment' | 'big4' | 'cases' | 'timeline'>('register');
+  const [activeTab, setActiveTab] = useState<'register' | 'audit' | 'alignment' | 'big4' | 'cases' | 'timeline'>('register');
+  const [auditViewFilter, setAuditViewFilter] = useState<'all' | 'supported' | 'unsupported' | 'high_risk'>('all');
   const [alignFilter, setAlignFilter] = useState<'All' | AlignmentStatus>('All');
   const [priorityFilter, setPriorityFilter] = useState<'All' | AlignmentPriority>('All');
   const [search, setSearch] = useState('');
@@ -87,6 +90,31 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
     }),
     []
   );
+
+  const auditSummary = useMemo(() => {
+    const riskRank = { Critical: 0, High: 1, Medium: 2, Low: 3 } as const;
+    const supported = PROTOTYPE_ALIGNMENT_AUDIT.filter((a) => a.alignment === 'Aligned');
+    const unsupported = PROTOTYPE_ALIGNMENT_AUDIT
+      .filter((a) => a.alignment !== 'Aligned')
+      .map((item) => ({ item, risk: getAuditRiskLevel(item) }))
+      .sort((a, b) => riskRank[a.risk] - riskRank[b.risk]);
+    const highOrCritical = unsupported.filter((u) => u.risk === 'Critical' || u.risk === 'High').length;
+    const criticalCount = unsupported.filter((u) => u.risk === 'Critical').length;
+    return {
+      supported,
+      unsupported,
+      highOrCritical,
+      criticalCount,
+      posture:
+        unsupported.length === 0
+          ? 'Proto Complete'
+          : criticalCount > 0
+          ? 'Elevated'
+          : highOrCritical > 0
+          ? 'Moderate'
+          : 'Controlled',
+    };
+  }, []);
 
   const filteredAlignment = useMemo(
     () =>
@@ -207,6 +235,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
         {(
           [
             { id: 'register', label: `Obligations Register (${counts.total})` },
+            { id: 'audit', label: `Audit (${auditSummary.supported.length}/${counts.total})` },
             { id: 'alignment', label: `Prototype Alignment (${alignmentCounts.scorePct}%)` },
             { id: 'big4', label: `Big 4 AU Bank Matrix (${BIG4_COMPLIANCE_COMPARISON.length})` },
             { id: 'cases', label: `Historical Issues (${HISTORICAL_BANK_ISSUES.length})` },
@@ -384,6 +413,265 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
             </div>
           </section>
         </>
+      )}
+
+      {activeTab === 'audit' && (
+        <div className="space-y-5">
+          {/* Audit KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-slate-500">Supported in Prototype</p>
+              <p className="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">
+                {auditSummary.supported.length}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">Controls active &amp; verifiable</p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-slate-500">Not Yet Fully Supported</p>
+              <p className="mt-1.5 text-2xl font-bold text-[#C80000] tabular-nums">
+                {auditSummary.unsupported.length}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                {alignmentCounts.partial} Partial · {alignmentCounts.gap} Missing
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-slate-500">High / Critical Risk</p>
+              <p className="mt-1.5 text-2xl font-bold text-amber-700 tabular-nums">
+                {auditSummary.highOrCritical}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">Require pre-launch remediation</p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-slate-500">Residual Risk Posture</p>
+              <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                {auditSummary.posture}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">Pre-production prototype audit</p>
+            </div>
+          </div>
+
+          {/* Audit View Filter */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: `All (${counts.total})` },
+                { id: 'supported', label: `Supported (${auditSummary.supported.length})` },
+                { id: 'unsupported', label: `Not Fully Supported (${auditSummary.unsupported.length})` },
+                { id: 'high_risk', label: `High / Critical Risk (${auditSummary.highOrCritical})` },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setAuditViewFilter(f.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  auditViewFilter === f.id
+                    ? 'bg-[#C80000] text-white border-[#C80000]'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Supported Compliance & Legal Functions */}
+          {(auditViewFilter === 'all' || auditViewFilter === 'supported') && (
+            <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-emerald-50/50">
+                <h2 className="text-sm font-semibold text-emerald-950">
+                  Supported Compliance &amp; Legal Functions ({auditSummary.supported.length})
+                </h2>
+                <p className="mt-0.5 text-xs text-emerald-900/80">
+                  Australian obligations actively demonstrated inside the Eric Home prototype.
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/70 font-semibold text-slate-600">
+                      <th className="py-2.5 px-4 whitespace-nowrap">ID &amp; Obligation</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">Framework</th>
+                      <th className="py-2.5 px-3 min-w-[180px]">Prototype Function</th>
+                      <th className="py-2.5 px-3 min-w-[240px]">How It Is Supported</th>
+                      <th className="py-2.5 px-4 whitespace-nowrap">Residual Risk</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {auditSummary.supported.map((a) => {
+                      const reg = COMPLIANCE_REQUIREMENTS.find((r) => r.id === a.regId);
+                      return (
+                        <tr key={a.regId} className="hover:bg-slate-50/60 align-top">
+                          <td className="py-3 px-4 min-w-[190px]">
+                            <div className="font-mono font-semibold text-slate-800">{a.regId}</div>
+                            <div className="font-medium text-slate-900 mt-0.5">{reg?.title}</div>
+                          </td>
+                          <td className="py-3 px-3 text-slate-600 whitespace-nowrap">{reg?.regulator}</td>
+                          <td className="py-3 px-3 font-mono text-[11px] text-slate-700">{a.prototypeWhere}</td>
+                          <td className="py-3 px-3 text-slate-700 leading-relaxed">{a.currentFinding}</td>
+                          <td className="py-3 px-4 whitespace-nowrap font-semibold text-emerald-700">
+                            Low · Controlled
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* Not Fully Supported & Risk View */}
+          {auditViewFilter !== 'supported' && (
+            <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-red-50/40">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Not Fully Supported in Prototype &amp; Risk View (
+                  {auditViewFilter === 'high_risk'
+                    ? auditSummary.highOrCritical
+                    : auditSummary.unsupported.length}
+                  )
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Partial and missing obligations ranked by regulatory risk, showing real-world exposure and required mitigation before launch.
+                </p>
+              </div>
+              {auditSummary.unsupported.length === 0 ? (
+                <div className="px-5 py-6 text-xs text-emerald-900 bg-emerald-50/40">
+                  <strong>All 30/30 obligations now have interactive workflow support in the Eric Home prototype.</strong>{' '}
+                  See the <strong>Production Residual Risks ({PRODUCTION_RESIDUAL_RISKS.length})</strong> register below for real-world legal, security, and live-integration blockers that still require completion before customer launch.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50/70 font-semibold text-slate-600">
+                        <th className="py-2.5 px-4 whitespace-nowrap">ID &amp; Obligation</th>
+                        <th className="py-2.5 px-3 whitespace-nowrap">Support</th>
+                        <th className="py-2.5 px-3 whitespace-nowrap">Risk Level</th>
+                        <th className="py-2.5 px-3 min-w-[210px]">Risk Exposure / Consequence</th>
+                        <th className="py-2.5 px-3 min-w-[210px]">Gap Detail</th>
+                        <th className="py-2.5 px-4 min-w-[220px] text-[#C80000]">Required Mitigation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {auditSummary.unsupported
+                        .filter((u) =>
+                          auditViewFilter === 'high_risk'
+                            ? u.risk === 'Critical' || u.risk === 'High'
+                            : true
+                        )
+                        .map(({ item: a, risk }) => {
+                          const reg = COMPLIANCE_REQUIREMENTS.find((r) => r.id === a.regId);
+                          return (
+                            <tr key={a.regId} className="hover:bg-slate-50/60 align-top">
+                              <td className="py-3 px-4 min-w-[190px]">
+                                <div className="font-mono font-semibold text-slate-800">{a.regId}</div>
+                                <div className="font-medium text-slate-900 mt-0.5">{reg?.title}</div>
+                                <div className="text-[11px] text-slate-500 mt-0.5">{reg?.regulator}</div>
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap">
+                                <span
+                                  className={`font-semibold ${
+                                    a.alignment === 'Gap' ? 'text-[#C80000]' : 'text-amber-700'
+                                  }`}
+                                >
+                                  {a.alignment === 'Gap' ? 'Not Supported' : 'Partial'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap">
+                                <span
+                                  className={`font-semibold ${
+                                    risk === 'Critical'
+                                      ? 'text-[#C80000]'
+                                      : risk === 'High'
+                                      ? 'text-amber-700'
+                                      : 'text-slate-700'
+                                  }`}
+                                >
+                                  {risk}
+                                </span>
+                              </td>
+                              <td className="py-3 px-3 text-slate-800 leading-relaxed">
+                                <span className="font-medium text-[#C80000]">{reg?.consequence}</span>
+                                <div className="text-[11px] text-slate-500 mt-0.5">Owner: {reg?.owner}</div>
+                              </td>
+                              <td className="py-3 px-3 text-slate-700 leading-relaxed">
+                                {a.currentFinding}
+                              </td>
+                              <td className="py-3 px-4 text-slate-900 bg-red-50/25 leading-relaxed">
+                                {a.suggestedImprovement}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Production Residual Risks (Pre-Launch Blockers) */}
+          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 bg-amber-50/60">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Production Residual Risks — Pre-Launch Blockers ({PRODUCTION_RESIDUAL_RISKS.length})
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                A browser prototype demonstrates workflows only. These real-world legal, security, vendor, and audit items remain open until production sign-off.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70 font-semibold text-slate-600">
+                    <th className="py-2.5 px-4 whitespace-nowrap">ID</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Risk</th>
+                    <th className="py-2.5 px-3 min-w-[200px]">Area &amp; Related Regs</th>
+                    <th className="py-2.5 px-3 min-w-[220px]">Why Prototype Is Not Enough</th>
+                    <th className="py-2.5 px-3 min-w-[240px] text-[#C80000]">Required Before Launch</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">Owner</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {PRODUCTION_RESIDUAL_RISKS.map((prr) => (
+                    <tr key={prr.id} className="hover:bg-slate-50/60 align-top">
+                      <td className="py-3 px-4 font-mono font-semibold text-slate-800 whitespace-nowrap">
+                        {prr.id}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span
+                          className={`font-semibold ${
+                            prr.riskLevel === 'Critical'
+                              ? 'text-[#C80000]'
+                              : prr.riskLevel === 'High'
+                              ? 'text-amber-700'
+                              : 'text-slate-700'
+                          }`}
+                        >
+                          {prr.riskLevel}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-slate-900">{prr.area}</div>
+                        <div className="font-mono text-[11px] text-slate-500 mt-0.5">{prr.relatedRegs}</div>
+                      </td>
+                      <td className="py-3 px-3 text-slate-700 leading-relaxed">
+                        {prr.whyPrototypeIsNotEnough}
+                      </td>
+                      <td className="py-3 px-3 text-slate-900 bg-red-50/20 leading-relaxed">
+                        {prr.requiredBeforeLaunch}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">{prr.owner}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       )}
 
       {activeTab === 'alignment' && (

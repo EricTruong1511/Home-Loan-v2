@@ -25,6 +25,98 @@ export interface Big4PolicyComparisonRow {
   ericHomeDesign: string;
 }
 
+export interface NabComparisonRow {
+  area: string;
+  audience: 'Customer' | 'Banker / Broker' | 'Both';
+  nabSystem: string;
+  ericHomeBefore: string;
+  ericHomeNow: string;
+  outcome: 'Upgraded' | 'Matched' | 'Production Next';
+}
+
+export const NAB_SYSTEM_COMPARISON: NabComparisonRow[] = [
+  {
+    area: '30-Day Save & Resume Draft',
+    audience: 'Customer',
+    nabSystem: 'Online applications can be saved and resumed within 30 days via mobile verification.',
+    ericHomeBefore: 'Save Draft button logged CO.8 with no visible retention window.',
+    ericHomeNow: 'Save Draft displays explicit 30-day resume window in Stage 2 Apply.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Co-Borrower 48-Hour Digital Consent',
+    audience: 'Both',
+    nabSystem: 'All joint owners receive SMS and must approve/decline changes in the NAB app within 48h or request expires.',
+    ericHomeBefore: 'No joint co-borrower digital consent gate or expiry countdown.',
+    ericHomeNow: 'Interactive 48h Co-Borrower Consent workflow in Stage 5 Manage & Banker Pipeline SMS trigger.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Live Queue SLA Turnaround Board',
+    audience: 'Banker / Broker',
+    nabSystem: 'NAB Broker Portal publishes live day-by-day SLAs (Purchase, Refi, HGS, Supporting Docs, Splits/Variations).',
+    ericHomeBefore: 'Single Time-to-Yes badge only; no queue-level SLA breakdown for bankers/brokers.',
+    ericHomeNow: 'Live Queue SLA Turnaround strip added to Banker Pipeline (ScenariosPipelineView).',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Linked Multi-Offset & Redraw Rules',
+    audience: 'Customer',
+    nabSystem: 'Up to 10 offset accounts on eligible variable loans; online redraw ($500 min, ≥1 repayment ahead); blocked on fixed.',
+    ericHomeBefore: '1–10 offsets supported in Apply; no interactive self-serve redraw guard in Manage.',
+    ericHomeNow: 'Interactive Redraw preview in Stage 5 enforcing $500 min & variable-only eligibility.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Self-Serve Split, Refix & Switch',
+    audience: 'Customer',
+    nabSystem: 'Self-serve splitting for ≤2 borrowers; digital refix (1–5 yrs) or roll to variable at fixed-term expiry.',
+    ericHomeBefore: '≤2-borrower split rule in Apply; Stage 5 Manage had static cards only.',
+    ericHomeNow: 'Interactive 1-Click Fixed-Rate Refix / Rollover picker (Variable / 1–5yr Fixed) in Stage 5.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Construction Progress Payments',
+    audience: 'Both',
+    nabSystem: 'Progressive drawdowns (Slab, Frame, Lock-up, Fixing, Completion) with interest charged only on drawn balance.',
+    ericHomeBefore: 'No construction drawdown schedule or interest-on-drawn preview.',
+    ericHomeNow: 'Interactive 5-stage Construction Progress Payment tracker added inside Stage 5 Manage.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: 'Banker Missing Docs Chase & Follow-Up',
+    audience: 'Banker / Broker',
+    nabSystem: 'One-view banker workspace with automated SMS/email alerts cutting "where is my loan?" calls.',
+    ericHomeBefore: 'Manual ad-hoc doc request in Journey; missing quick chase button in Banker Pipeline.',
+    ericHomeNow: '1-click "Send 48h Consent SMS" & "Request Missing Docs" banker actions on selected pipeline files.',
+    outcome: 'Upgraded',
+  },
+  {
+    area: '90-Day Rate Lock & Lower-Of Protection',
+    audience: 'Customer',
+    nabSystem: '0.15% rounded $10 fee deducted at drawdown; customer receives lower of locked vs. settlement-day rate.',
+    ericHomeBefore: 'Already live with NAB/CBA toggle and settlement-day rate slider.',
+    ericHomeNow: 'Matched — live certificate, lower-of slider & CBA $750 flat comparison.',
+    outcome: 'Matched',
+  },
+  {
+    area: 'Pre-Approval 90d & Discharge ($350 / 10d)',
+    audience: 'Both',
+    nabSystem: '90-day pre-approval expiry, $350 standard discharge fee, and 10-business-day industry benchmark.',
+    ericHomeBefore: 'Already live in Stage 3, Portfolio alerts, and Stage 6 Close SLA bar.',
+    ericHomeNow: 'Matched — plus 1.0% streamline refinance buffer toggle.',
+    outcome: 'Matched',
+  },
+  {
+    area: 'Live Core, SMS Push & ApplyOnline LIXI',
+    audience: 'Banker / Broker',
+    nabSystem: 'Direct LIXI 2.2 / ApplyOnline broker lodgement, real SMS/push alerts & live core servicing ledger.',
+    ericHomeBefore: 'Simulated locally inside browser prototype.',
+    ericHomeNow: 'Target production integration (Phase 2 Pilot & Phase 3 Scale).',
+    outcome: 'Production Next',
+  },
+];
+
 export const BIG4_POLICY_COMPARISON: Big4PolicyComparisonRow[] = [
   {
     topic: '90-Day Rate Lock Fee',
@@ -235,6 +327,12 @@ export function generateBenchmarkMarkdown(): string {
   lines.push('| :--- | :--- | :--- | :--- |');
   for (const r of BIG4_POLICY_COMPARISON) {
     lines.push(`| **${r.topic}** | ${r.nabPublic} | ${r.cbaPublic} | ${r.ericHomeDesign} |`);
+  }
+  lines.push('', '## NAB Home Loan System vs. Eric Home (Customer & Banker)', '');
+  lines.push('| Area | Helps | NAB System (Public) | Eric Home Now | Status |');
+  lines.push('| :--- | :---: | :--- | :--- | :---: |');
+  for (const r of NAB_SYSTEM_COMPARISON) {
+    lines.push(`| **${r.area}** | ${r.audience} | ${r.nabSystem} | ${r.ericHomeNow} | **${r.outcome}** |`);
   }
   lines.push(formatRevisionMarkdown('benchmark'));
   return lines.join('\n');

@@ -6,6 +6,7 @@ import {
   BENCHMARK_PLATFORMS,
   BIG4_POLICY_COMPARISON,
   generateBenchmarkMarkdown,
+  NAB_SYSTEM_COMPARISON,
 } from '../data/benchmarkData';
 import { copyMarkdownText, downloadMarkdownFile } from '../lib/markdownExport';
 
@@ -19,11 +20,17 @@ export function PlatformBenchmarkView({
   onOpenPrototype,
 }: PlatformBenchmarkViewProps) {
   const [marketFilter, setMarketFilter] = useState<'All' | 'AU' | 'Global'>('All');
+  const [audienceFilter, setAudienceFilter] = useState<'All' | 'Customer' | 'Banker / Broker' | 'Both'>('All');
 
   const visiblePlatforms =
     marketFilter === 'All'
       ? BENCHMARK_PLATFORMS
       : BENCHMARK_PLATFORMS.filter((p) => p.market === marketFilter);
+
+  const visibleNabRows =
+    audienceFilter === 'All'
+      ? NAB_SYSTEM_COMPARISON
+      : NAB_SYSTEM_COMPARISON.filter((r) => r.audience === audienceFilter);
 
   const liveCount = ADOPTED_FEATURES.filter((f) => f.status === 'Live in Prototype').length;
 
@@ -91,6 +98,70 @@ export function PlatformBenchmarkView({
           <p className="text-xs font-medium text-slate-500">Fast-Track SLA</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">~2 hrs</p>
           <p className="mt-1 text-xs text-slate-600">When CDR + AVM + 100% ready</p>
+        </div>
+      </section>
+
+      {/* NAB Home Loan System vs Eric Home (Customer & Banker) */}
+      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              NAB Home Loan System vs. Eric Home — Customer &amp; Banker Readiness
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Benchmarked against NAB Simple Home Loan, Manage My Home Loan, 48h digital consent &amp; NAB Broker Portal SLAs.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            {(['All', 'Customer', 'Banker / Broker', 'Both'] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setAudienceFilter(a)}
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  audienceFilter === a ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+                <th className="py-3 px-4 min-w-[175px]">Capability / Workflow</th>
+                <th className="py-3 px-3 whitespace-nowrap">Helps</th>
+                <th className="py-3 px-3 min-w-[210px]">NAB System (Public)</th>
+                <th className="py-3 px-3 min-w-[220px]">Eric Home (After Upgrade)</th>
+                <th className="py-3 px-4 whitespace-nowrap">Outcome</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs">
+              {visibleNabRows.map((row) => (
+                <tr key={row.area} className="hover:bg-slate-50/70 align-top">
+                  <td className="py-3 px-4 font-semibold text-slate-900">{row.area}</td>
+                  <td className="py-3 px-3 text-slate-600 whitespace-nowrap">{row.audience}</td>
+                  <td className="py-3 px-3 text-slate-700 leading-relaxed">{row.nabSystem}</td>
+                  <td className="py-3 px-3 text-slate-900 font-medium leading-relaxed">{row.ericHomeNow}</td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span
+                      className={`font-semibold ${
+                        row.outcome === 'Upgraded'
+                          ? 'text-[#C80000]'
+                          : row.outcome === 'Matched'
+                          ? 'text-emerald-700'
+                          : 'text-amber-700'
+                      }`}
+                    >
+                      {row.outcome}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

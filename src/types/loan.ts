@@ -26,6 +26,7 @@ export type NavSection =
   | 'market'
   | 'painpoints'
   | 'benchmark'
+  | 'documents'
   | 'portfolio';
 
 export interface BorrowerProfile {

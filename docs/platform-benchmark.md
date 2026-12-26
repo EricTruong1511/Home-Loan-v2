@@ -41,10 +41,26 @@
 | **Digital Switching & Splits** | Self-serve split supported for ≤ 2 borrowers | In-app switch/fix/split/top-up · $50 switch fee on Digi Home Loan (no splits) | ≤ 2-borrower self-serve split rule + Modify Loan BPMN flow |
 | **Discharge / FASTRefi® Fee** | $350 standard mortgage discharge fee + 1.0% streamline refi buffer | FASTRefi® settlement with $350 standard OFI discharge buffer | $350 discharge fee + break-cost preview in Close stage & BPMN |
 
+## NAB Home Loan System vs. Eric Home (Customer & Banker)
+
+| Area | Helps | NAB System (Public) | Eric Home Now | Status |
+| :--- | :---: | :--- | :--- | :---: |
+| **30-Day Save & Resume Draft** | Customer | Online applications can be saved and resumed within 30 days via mobile verification. | Save Draft displays explicit 30-day resume window in Stage 2 Apply. | **Upgraded** |
+| **Co-Borrower 48-Hour Digital Consent** | Both | All joint owners receive SMS and must approve/decline changes in the NAB app within 48h or request expires. | Interactive 48h Co-Borrower Consent workflow in Stage 5 Manage & Banker Pipeline SMS trigger. | **Upgraded** |
+| **Live Queue SLA Turnaround Board** | Banker / Broker | NAB Broker Portal publishes live day-by-day SLAs (Purchase, Refi, HGS, Supporting Docs, Splits/Variations). | Live Queue SLA Turnaround strip added to Banker Pipeline (ScenariosPipelineView). | **Upgraded** |
+| **Linked Multi-Offset & Redraw Rules** | Customer | Up to 10 offset accounts on eligible variable loans; online redraw ($500 min, ≥1 repayment ahead); blocked on fixed. | Interactive Redraw preview in Stage 5 enforcing $500 min & variable-only eligibility. | **Upgraded** |
+| **Self-Serve Split, Refix & Switch** | Customer | Self-serve splitting for ≤2 borrowers; digital refix (1–5 yrs) or roll to variable at fixed-term expiry. | Interactive 1-Click Fixed-Rate Refix / Rollover picker (Variable / 1–5yr Fixed) in Stage 5. | **Upgraded** |
+| **Construction Progress Payments** | Both | Progressive drawdowns (Slab, Frame, Lock-up, Fixing, Completion) with interest charged only on drawn balance. | Interactive 5-stage Construction Progress Payment tracker added inside Stage 5 Manage. | **Upgraded** |
+| **Banker Missing Docs Chase & Follow-Up** | Banker / Broker | One-view banker workspace with automated SMS/email alerts cutting "where is my loan?" calls. | 1-click "Send 48h Consent SMS" & "Request Missing Docs" banker actions on selected pipeline files. | **Upgraded** |
+| **90-Day Rate Lock & Lower-Of Protection** | Customer | 0.15% rounded $10 fee deducted at drawdown; customer receives lower of locked vs. settlement-day rate. | Matched — live certificate, lower-of slider & CBA $750 flat comparison. | **Matched** |
+| **Pre-Approval 90d & Discharge ($350 / 10d)** | Both | 90-day pre-approval expiry, $350 standard discharge fee, and 10-business-day industry benchmark. | Matched — plus 1.0% streamline refinance buffer toggle. | **Matched** |
+| **Live Core, SMS Push & ApplyOnline LIXI** | Banker / Broker | Direct LIXI 2.2 / ApplyOnline broker lodgement, real SMS/push alerts & live core servicing ledger. | Target production integration (Phase 2 Pilot & Phase 3 Scale). | **Production Next** |
+
 ## Revision History
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.2** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Platform Benchmark view and Markdown export. | Current |
+| **v1.3** | 26 Dec 2026 · 08:40 | Eric | Added NAB Home Loan System vs. Eric Home Customer & Banker comparison matrix (10 areas covering 30d save/resume, 48h co-borrower digital consent, live queue SLAs, redraw rules, refix, and construction progress payments). | Current |
+| **v1.2** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Platform Benchmark view and Markdown export. | Updated |
 | **v1.1** | 23 Dec 2026 · 05:24 | Eric | Added Big-4 Public Policy Matrix comparing NAB vs. CBA (CommBank) vs. Eric Home across 8 core rules. | Updated |
 | **v1.0** | 10 Dec 2026 · 12:00 | Eric | Initial comparison against 7 AU and global home loan origination platforms. | Baseline |
