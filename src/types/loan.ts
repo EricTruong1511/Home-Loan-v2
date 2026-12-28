@@ -30,6 +30,13 @@ export type NavSection =
   | 'painpoints'
   | 'benchmark'
   | 'documents'
+  | 'nfr'
+  | 'businesscase'
+  | 'productspec'
+  | 'tom'
+  | 'dataspec'
+  | 'privacyai'
+  | 'golive'
   | 'portfolio';
 
 export interface BorrowerProfile {

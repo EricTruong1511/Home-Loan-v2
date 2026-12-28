@@ -1,7 +1,7 @@
 # Eric Home — AU Compliance & Legal Register
 
 > **30 key obligations** grouped across **8 Australian frameworks**, updated with 2025–2027 regulatory reforms and Big 4 AU bank public compliance practices.
-> *Guide only — General Counsel and CRO sign off final compliance before launch.*
+> *Guide only — General Counsel and CRO sign off final compliance before launch.* Related specs: [`docs/home-loan-documents.md`](./home-loan-documents.md) (`OB-01..10`, `SIGN-01..10`) · [`docs/non-functional-requirements.md`](./non-functional-requirements.md) (`NFR-SEC-*`, `NFR-REL-*`, `NFR-OBS-*`).
 
 ## Summary
 
@@ -76,25 +76,25 @@
 | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
 | REG-01 | **Aligned** | P2 | Quick Win | auHomeLoanMath.ts · PolicyControlsView | Enforces APRA ≥3.0% serviceability buffer, floor rate, and separate streamline refinance buffer toggle with live impact. | Add an explicit APRA exception-reason capture whenever buffer <3.0% or floor is reduced in policy sandbox. |
 | REG-02 | **Aligned** | P2 | Quick Win | PortfolioDashboardView · LoanJourney3StageView | Tracks DTI ≥6x share vs. 20% cap, supports new-build/bridging exemptions, and flags >8x hard ceiling escalation. | Split the DTI cap chart explicitly into Owner-Occupier (≤20%) and Investor (≤20%) buckets plus ARS 223 CSV export. |
-| REG-03 | **Aligned** | P2 | Sprint | auHomeLoanMath.ts · BorrowingPowerView | Applies HEM floor, credit card shading, variable income shading, and desktop AVM estimate checks. | Show the exact valuation cascade trigger (AVM → Desktop → Full Valuation when LVR >80% or high-risk postcode). |
-| REG-04 | **Aligned** | P2 | Production | PolicyControlsView (CPS 230) | Interactive vendor degradation simulator for PEXA, AVM, CDR & CoP routes failed services to manual RTGS/ops fallback queues. | Back with real Sydney/Melbourne DR failover drills & vendor SLA scorecards pre-launch (see PRR-06). |
-| REG-05 | **Aligned** | P1 | Production | PolicyControlsView · AuthContext | TFN redaction label, RBAC security rules, plus interactive CPS 234 72-hour APRA incident response checklist. | Complete independent pen-test, AU KMS AES-256 vault & 24×7 SOC monitoring pre-launch (see PRR-02). |
-| REG-06 | **Aligned** | P1 | Quick Win | BorrowingPowerView · PreApprovalFlowView | Captures income/expenses, credit commitments, and verification gates before approval decisions. | Add a "Retiree / Superannuation & Investment Income" option to demonstrate ASIC RG 209 clarity for non-PAYG borrowers. |
+| REG-03 | **Aligned** | P2 | Sprint | auHomeLoanMath.ts · CalculatorsView (Borrowing Power) | Applies HEM floor, credit card shading, variable income shading, and desktop AVM estimate checks. | Show the exact valuation cascade trigger (AVM → Desktop → Full Valuation when LVR >80% or high-risk postcode). |
+| REG-04 | **Aligned** | P2 | Production | PolicyControlsView (CPS 230) · NfrView (NFR-REL-01..05) | Interactive vendor degradation simulator for PEXA, AVM, CDR & CoP routes failed services to manual RTGS/ops fallback queues; RTO ≤ 15m / RPO ≤ 5m defined in NFR. | Back with real Sydney/Melbourne DR failover drills & vendor SLA scorecards pre-launch (see PRR-06). |
+| REG-05 | **Aligned** | P1 | Production | PolicyControlsView · AuthContext · NfrView (NFR-SEC-01..08) | TFN redaction label, RBAC security rules, interactive CPS 234 72-hour APRA incident checklist, and TLS 1.3 / AES-256 / AU residency NFRs. | Complete independent pen-test, AU KMS AES-256 vault & 24×7 SOC monitoring pre-launch (see PRR-02). |
+| REG-06 | **Aligned** | P1 | Quick Win | CalculatorsView (Borrowing Power) · PreApprovalFlowView | Captures income/expenses, credit commitments, and verification gates before approval decisions. | Add a "Retiree / Superannuation & Investment Income" option to demonstrate ASIC RG 209 clarity for non-PAYG borrowers. |
 | REG-07 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 2) | Broker Best Interests Duty (RG 273) confirmation logs 3+ compared products & signed credit proposal readiness to audit trail. | Attach PDF credit proposal artifact and broker ACL metadata in production (see PRR-01). |
 | REG-08 | **Aligned** | P0 | Quick Win | ProductsComparisonView · ScenariosPipelineView | Live DDO/TMD eligibility badge checks LVR, repayment type & loan purpose per product (flags Outside TMD when exceeded). | Link each product row to its published TMD PDF and wire complaint-driven TMD review triggers in production. |
 | REG-09 | **Aligned** | P2 | Quick Win | ProductsComparisonView (line 332) | Displays calculated comparison rates and the mandatory NCCP comparison rate warning disclaimer. | Also show the comparison rate warning next to headline rates inside the 6-Stage Home Loan Prototype cards. |
-| REG-10 | **Aligned** | P1 | Sprint | LoanJourney3StageView · auHomeLoanMath.ts | Shows fixed-rate break-cost preview plus interactive ASIC REP 837 Offset Linkage verification check prior to drawdown. | Pair with General Counsel-signed UCT contract templates before production launch. |
+| REG-10 | **Aligned** | P1 | Sprint | LoanJourney3StageView · DocumentsTemplatesView (SIGN-01..10) · auHomeLoanMath.ts | Shows fixed-rate break-cost preview, interactive ASIC REP 837 Offset Linkage check, and A4 Customer Sign Pack contract drafts. | Pair with General Counsel-signed UCT contract templates before production launch. |
 | REG-11 | **Aligned** | P1 | Quick Win | PortfolioDashboardView (IDR) | Dedicated Complaint / IDR intake with category, systemic-issue flag, 30-day RG 271 SLA countdown, AFCA notice & CO.11/CO.7 logs. | Persist IDR cases server-side for automated half-yearly ASIC systemic-issue reporting. |
 | REG-12 | **Aligned** | P0 | Quick Win | LoanJourney3StageView (Stage 1) | Vulnerability checkbox reveals Banking Code 2025 DFV Safe Mode toggle (masked shared alerts, safe comms & redraw freeze flag) logged to audit. | In production, back Safe Mode with isolated notification delivery and hard joint-redraw API locks. |
 | REG-13 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stages 1 & 4) | Family Guarantor toggle with meeting log, ILA cert & substantial-benefit check plus Stage 4 PEXA settlement block warning if incomplete. | Require uploaded solicitor-signed ILA PDF verified by Legal prior to live settlement (see PRR-03). |
 | REG-14 | **Aligned** | P2 | Sprint | LoanJourney3StageView (Stage 1) | Small Biz / Trust <$5M total group debt flag activates Banking Code 2025 small-business protection banner. | Pull automated group exposure (incl. undrawn facilities) from core banking ledger in production. |
 | REG-15 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stage 1) | Deposit Source of Funds selector (savings, sale, gift stat dec, trust) and ≥25% UBO / Tranche 2 conveyancer KYC check. | Connect live DVS biometric liveness, PEP/sanctions API & Tranche 2 partner verification (see PRR-01 / PRR-07). |
 | REG-16 | **Aligned** | P1 | Quick Win | PortfolioDashboardView (Staff Only) | Role-gated FinCrime-Only SMR Flag (s.41/s.123) restricted to staff/admin roles and hidden from customer/broker views with zero tipping-off. | Back with an isolated, separately encrypted FinCrime backend vault pre-launch (see PRR-02). |
-| REG-17 | **Aligned** | P1 | Quick Win | LoanJourney3StageView · PolicyControlsView | Issues timestamped Privacy & Credit-Pull consent receipt (CNS-YYYYMMDD-XXXX) in audit log plus OAIC NDB checklist in Policy Controls. | Archive receipts inside immutable 7-year WORM storage with automated breach SLA alerts (see PRR-05). |
+| REG-17 | **Aligned** | P1 | Quick Win | LoanJourney3StageView · DocumentsTemplatesView (SIGN-02, OB-01..10) · NfrView (NFR-SEC/OBS) | Issues timestamped Privacy & Credit-Pull consent receipt (CNS-YYYYMMDD-XXXX), A4 Privacy Consent form, OAIC NDB checklist, and 7-year WORM audit NFRs. | Archive receipts inside immutable 7-year WORM storage with automated breach SLA alerts (see PRR-05). |
 | REG-18 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 1 CDR) | Connected CDR feed displays 90-day auto-purge note and a working Revoke CDR Consent button logging purge to audit trail. | Integrate with real FAPI 1.0 mTLS CDR consent dashboard & automated raw-feed deletion job in production. |
 | REG-19 | **Aligned** | P1 | Sprint | LoanJourney3StageView (Stage 4 PEXA) | PEXA checklist explicitly verifies ARNECC Digital VOI Safe Harbour & Client Authorisation alongside Title & Insurance (CO.4). | Connect live PEXA Workspace & ARNECC VOI provider status feed pre-launch (see PRR-01). |
-| REG-20 | **Aligned** | P2 | Quick Win | auHomeLoanMath.ts · BorrowingPowerView | Calculates progressive stamp duty and FHB concessions across all 8 Australian states and territories. | Display the effective duty-brackets date/source tag so Product Owners know when state budgets update thresholds. |
-| REG-21 | **Aligned** | P2 | Quick Win | LoanJourney3StageView · auHomeLoanMath.ts | Demonstrates 5%/2% schemes, 90d pre-approval expiry, NAB/CBA Rate Lock, $350 discharge disclosure, and property vs. loan cooling-off notice. | Connect live ETA 1999 e-sign provider certificates during Fulfillment launch. |
+| REG-20 | **Aligned** | P2 | Quick Win | auHomeLoanMath.ts · CalculatorsView (Borrowing Power) | Calculates progressive stamp duty and FHB concessions across all 8 Australian states and territories. | Display the effective duty-brackets date/source tag so Product Owners know when state budgets update thresholds. |
+| REG-21 | **Aligned** | P2 | Quick Win | LoanJourney3StageView · DocumentsTemplatesView (SIGN-01..10, OB-03..05) | Demonstrates 5%/2% schemes, 90d pre-approval expiry, Rate Lock certificate/authority, $350 discharge disclosure, and property vs. loan cooling-off notice. | Connect live ETA 1999 e-sign provider certificates during Fulfillment launch. |
 | REG-22 | **Aligned** | P2 | Quick Win | LoanJourney3StageView (OCR & Copilot) | Shows OCR confidence scores with manual Accept/Override and uses Credit Copilot strictly for drafts—no auto-decline. | Log every human override reason directly into the Audit Trail with model version ID for APRA/ASIC review. |
 | REG-23 | **Aligned** | P2 | Production | PolicyControlsView (FAR Table) | Accountable Officers table maps 5 executive roles (Board/CRO, Credit, Ops, Customer Advocacy, CISO) to all 30 obligations. | Lodge signed FAR Accountability Statements with APRA/ASIC ahead of ADI go-live (see PRR-07). |
 | REG-24 | **Aligned** | P1 | Quick Win | LoanJourney3StageView (Stage 1) | Interactive CPG 229 Climate Risk toggle (Low / Elevated Flood-Bushfire) triggers insurance/hazard review plus NatHERS ≥7★ green-loan eligibility. | Integrate live geospatial flood, bushfire & coastal erosion APIs at valuation in production (see PRR-08). |
@@ -113,25 +113,25 @@
 | :--- | :--- | :--- | :---: |
 | REG-01 | **≥3.0% Serviceability Buffer** | auHomeLoanMath.ts · PolicyControlsView | Low |
 | REG-02 | **DTI ≥6x Cap (20% Max) & Hard Ceiling** | PortfolioDashboardView · LoanJourney3StageView | Low |
-| REG-03 | **Underwriting, HEM & Valuations** | auHomeLoanMath.ts · BorrowingPowerView | Low |
-| REG-04 | **Operational Resilience & Vendors** | PolicyControlsView (CPS 230) | Low |
-| REG-05 | **Info Security & 72h Breach Notice** | PolicyControlsView · AuthContext | Low |
-| REG-06 | **Responsible Lending (incl. Retiree Income)** | BorrowingPowerView · PreApprovalFlowView | Low |
+| REG-03 | **Underwriting, HEM & Valuations** | auHomeLoanMath.ts · CalculatorsView (Borrowing Power) | Low |
+| REG-04 | **Operational Resilience & Vendors** | PolicyControlsView (CPS 230) · NfrView (NFR-REL-01..05) | Low |
+| REG-05 | **Info Security & 72h Breach Notice** | PolicyControlsView · AuthContext · NfrView (NFR-SEC-01..08) | Low |
+| REG-06 | **Responsible Lending (incl. Retiree Income)** | CalculatorsView (Borrowing Power) · PreApprovalFlowView | Low |
 | REG-07 | **Broker Best Interests Duty (BID)** | LoanJourney3StageView (Stage 2) | Low |
 | REG-08 | **Target Market Determinations (DDO / TMD)** | ProductsComparisonView · ScenariosPipelineView | Low |
 | REG-09 | **Comparison Rate Display** | ProductsComparisonView (line 332) | Low |
-| REG-10 | **Fair Terms, Early Exit Fee Ban & Break Costs** | LoanJourney3StageView · auHomeLoanMath.ts | Low |
+| REG-10 | **Fair Terms, Early Exit Fee Ban & Break Costs** | LoanJourney3StageView · DocumentsTemplatesView (SIGN-01..10) · auHomeLoanMath.ts | Low |
 | REG-11 | **Disputes (IDR) & AFCA Rights** | PortfolioDashboardView (IDR) | Low |
 | REG-12 | **Vulnerability, Family Violence & Safe Comms** | LoanJourney3StageView (Stage 1) | Low |
 | REG-13 | **Guarantor Meetings, ILA & Substantial Benefit** | LoanJourney3StageView (Stages 1 & 4) | Low |
 | REG-14 | **Small Business <$5M & Fair Conduct Duty** | LoanJourney3StageView (Stage 1) | Low |
 | REG-15 | **KYC, Tranche 2 Ecosystem & Source of Funds** | LoanJourney3StageView (Stage 1) | Low |
 | REG-16 | **SMR Reporting (No Tipping-Off)** | PortfolioDashboardView (Staff Only) | Low |
-| REG-17 | **Privacy Notice, Credit Consent & NDB** | LoanJourney3StageView · PolicyControlsView | Low |
+| REG-17 | **Privacy Notice, Credit Consent & NDB** | LoanJourney3StageView · DocumentsTemplatesView (SIGN-02, OB-01..10) · NfrView (NFR-SEC/OBS) | Low |
 | REG-18 | **Open Banking Consent & Purge** | LoanJourney3StageView (Stage 1 CDR) | Low |
 | REG-19 | **PEXA VOI & Digital Title** | LoanJourney3StageView (Stage 4 PEXA) | Low |
-| REG-20 | **Stamp Duty & FHB Concessions** | auHomeLoanMath.ts · BorrowingPowerView | Low |
-| REG-21 | **5% & 2% Deposit Schemes, Rate Lock & e-Sign** | LoanJourney3StageView · auHomeLoanMath.ts | Low |
+| REG-20 | **Stamp Duty & FHB Concessions** | auHomeLoanMath.ts · CalculatorsView (Borrowing Power) | Low |
+| REG-21 | **5% & 2% Deposit Schemes, Rate Lock & e-Sign** | LoanJourney3StageView · DocumentsTemplatesView (SIGN-01..10, OB-03..05) | Low |
 | REG-22 | **Human Review & AI Transparency** | LoanJourney3StageView (OCR & Copilot) | Low |
 | REG-23 | **Financial Accountability Regime (FAR)** | PolicyControlsView (FAR Table) | Low |
 | REG-24 | **Climate & Physical Collateral Risk** | LoanJourney3StageView (Stage 1) | Low |
@@ -223,7 +223,7 @@ All 30 obligations have interactive workflow support inside the Eric Home protot
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | REG-19 | **PEXA VOI & Digital Title** *(ARNECC MPR & PEXA)* | Follow electronic VOI safe-harbour, client authorisation & mortgage lodgement rules under ARNECC MOR/Participation Rules. | PEXA checklist for VOI, signed mortgage, title & insurance. | Settlements Lead | Demonstrated |
 | REG-20 | **Stamp Duty & FHB Concessions** *(Duties Acts (8 States/Territories))* | Collect exact duty, reg fees & FHB rebates across all 8 jurisdictions. | State-specific progressive brackets & settlement ledger. | Product & Settlements | Demonstrated |
-| REG-21 | **5% & 2% Deposit Schemes, Rate Lock & e-Sign** *(Housing Australia & ETA 1999)* | Enforce 5% Deposit Scheme & 2% Single-Parent LMI waiver caps, 90-day pre-approval expiry, clear Rate Lock policy disclosure (NAB 0.15% lower-of vs. CBA $750 flat + Contract gate), $350 discharge fee disclosure & valid ETA 1999 e-sign consent. Note: property purchase contracts carry state cooling-off, not executed loan contracts. | Scheme toggles (≤95% / ≤98% LVR waiver), NAB/CBA Rate Lock cert & e-sign audit trail. | Product Owner | Demonstrated |
+| REG-21 | **5% & 2% Deposit Schemes, Rate Lock & e-Sign** *(Housing Australia & ETA 1999)* | Enforce 5% Deposit Scheme & 2% Single-Parent LMI waiver caps, 90-day pre-approval expiry, 21-day formal offer acceptance window (SIGN-01), clear Rate Lock policy disclosure (0.15% rounded $10 lower-of rule + signed Contract of Sale gate per FEE-03 / SIGN-06; optional flat-fee benchmark toggle in prototype), $350 discharge fee disclosure & valid ETA 1999 e-sign consent. Note: property purchase contracts carry state cooling-off, not executed loan contracts. | Scheme toggles (≤95% / ≤98% LVR waiver), Rate Lock certificate (OB-05 / SIGN-06) & ETA 1999 e-sign audit trail. | Product Owner | Demonstrated |
 
 ### AI Governance
 
@@ -236,7 +236,9 @@ All 30 obligations have interactive workflow support inside the Eric Home protot
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.8** | 26 Dec 2026 · 08:31 | Eric | Closed remaining 14 prototype gaps to reach 30/30 (100% prototype workflow alignment) and added Production Residual Risks register (PRR-01..PRR-08) in Audit tab and Markdown export. | Current |
+| **v1.10** | 28 Dec 2026 · 07:40 | Eric | Cross-document alignment: aligned REG-21 to neutral Eric Home canonical Rate Lock policy (0.15% rounded $10 lower-of + Contract of Sale gate per FEE-03 / SIGN-06), added 21-day formal offer acceptance window (SIGN-01), and cross-linked DOC-24 / OB-05 / SIGN-01..10. | Current |
+| **v1.9** | 28 Dec 2026 · 06:38 | Eric | Updated unified CalculatorsView references and cross-linked Outbound Letters / Sign Pack (OB-01..10, SIGN-01..08) and NFR specs (NFR-SEC/REL/OBS). | Updated |
+| **v1.8** | 26 Dec 2026 · 08:31 | Eric | Closed remaining 14 prototype gaps to reach 30/30 (100% prototype workflow alignment) and added Production Residual Risks register (PRR-01..PRR-08) in Audit tab and Markdown export. | Updated |
 | **v1.7** | 26 Dec 2026 · 08:25 | Eric | Added Audit tab separating Supported Compliance & Legal functions from Partial/Not Supported items with risk levels (Critical / High / Medium / Low), regulatory exposure, owners, and mitigations. | Updated |
 | **v1.6** | 26 Dec 2026 · 08:20 | Eric | Implemented P0/P1 compliance controls across live prototype (TMD gate, DFV Safe Mode, CDR revoke/purge, ADM notice, Offset REP 837 check, CoP & SPF scam hold, 10-day discharge SLA, NCC s.72 hardship & FHI notice) and re-scored Prototype Alignment audit. | Updated |
 | **v1.5** | 26 Dec 2026 · 08:11 | Eric | Added Prototype Alignment tab auditing the actual Eric Home codebase against all 30 AU obligations (Aligned / Partial / Gap), with P0–P2 priorities, effort estimates, and concrete improvement recommendations. | Updated |

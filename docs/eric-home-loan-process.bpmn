@@ -67,7 +67,7 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="ev-start" name="Home Loan Enquiry Received">
-      <bpmn:documentation>Customer enquiry via banker desk or accredited broker lodgement via ApplyOnline / LIXI 2.2 package. | BIAN 9.0: eBranch Operations / Financial Gateway | Caps: CAP-01, CAP-02 | Compliance: REG-07, REG-17 | SLA: Instant trigger</bpmn:documentation>
+      <bpmn:documentation>Customer enquiry via banker desk or accredited broker lodgement via ApplyOnline / LIXI 2.2 package. | BIAN 9.0: eBranch Operations / Financial Gateway | Caps: E.1, A.1, AV.11 | Compliance: REG-07, REG-17 | SLA: Instant trigger</bpmn:documentation>
       <bpmn:outgoing>flow-1</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:userTask id="task-broker-submit" name="Submit Application &amp; CDR Consent">
@@ -76,12 +76,12 @@
       <bpmn:outgoing>flow-2</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="task-cis-capture" name="CIS Lookup, Splits &amp; Securities">
-      <bpmn:documentation>Pre-fill existing customer CIS profile, flag Banking Code 2025 vulnerability needs, structure multi-tranche splits, and link collateral properties. | BIAN 9.0: Party Reference Data Directory / Product Directory | Caps: CAP-01, CAP-04, CAP-08, CAP-09, CAP-10, CAP-18 | Compliance: REG-08, REG-09, REG-12, REG-20, REG-21 | SLA: &lt; 4 min banker intake</bpmn:documentation>
+      <bpmn:documentation>Pre-fill existing customer CIS profile, flag Banking Code 2025 vulnerability or Small Business (&lt;$5M) needs, structure multi-tranche splits, and link collateral properties. | BIAN 9.0: Party Reference Data Directory / Product Directory | Caps: E.1, E.4, A.11, A.12, A.13, CO.8 | Compliance: REG-08, REG-09, REG-12, REG-14, REG-20, REG-21 | SLA: &lt; 4 min banker intake</bpmn:documentation>
       <bpmn:incoming>flow-2</bpmn:incoming>
       <bpmn:outgoing>flow-3</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:serviceTask id="task-ai-ocr" name="AI OCR Extraction &amp; Tamper Screen">
-      <bpmn:documentation>Scan, classify &amp; index uploaded docs to SRE checklists (A.18), extract income/contract fields with confidence scores (CO.12), and screen PDFs for tampering. | BIAN 9.0: Document Services / Fraud Evaluation | Caps: A.18, CO.12, AV.1 | Compliance: REG-16, REG-22 | SLA: &lt; 8s per document</bpmn:documentation>
+      <bpmn:documentation>Scan, classify &amp; index uploaded docs to SRE checklists (A.18), extract income/contract fields with confidence scores (CO.12), disclose automated processing (APP 1.7–1.9), and screen PDFs for tampering. | BIAN 9.0: Document Services / Fraud Evaluation | Caps: A.18, CO.12, AV.1 | Compliance: REG-16, REG-22, REG-27 | SLA: &lt; 8s per document</bpmn:documentation>
       <bpmn:incoming>flow-3</bpmn:incoming>
       <bpmn:outgoing>flow-4</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -91,44 +91,44 @@
       <bpmn:outgoing>flow-5</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:parallelGateway id="gw-parallel-fork" name="Fork Parallel Verification">
-      <bpmn:documentation>Launches KYC/AML, Credit Bureau (CCR), and Collateral Valuation checks in parallel to minimise time-to-decision. | BIAN 9.0: Customer Offer | Caps: CAP-14, CAP-15, CAP-19 | Compliance: REG-03, REG-15 | SLA: Orchestration &lt; 100ms</bpmn:documentation>
+      <bpmn:documentation>Launches KYC/AML, Credit Bureau (CCR), and Collateral Valuation checks in parallel to minimise time-to-decision. | BIAN 9.0: Customer Offer | Caps: AV.13, AV.4, AV.14 | Compliance: REG-03, REG-15 | SLA: Orchestration &lt; 100ms</bpmn:documentation>
       <bpmn:incoming>flow-5</bpmn:incoming>
       <bpmn:outgoing>flow-6</bpmn:outgoing>
       <bpmn:outgoing>flow-7</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:serviceTask id="task-dvs-aml" name="DVS Identity, AML/CTF &amp; UBO">
-      <bpmn:documentation>Verify customer identity via DVS + biometric liveness check, screen PEP/sanctions, capture &gt;=25% beneficial ownership for trusts/companies, and check Source of Funds. | BIAN 9.0: Party Lifecycle Management | Caps: CAP-14 | Compliance: REG-15, REG-16 | SLA: &lt; 5s STP (manual if mismatch)</bpmn:documentation>
+      <bpmn:documentation>Verify customer identity via DVS + biometric liveness check, screen PEP/sanctions, capture &gt;=25% beneficial ownership for trusts/companies, and check Source of Funds. | BIAN 9.0: Party Lifecycle Management | Caps: AV.13, AV.1 | Compliance: REG-15, REG-16 | SLA: &lt; 5s STP (manual if mismatch)</bpmn:documentation>
       <bpmn:incoming>flow-6</bpmn:incoming>
       <bpmn:outgoing>flow-8</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="task-avm-order" name="Order AVM &amp; Title Search">
-      <bpmn:documentation>Request automated valuation and electronic land title search per security property, checking postcode/high-density LVR rules. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-19, CAP-20 | Compliance: REG-03 | SLA: AVM &lt; 4s</bpmn:documentation>
+      <bpmn:documentation>Request automated valuation, electronic land title search, and CPG 229 climate/flood/bushfire risk screening per security property, checking postcode/high-density LVR rules. | BIAN 9.0: Collateral Asset Administration | Caps: AV.14, A.13 | Compliance: REG-03, REG-24 | SLA: AVM &lt; 4s</bpmn:documentation>
       <bpmn:incoming>flow-8</bpmn:incoming>
       <bpmn:outgoing>flow-9</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="gw-val-check" name="LVR &lt;= 80% &amp; High Confidence?">
-      <bpmn:documentation>If LVR &gt; 80%, AVM confidence is low, or high-risk postcode applies, escalate to a full panel valuation via ValEx. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-19 | Compliance: REG-03 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
+      <bpmn:documentation>If LVR &gt; 80%, AVM confidence is low, or high-risk postcode applies, escalate to a full panel valuation via ValEx. | BIAN 9.0: Collateral Asset Administration | Caps: AV.14 | Compliance: REG-03 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
       <bpmn:incoming>flow-9</bpmn:incoming>
       <bpmn:outgoing>flow-10</bpmn:outgoing>
       <bpmn:outgoing>flow-11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="task-panel-val" name="Full Panel Valuation &amp; ILA">
-      <bpmn:documentation>Coordinate desktop/full kerbside panel valuation inspection and, where applicable, guarantor face-to-face meeting / Independent Legal Advice. | BIAN 9.0: Collateral Asset Administration | Caps: CAP-17, CAP-19 | Compliance: REG-03, REG-13 | SLA: 2–5 business days</bpmn:documentation>
+      <bpmn:documentation>Coordinate desktop/full kerbside panel valuation inspection and, where applicable, guarantor face-to-face meeting / Independent Legal Advice. | BIAN 9.0: Collateral Asset Administration | Caps: AV.14, AV.8 | Compliance: REG-03, REG-13 | SLA: 2–5 business days</bpmn:documentation>
       <bpmn:incoming>flow-10</bpmn:incoming>
       <bpmn:outgoing>flow-12</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:serviceTask id="task-bureau" name="Equifax CCR &amp; Liability Check">
-      <bpmn:documentation>Retrieve credit score and 24-month Comprehensive Credit Reporting conduct history; reconcile undisclosed credit cards or BNPL facilities. | BIAN 9.0: Customer Credit Rating | Caps: CAP-15 | Compliance: REG-06, REG-17 | SLA: &lt; 3s bureau SLA</bpmn:documentation>
+      <bpmn:documentation>Retrieve credit score and 24-month Comprehensive Credit Reporting conduct history; reconcile undisclosed credit cards or BNPL facilities. | BIAN 9.0: Customer Credit Rating | Caps: AV.4 | Compliance: REG-06, REG-17 | SLA: &lt; 3s bureau SLA</bpmn:documentation>
       <bpmn:incoming>flow-7</bpmn:incoming>
       <bpmn:outgoing>flow-13</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:businessRuleTask id="task-decision-engine" name="APRA Serviceability &amp; DTI Engine">
-      <bpmn:documentation>Evaluate FY2025-26 tax, HEM floor, 3.8% CC shading, &gt;=3.0% APRA buffer, LVR caps, and rolling 20% portfolio limit on DTI &gt;= 6x lending. | BIAN 9.0: Credit Management | Caps: CAP-12, CAP-13 | Compliance: REG-01, REG-02, REG-03 | SLA: &lt; 250ms decision eval</bpmn:documentation>
+      <bpmn:documentation>Evaluate FY2025-26 tax, HEM floor, 3.8% CC shading, &gt;=3.0% APRA buffer, LVR caps, rolling 20% portfolio limit on DTI &gt;= 6x lending, and Privacy Act ADM (APP 1.7–1.9) notice. | BIAN 9.0: Credit Management | Caps: E.8, A.19 | Compliance: REG-01, REG-02, REG-03, REG-27 | SLA: &lt; 250ms decision eval</bpmn:documentation>
       <bpmn:incoming>flow-13</bpmn:incoming>
       <bpmn:outgoing>flow-14</bpmn:outgoing>
     </bpmn:businessRuleTask>
     <bpmn:serviceTask id="task-copilot-memo" name="Credit Copilot Memo Synthesis">
-      <bpmn:documentation>Synthesize structured draft Credit Assessment Memo detailing surplus, HEM variance, DTI ratio, exceptions, and suggested approval conditions. | BIAN 9.0: Credit Risk Models | Caps: CAP-07 | Compliance: REG-06, REG-22 | SLA: &lt; 4s memo draft</bpmn:documentation>
+      <bpmn:documentation>Synthesize structured draft Credit Assessment Memo detailing surplus, HEM variance, DTI ratio, exceptions, and suggested approval conditions. | BIAN 9.0: Credit Risk Models | Caps: CO.12, AV.10 | Compliance: REG-06, REG-22, REG-27 | SLA: &lt; 4s memo draft</bpmn:documentation>
       <bpmn:incoming>flow-11</bpmn:incoming>
       <bpmn:incoming>flow-12</bpmn:incoming>
       <bpmn:incoming>flow-14</bpmn:incoming>
@@ -136,7 +136,7 @@
       <bpmn:outgoing>flow-15</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:userTask id="task-credit-signoff" name="Delegated Credit Assessment">
-      <bpmn:documentation>Review Copilot memo, valuation report, AML status, and responsible lending evidence before making final Approve / Refer / Decline decision. | BIAN 9.0: Credit Management / Regulatory Compliance | Caps: CAP-13, CAP-16 | Compliance: REG-02, REG-06, REG-22 | SLA: &lt; 24 hrs conditional approval (90-day expiry)</bpmn:documentation>
+      <bpmn:documentation>Review Copilot memo, valuation report, AML status, Small Business (&lt;$5M) protections, and FAR accountable credit governance before making final Approve / Refer / Decline decision. | BIAN 9.0: Credit Management / Regulatory Compliance | Caps: AV.10, CO.9, CO.11 | Compliance: REG-02, REG-06, REG-14, REG-22, REG-23 | SLA: &lt; 24 hrs conditional approval (90-day expiry)</bpmn:documentation>
       <bpmn:incoming>flow-15</bpmn:incoming>
       <bpmn:outgoing>flow-16</bpmn:outgoing>
     </bpmn:userTask>
@@ -188,12 +188,12 @@
       <bpmn:outgoing>flow-refi-2</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:userTask id="task-pexa-ws" name="PEXA Workspace, LMI &amp; Insurance">
-      <bpmn:documentation>Link conveyancer inside PEXA workspace, verify Certificate of Insurance noting lender interest, clear LMI / First Home Guarantee, and lock funds-to-complete. | BIAN 9.0: Collateral Allocation Management / Financial Gateway | Caps: S.4, S.5, S.9 | Compliance: REG-19, REG-20, REG-21 | SLA: &gt; 98% on-time settlement</bpmn:documentation>
+      <bpmn:documentation>Link conveyancer inside PEXA workspace, verify Certificate of Insurance noting lender interest (incl. CPG 229 climate zones), clear LMI / First Home Guarantee, and lock funds-to-complete (or 5-stage construction drawdown schedule S.2). | BIAN 9.0: Collateral Allocation Management / Financial Gateway | Caps: S.2, S.4, S.5, S.9 | Compliance: REG-19, REG-20, REG-21, REG-24, REG-29 | SLA: &gt; 98% on-time settlement</bpmn:documentation>
       <bpmn:incoming>flow-20b</bpmn:incoming>
       <bpmn:outgoing>flow-21</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:serviceTask id="task-rtgs-disburse" name="RTGS Disbursement &amp; ARS 223 Log">
-      <bpmn:documentation>Execute atomic settlement-day disbursement (vendor, outgoing lender, state duty, LMI), send settlement SMS/email confirmation (CO.7), and log settled facility into the 7-year immutable APRA ARS 223 ledger. | BIAN 9.0: Payment Execution / Regulatory Compliance | Caps: S.11, CO.7, CO.11 | Compliance: REG-02, REG-04, REG-05, REG-20 | SLA: Zero settlement variance</bpmn:documentation>
+      <bpmn:documentation>Run Confirmation of Payee (CoP) &amp; SPF scam-hold checks before executing atomic settlement-day disbursement (or construction progress drawdowns S.2), send settlement SMS/email confirmation (CO.7), and log settled facility into the 7-year immutable APRA ARS 223 ledger. | BIAN 9.0: Payment Execution / Regulatory Compliance | Caps: S.2, S.11, CO.7, CO.11 | Compliance: REG-02, REG-04, REG-05, REG-20, REG-29, REG-30 | SLA: Zero settlement variance</bpmn:documentation>
       <bpmn:incoming>flow-lock-3</bpmn:incoming>
       <bpmn:incoming>flow-refi-2</bpmn:incoming>
       <bpmn:incoming>flow-21</bpmn:incoming>
@@ -206,7 +206,7 @@
       <bpmn:outgoing>flow-lock-1</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="task-rate-lock" name="Apply 90-Day Rate Lock &amp; Fee">
-      <bpmn:documentation>Locks today’s fixed interest rate for 90 days on Fixed 2yr/3yr splits (configurable: NAB 0.15% rounded $10 deducted at drawdown with lower-of locked vs. settlement rate, or CBA $750 flat/account requiring signed Contract of Sale &amp; keeping locked rate). Excludes mid-term rollovers &amp; pre-approval Home Seekers (CBA). Issues Rate Lock Certificate (A.9), notifies via SMS &amp; email (CO.7), and logs expiry (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: A.7, A.9, CO.7, CO.11 | Compliance: REG-04, REG-10, REG-11 | SLA: &lt; 5 min instant lock</bpmn:documentation>
+      <bpmn:documentation>Locks today’s fixed interest rate for 90 days on eligible Fixed 2yr/3yr splits under Eric Home policy (0.15% of fixed split rounded to nearest $10, non-refundable, deducted at drawdown; borrower automatically receives the lower of locked vs. settlement-day fixed rate; signed Contract of Sale required per FEE-03 / SIGN-06; optional flat-fee benchmark toggle in prototype). Excludes mid-term fixed rollovers &amp; pre-approval without Contract of Sale. Issues Rate Lock Certificate OB-05 (A.9), notifies via SMS &amp; email (CO.7), and logs Day-75/Day-90 expiry (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: A.7, A.9, CO.7, CO.11 | Compliance: REG-04, REG-10, REG-11, REG-21 | SLA: &lt; 5 min instant lock</bpmn:documentation>
       <bpmn:incoming>flow-lock-1</bpmn:incoming>
       <bpmn:incoming>flow-lock-renew</bpmn:incoming>
       <bpmn:outgoing>flow-lock-2</bpmn:outgoing>
@@ -230,11 +230,11 @@
       <bpmn:outgoing>flow-close-1</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:endEvent id="ev-end" name="Loan Settled &amp; Active Servicing">
-      <bpmn:documentation>Loan active on core banking with welcome pack sent (CO.7), broker commission scheduled (S.10), and ongoing Banking Code hardship monitoring enabled. | BIAN 9.0: Mortgage Loan | Caps: S.7, S.10, CO.7 | Compliance: REG-11, REG-13 | SLA: E2E &lt; 3 bus. days unconditional</bpmn:documentation>
+      <bpmn:documentation>Loan active on core banking with welcome pack sent (CO.7), broker commission scheduled (S.10), construction progress payment portal active if applicable (S.2), and ongoing NCC s.72 hardship (21-day SLA) &amp; FHI protection enabled. | BIAN 9.0: Mortgage Loan | Caps: S.2, S.7, S.10, CO.7 | Compliance: REG-11, REG-13, REG-25, REG-28 | SLA: E2E &lt; 3 bus. days unconditional</bpmn:documentation>
       <bpmn:incoming>flow-23</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:userTask id="task-modify-request" name="Request Home Loan Modification">
-      <bpmn:documentation>Customer or broker submits a home loan variation request: rate/product switch, P&amp;I ↔ IO change, term/split adjustment, 100% offset link, top-up increase, or security swap. Sends instant acknowledgement (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-07, REG-17 | SLA: &lt; 5 min portal submit</bpmn:documentation>
+      <bpmn:documentation>Customer or broker submits a home loan variation request: rate/product switch, refix (1–5 yr), P&amp;I ↔ IO change, term/split adjustment, 100% offset link, redraw, top-up increase, security swap, or NCC s.72 hardship variation. Sends instant acknowledgement &amp; 48-hour co-borrower digital consent SMS where joint (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-07, REG-17, REG-25, REG-28 | SLA: &lt; 5 min portal submit</bpmn:documentation>
       <bpmn:incoming>flow-mod-1</bpmn:incoming>
       <bpmn:outgoing>flow-mod-2</bpmn:outgoing>
     </bpmn:userTask>
@@ -250,7 +250,7 @@
       <bpmn:outgoing>flow-mod-4</bpmn:outgoing>
     </bpmn:businessRuleTask>
     <bpmn:userTask id="task-modify-esign" name="Variation Offer &amp; e-Sign">
-      <bpmn:documentation>Generate NCCP-compliant loan variation contract &amp; updated repayment schedule (A.9), deliver via e-Sign with SMS/email notification (CO.7), and archive signed variation PDF (S.1). | BIAN 9.0: Document Services / Correspondence | Caps: A.9, S.1, CO.7 | Compliance: REG-10, REG-21 | SLA: &lt; 24 hr customer e-Sign</bpmn:documentation>
+      <bpmn:documentation>Generate NCCP-compliant loan variation contract &amp; updated repayment schedule (A.9), deliver via e-Sign / 48-hour joint co-borrower digital consent SMS (CO.7; auto-expires if unsigned after 48h), and archive signed variation PDF (S.1). | BIAN 9.0: Document Services / Correspondence | Caps: A.9, S.1, CO.7 | Compliance: REG-10, REG-21 | SLA: ≤ 48 hr co-borrower consent</bpmn:documentation>
       <bpmn:incoming>flow-mod-3a</bpmn:incoming>
       <bpmn:incoming>flow-mod-4</bpmn:incoming>
       <bpmn:outgoing>flow-mod-5</bpmn:outgoing>
@@ -282,7 +282,7 @@
       <bpmn:outgoing>flow-close-4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="task-discharge-title" name="Mortgage Discharge &amp; Title Release">
-      <bpmn:documentation>Lodge electronic Discharge of Mortgage via PEXA / Land Registry, release collateral security linkage (S.6), cancel lender-noted insurance interest, and notify customer &amp; conveyancer (CO.7). | BIAN 9.0: Collateral Allocation Management / Correspondence | Caps: S.6, S.9, CO.7 | Compliance: REG-19, REG-20 | SLA: ≤ 10 bus. days</bpmn:documentation>
+      <bpmn:documentation>Lodge electronic Discharge of Mortgage via PEXA / Land Registry, release collateral security linkage (S.6), cancel lender-noted insurance interest, and notify customer &amp; conveyancer (CO.7). | BIAN 9.0: Collateral Allocation Management / Correspondence | Caps: S.6, S.9, CO.7 | Compliance: REG-19, REG-20, REG-26 | SLA: ≤ 10 bus. days</bpmn:documentation>
       <bpmn:incoming>flow-close-4</bpmn:incoming>
       <bpmn:outgoing>flow-close-5</bpmn:outgoing>
     </bpmn:serviceTask>

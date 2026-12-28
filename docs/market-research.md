@@ -96,18 +96,18 @@
 
 ## Top Pain Points (Summary)
 
-> Full 12-item catalogue & solution blueprints: [`docs/pain-points-and-solutions.md`](./pain-points-and-solutions.md).
+> Full 24-item catalogue & solution blueprints: [`docs/pain-points-and-solutions.md`](./pain-points-and-solutions.md).
 
 | ID | Group | Pain Point | Fix |
 | :--- | :--- | :--- | :--- |
 | PP-01 | Borrower | **Stuck in "Mortgage Prison"** — Reliable payers fail the 3% buffer test when refinancing. | Transparent borrowing sandbox & card-limit simulator. |
 | PP-02 | Borrower | **Endless Document Chasing** — Manual PDF uploads trigger repeat requests and delays. | 90-day CDR feed + smart OCR with quick banker review. |
-| PP-03 | Borrower | **Loyalty Tax & Opaque Rates** — Long-time borrowers pay more unless they push to switch. | LVR-tiered rates, comparison rates & 5-year cost view. |
+| PP-03 | Borrower | **Loyalty Tax & Hidden Pricing** — Long-time borrowers pay more unless they push to switch. | LVR-tiered rates, comparison rates & 5-year cost view. |
 | PP-04 | Borrower | **Slow Refinance & Discharge** — Outgoing banks take 10–14 business days to release titles. | PEXA workspace orchestration & FASTRefi tracking. |
-| PP-05 | Borrower | **Valuation Shortfalls** — Low valuations push buyers over 80% LVR into LMI. | AVM-first cascade & cross-collateral toggle. |
-| PP-06 | Broker | **Re-Typing Deals & Blind Status** — Brokers re-enter ApplyOnline files and chase call centres. | LIXI 2.2 intake + live webhook status tracking. |
-| PP-07 | Banker & Credit | **Slow Manual Credit Memos** — Analysts stitch bureau, payslip & valuation data by hand. | Parallel checks + Credit Copilot draft memo. |
-| PP-08 | Banker & Credit | **Split-Loan Spreadsheet Errors** — Spreadsheets break on multi-split offsets & securities. | Built-in split builder + auto core account setup. |
+| PP-05 | Borrower | **Surprise Valuation Shortfalls** — Low valuations push buyers over 80% LVR into LMI. | AVM-first cascade & cross-collateral toggle. |
+| PP-07 | Broker | **Re-Typing the Same Deal Twice** — Brokers re-enter ApplyOnline files and chase call centres. | LIXI 2.2 intake + live webhook status tracking. |
+| PP-09 | Banker & Credit | **Slow Manual Credit Memos** — Analysts stitch bureau, payslip & valuation data by hand. | Parallel checks + Credit Copilot draft memo. |
+| PP-10 | Banker & Credit | **Spreadsheet Errors on Split Loans** — Spreadsheets break on multi-split offsets & securities. | Built-in split builder + auto core account setup. |
 
 ## Sources
 
@@ -117,5 +117,6 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.1** | 23 Dec 2026 · 05:29 | Eric | Added document revision history tracking and verified alignment with Version 3 prototype. | Current |
+| **v1.2** | 28 Dec 2026 · 06:38 | Eric | Aligned Pain Point IDs (PP-01..PP-10) with Pain Points & Solutions doc and replaced legacy CAP-xx codes with canonical dot capability codes. | Current |
+| **v1.1** | 23 Dec 2026 · 05:29 | Eric | Added document revision history tracking and verified alignment with Version 3 prototype. | Updated |
 | **v1.0** | 10 Dec 2026 · 09:00 | Eric | Initial Australian home loan market research baseline (APRA DTI, LVR, rates, and pain points). | Baseline |

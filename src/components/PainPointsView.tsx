@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { DocumentRevisionPanel } from './DocumentRevisionPanel';
-import { ArrowRight, Copy, Download } from 'lucide-react';
+import { ArrowRight, Copy, Download, Search } from 'lucide-react';
 import {
   generatePainPointsMarkdown,
+  LoanStage,
   PAIN_POINTS_AS_OF,
   PAIN_POINTS_SOLUTIONS,
   PainSegment,
@@ -22,10 +23,20 @@ type ViewTab = 'catalog' | 'roadmap' | 'traceability';
 
 const SEGMENT_FILTERS: Array<'All' | PainSegment> = [
   'All',
-  'Borrower',
   'Broker',
   'Banker & Credit',
   'Settlement & Servicing',
+  'Borrower',
+];
+
+const STAGE_FILTERS: Array<'All' | LoanStage> = [
+  'All',
+  'Discovery & Pre-Approval',
+  'Application & Verification',
+  'Credit Assessment',
+  'Valuation & Security',
+  'Offer & Settlement',
+  'Post-Settlement & Retention',
 ];
 
 const TIER_FILTERS: Array<'All' | SolutionTier> = [
@@ -50,18 +61,40 @@ function getTierAccentClass(tier: SolutionTier): string {
 export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
   const [activeTab, setActiveTab] = useState<ViewTab>('catalog');
   const [segmentFilter, setSegmentFilter] = useState<'All' | PainSegment>('All');
+  const [stageFilter, setStageFilter] = useState<'All' | LoanStage>('All');
   const [tierFilter, setTierFilter] = useState<'All' | SolutionTier>('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return PAIN_POINTS_SOLUTIONS.filter((item) => {
       const matchSeg = segmentFilter === 'All' || item.segment === segmentFilter;
+      const matchStage = stageFilter === 'All' || item.stage === stageFilter;
       const matchTier = tierFilter === 'All' || item.solutionTier === tierFilter;
-      return matchSeg && matchTier;
+      if (!matchSeg || !matchStage || !matchTier) return false;
+      if (!q) return true;
+      return (
+        item.id.toLowerCase().includes(q) ||
+        item.title.toLowerCase().includes(q) ||
+        item.painDescription.toLowerCase().includes(q) ||
+        item.marketEvidence.toLowerCase().includes(q) ||
+        item.operationalImpact.toLowerCase().includes(q) ||
+        item.solutionTitle.toLowerCase().includes(q) ||
+        item.solutionSummary.toLowerCase().includes(q) ||
+        item.mappedCapabilities.some((c) => c.toLowerCase().includes(q)) ||
+        item.mappedBianDomains.some((d) => d.toLowerCase().includes(q))
+      );
     });
-  }, [segmentFilter, tierFilter]);
+  }, [segmentFilter, stageFilter, tierFilter, searchQuery]);
 
   const criticalCount = PAIN_POINTS_SOLUTIONS.filter((p) => p.severity === 'Critical').length;
+  const opsFocusedCount = PAIN_POINTS_SOLUTIONS.filter((p) => p.segment !== 'Borrower').length;
   const quickWinCount = PAIN_POINTS_SOLUTIONS.filter((p) => p.solutionTier === 'Quick Win').length;
+
+  const getSegmentCount = (seg: 'All' | PainSegment) =>
+    seg === 'All'
+      ? PAIN_POINTS_SOLUTIONS.length
+      : PAIN_POINTS_SOLUTIONS.filter((p) => p.segment === seg).length;
 
   const handleCopyMarkdown = async () => {
     const ok = await copyMarkdownText(generatePainPointsMarkdown());
@@ -75,6 +108,13 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
   const handleDownloadMarkdown = () => {
     downloadMarkdownFile('pain-points-and-solutions.md', generatePainPointsMarkdown());
     onNotify('Downloaded pain-points-and-solutions.md');
+  };
+
+  const resetFilters = () => {
+    setSegmentFilter('All');
+    setStageFilter('All');
+    setTierFilter('All');
+    setSearchQuery('');
   };
 
   // Matrix buckets: High/Critical impact vs Low/Med/High effort
@@ -99,8 +139,8 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             AU Home Loan Pain Points &amp; Solutions
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-xl">
-            Key borrower, broker, credit, and settlement frustrations — grouped with practical fixes and target outcomes.
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+            Market-researched Australian mortgage friction points across Broker, Banker &amp; Credit, Settlement &amp; Servicing, and Borrower journeys — mapped to target solutions, KPIs, and live prototype workflows.
           </p>
         </div>
 
@@ -127,28 +167,30 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
       {/* Headline KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Pain points summary">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">Pain points catalogued</p>
+          <p className="text-xs font-medium text-slate-500">Total AU pain points</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
             {PAIN_POINTS_SOLUTIONS.length}
           </p>
-          <p className="mt-1 text-xs text-slate-600">4 segments · 6 lifecycle stages</p>
+          <p className="mt-1 text-xs text-slate-600">6 Broker · 6 Banker · 6 Settlement · 6 Borrower</p>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <p className="text-xs font-medium text-slate-500">Broker / Banker / Settlement focus</p>
+          <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+            {opsFocusedCount} / {PAIN_POINTS_SOLUTIONS.length}
+          </p>
+          <p className="mt-1 text-xs text-slate-600">75% operational &amp; channel depth</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Critical blockers</p>
           <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">{criticalCount}</p>
-          <p className="mt-1 text-xs text-slate-600">Serviceability wall &amp; broker re-keying</p>
+          <p className="mt-1 text-xs text-slate-600">LIXI, MIRs, Credit SLA, PEXA &amp; BEC scams</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">Quick wins (Phase 1)</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">{quickWinCount}</p>
-          <p className="mt-1 text-xs text-slate-600">Low/medium effort · Months 1–4</p>
-        </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">Solution initiatives</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
-            {SOLUTION_INITIATIVES.length}
+          <p className="text-xs font-medium text-slate-500">Solution bundles &amp; quick wins</p>
+          <p className="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">
+            {SOLUTION_INITIATIVES.length} / {quickWinCount}
           </p>
-          <p className="mt-1 text-xs text-slate-600">Quick wins · Core · Differentiators</p>
+          <p className="mt-1 text-xs text-slate-600">{quickWinCount} Phase 1 quick wins (M1–4)</p>
         </div>
       </section>
 
@@ -186,7 +228,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Traceability Register
+            Traceability Register ({PAIN_POINTS_SOLUTIONS.length})
           </button>
         </div>
 
@@ -196,134 +238,197 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
       {/* Tab 1: Pain Points & Solutions Catalog */}
       {activeTab === 'catalog' && (
         <div className="space-y-4">
-          {/* Filters */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
-              {SEGMENT_FILTERS.map((seg) => {
-                const active = segmentFilter === seg;
-                return (
-                  <button
-                    key={seg}
-                    type="button"
-                    onClick={() => setSegmentFilter(seg)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {seg === 'All' ? 'All segments' : seg}
-                  </button>
-                );
-              })}
+          {/* Search + Filters Bar */}
+          <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search pain point, role, or AU rule (e.g. PEXA, clawback, BID, CoP, HEM, DLA, REP 837, DTI)..."
+                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                />
+              </div>
+              <select
+                value={stageFilter}
+                onChange={(e) => setStageFilter(e.target.value as 'All' | LoanStage)}
+                aria-label="Filter by loan lifecycle stage"
+                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg shrink-0"
+              >
+                {STAGE_FILTERS.map((st) => (
+                  <option key={st} value={st}>
+                    {st === 'All' ? 'All 6 lifecycle stages' : st}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {TIER_FILTERS.map((tier) => {
-                const active = tierFilter === tier;
-                return (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setTierFilter(tier)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#C80000] text-white border-[#C80000]'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    {tier === 'All' ? 'All tiers' : tier}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                {SEGMENT_FILTERS.map((seg) => {
+                  const active = segmentFilter === seg;
+                  return (
+                    <button
+                      key={seg}
+                      type="button"
+                      onClick={() => setSegmentFilter(seg)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {seg === 'All' ? 'All segments' : seg} ({getSegmentCount(seg)})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {TIER_FILTERS.map((tier) => {
+                  const active = tierFilter === tier;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setTierFilter(tier)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-[#C80000] text-white border-[#C80000]'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {tier === 'All' ? 'All tiers' : tier}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </section>
+
+          <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+            <p>
+              Showing {filteredItems.length} of {PAIN_POINTS_SOLUTIONS.length} researched AU pain points &amp; proposed solutions
+            </p>
+            {(segmentFilter !== 'All' || stageFilter !== 'All' || tierFilter !== 'All' || searchQuery) && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="font-medium text-[#C80000] hover:underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
 
-          <p className="text-xs text-slate-500 tabular-nums">
-            Showing {filteredItems.length} of {PAIN_POINTS_SOLUTIONS.length} pain points &amp;
-            proposed solutions
-          </p>
-
-          {/* Paired Problem → Solution Cards */}
-          <section className="space-y-4">
-            {filteredItems.map((item) => (
-              <article
-                key={item.id}
-                className="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          {/* Empty State */}
+          {filteredItems.length === 0 ? (
+            <section className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-slate-900">
+                No pain points match your current filters
+              </p>
+              <p className="text-xs text-slate-500">
+                Try clearing the search query or switching to All segments.
+              </p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
               >
-                {/* Left: Pain Point */}
-                <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-slate-100 flex flex-col gap-2.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs text-slate-500">
-                      <span className="font-mono font-semibold text-slate-800">{item.id}</span> ·{' '}
-                      {item.segment} · {item.stage}
-                    </p>
-                    <span
-                      className={`text-xs whitespace-nowrap shrink-0 ${getSeverityTextClass(
-                        item.severity
-                      )}`}
-                    >
-                      {item.severity}
-                    </span>
-                  </div>
-
-                  <h2 className="text-base font-bold text-slate-900 leading-snug">{item.title}</h2>
-
-                  <p className="text-xs text-slate-600 leading-relaxed">{item.painDescription}</p>
-
-                  <div className="pt-2 space-y-1 text-xs">
-                    <p className="font-mono text-[11px] text-[#C80000]">{item.marketEvidence}</p>
-                    <p className="text-slate-500">
-                      <span className="font-semibold text-slate-700">Root cause: </span>
-                      {item.rootCause}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right: Proposed Solution */}
-                <div className="lg:col-span-7 p-5 bg-slate-50/40 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                Reset all filters
+              </button>
+            </section>
+          ) : (
+            /* Paired Problem → Solution Cards */
+            <section className="space-y-4">
+              {filteredItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+                >
+                  {/* Left: Pain Point */}
+                  <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-slate-100 flex flex-col gap-2.5">
+                    <div className="flex items-start justify-between gap-3">
                       <p className="text-xs text-slate-500">
-                        <span className={getTierAccentClass(item.solutionTier)}>
-                          {item.solutionTier}
-                        </span>{' '}
-                        · {item.deliveryPhase} · Effort: {item.effort}
+                        <span className="font-mono font-semibold text-slate-800">{item.id}</span> ·{' '}
+                        <span className="font-medium text-slate-700">{item.segment}</span> ·{' '}
+                        {item.stage}
                       </p>
-                      {item.prototypeNav && onNavigate && (
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(item.prototypeNav!)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#C80000] hover:text-[#A10000] whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          Try in {item.prototypeLabel}
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                      <span
+                        className={`text-xs whitespace-nowrap shrink-0 ${getSeverityTextClass(
+                          item.severity
+                        )}`}
+                      >
+                        {item.severity}
+                      </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-slate-900">{item.solutionTitle}</h3>
-                    <p className="text-xs text-slate-700 leading-relaxed">{item.solutionSummary}</p>
+                    <h2 className="text-base font-bold text-slate-900 leading-snug">{item.title}</h2>
+
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.painDescription}</p>
+
+                    <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+                      <p className="font-mono text-[11px] text-[#C80000]">
+                        Evidence: {item.marketEvidence}
+                      </p>
+                      <p className="text-slate-700">
+                        <span className="font-semibold text-slate-900">Operational impact: </span>
+                        {item.operationalImpact}
+                      </p>
+                      <p className="text-slate-500">
+                        <span className="font-semibold text-slate-700">Root cause: </span>
+                        {item.rootCause}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200/70 space-y-1.5 text-xs">
-                    <p className="text-slate-700">
-                      <span className="font-semibold text-slate-900">Target KPI: </span>
-                      {item.targetKpi}
-                    </p>
-                    <p className="text-slate-600">
-                      <span className="font-semibold text-slate-700">Enablers: </span>
-                      {item.technicalEnablers.join(' · ')}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-500">
-                      Caps: {item.mappedCapabilities.join(', ')} · BIAN:{' '}
-                      {item.mappedBianDomains.join(', ')} · BPMN: {item.mappedBpmnNodes.join(', ')}
-                    </p>
+                  {/* Right: Proposed Solution */}
+                  <div className="lg:col-span-7 p-5 bg-slate-50/40 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-slate-500">
+                          <span className={getTierAccentClass(item.solutionTier)}>
+                            {item.solutionTier}
+                          </span>{' '}
+                          · {item.deliveryPhase} · Effort: {item.effort}
+                        </p>
+                        {item.prototypeNav && onNavigate && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate(item.prototypeNav!)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C80000] hover:text-[#A10000] whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            Open {item.prototypeLabel}
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <h3 className="text-sm font-bold text-slate-900">{item.solutionTitle}</h3>
+                      <p className="text-xs text-slate-700 leading-relaxed">{item.solutionSummary}</p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/70 space-y-1.5 text-xs">
+                      <p className="text-slate-700">
+                        <span className="font-semibold text-slate-900">Target KPI: </span>
+                        {item.targetKpi}
+                      </p>
+                      <p className="text-slate-600">
+                        <span className="font-semibold text-slate-700">Enablers: </span>
+                        {item.technicalEnablers.join(' · ')}
+                      </p>
+                      <p className="font-mono text-[11px] text-slate-500">
+                        Caps: {item.mappedCapabilities.join(', ')} · BIAN:{' '}
+                        {item.mappedBianDomains.join(', ')} · BPMN: {item.mappedBpmnNodes.join(', ')}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </section>
+                </article>
+              ))}
+            </section>
+          )}
         </div>
       )}
 
@@ -338,14 +443,14 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 Sequences low/medium-effort critical blockers ahead of heavier core-platform and AI
-                build-outs.
+                build-outs across all {PAIN_POINTS_SOLUTIONS.length} AU pain points.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="border border-slate-200 rounded-lg p-4 bg-emerald-50/40 space-y-2">
                 <p className="text-xs font-semibold text-emerald-800">
-                  Do First · High/Critical Impact · Low–Medium Effort
+                  Do First · High/Critical Impact · Low–Medium Effort ({matrixHighLowMed.length})
                 </p>
                 <div className="space-y-1.5 text-xs">
                   {matrixHighLowMed.map((p) => (
@@ -353,7 +458,10 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                       <span className="font-mono font-semibold text-emerald-900 shrink-0">
                         {p.id}
                       </span>
-                      <span className="text-slate-700">{p.solutionTitle}</span>
+                      <span className="text-slate-700">
+                        {p.solutionTitle}{' '}
+                        <span className="text-slate-400">({p.segment})</span>
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -361,7 +469,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
 
               <div className="border border-slate-200 rounded-lg p-4 bg-red-50/30 space-y-2">
                 <p className="text-xs font-semibold text-[#C80000]">
-                  Major Bets · High/Critical Impact · High Effort
+                  Major Bets · High/Critical Impact · High Effort ({matrixHighHigh.length})
                 </p>
                 <div className="space-y-1.5 text-xs">
                   {matrixHighHigh.map((p) => (
@@ -369,7 +477,10 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                       <span className="font-mono font-semibold text-[#C80000] shrink-0">
                         {p.id}
                       </span>
-                      <span className="text-slate-700">{p.solutionTitle}</span>
+                      <span className="text-slate-700">
+                        {p.solutionTitle}{' '}
+                        <span className="text-slate-400">({p.segment})</span>
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -377,7 +488,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
 
               <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/70 space-y-2">
                 <p className="text-xs font-semibold text-slate-700">
-                  Targeted Fill-Ins · Medium Impact · Low–Medium Effort
+                  Targeted Fill-Ins · Medium Impact · Low–Medium Effort ({matrixMedLowMed.length})
                 </p>
                 <div className="space-y-1.5 text-xs">
                   {matrixMedLowMed.map((p) => (
@@ -393,7 +504,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
 
               <div className="border border-slate-200 rounded-lg p-4 bg-white space-y-2">
                 <p className="text-xs font-semibold text-slate-500">
-                  Defer / Revisit · Medium Impact · High Effort
+                  Defer / Revisit · Medium Impact · High Effort ({matrixMedHigh.length})
                 </p>
                 <p className="text-xs text-slate-500">
                   {matrixMedHigh.length > 0
@@ -404,7 +515,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
             </div>
           </section>
 
-          {/* 6 Solution Initiatives Grid */}
+          {/* 8 Solution Initiatives Grid */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {SOLUTION_INITIATIVES.map((init) => (
               <article
@@ -449,11 +560,11 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
         <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-200">
             <h2 className="text-base font-bold text-slate-900">
-              End-to-End Pain Point → Solution Traceability Register
+              End-to-End Pain Point → Solution Traceability Register ({PAIN_POINTS_SOLUTIONS.length})
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              Links every documented pain point to its solution tier, target KPI, Eric Home
-              capability IDs, BIAN v9.0 Service Domains, and BPMN 2.0 process steps.
+              Links every documented AU pain point to its operational impact, solution tier, target KPI,
+              Eric Home capability IDs, BIAN v9.0 Service Domains, and BPMN 2.0 process steps.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -461,7 +572,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4 whitespace-nowrap">ID</th>
-                  <th className="py-3 px-4">Pain point</th>
+                  <th className="py-3 px-4">Pain point &amp; impact</th>
                   <th className="py-3 px-4 whitespace-nowrap">Segment / Stage</th>
                   <th className="py-3 px-4 whitespace-nowrap">Severity</th>
                   <th className="py-3 px-4">Proposed solution &amp; KPI</th>
@@ -475,9 +586,10 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                     <td className="py-4 px-4 font-mono font-semibold text-slate-800 whitespace-nowrap">
                       {p.id}
                     </td>
-                    <td className="py-4 px-4 max-w-[210px] space-y-1">
+                    <td className="py-4 px-4 max-w-[230px] space-y-1">
                       <div className="font-semibold text-slate-900">{p.title}</div>
-                      <div className="font-mono text-[11px] text-slate-500">{p.marketEvidence}</div>
+                      <div className="text-[11px] text-slate-600">{p.operationalImpact}</div>
+                      <div className="font-mono text-[10px] text-slate-400">{p.marketEvidence}</div>
                     </td>
                     <td className="py-4 px-4 whitespace-nowrap text-slate-700">
                       <div className="font-medium">{p.segment}</div>
@@ -510,9 +622,9 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
       {/* Footer Note */}
       <p className="text-xs text-slate-500 bg-white border border-slate-200 rounded-xl px-5 py-3.5 leading-relaxed">
         <strong className="text-slate-700">Alignment &amp; Governance:</strong> Mapped directly to
-        Eric Home’s Market Research, Capability List, BIAN v9.0 Target Architecture, BPMN 2.0
-        Process, Compliance &amp; Legal Register, and 12-Month Delivery Roadmap. Target KPIs are
-        indicative benchmarks for discovery and pilot validation.
+        Eric Home’s Market Research, Product &amp; Credit Spec, Capability List, BIAN v9.0 Target
+        Architecture, BPMN 2.0 Process, Compliance &amp; Legal Register, and 12-Month Delivery
+        Roadmap. Target KPIs are indicative benchmarks for discovery and pilot validation.
       </p>
 
       <DocumentRevisionPanel docKey="painpoints" onNotify={onNotify} />

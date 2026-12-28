@@ -2,24 +2,31 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
+  BookOpen,
   Briefcase,
   Calculator,
   Compass,
+  Database,
+  DollarSign,
   FileCheck2,
   FileText,
   FolderKanban,
+  Gauge,
   GitBranch,
   Home,
   Lightbulb,
   ListChecks,
+  Lock,
   LogIn,
   LogOut,
   Menu,
   Milestone,
   Network,
+  Rocket,
   Scale,
   ShieldCheck,
   Sliders,
+  Users,
   Workflow,
   X,
 } from 'lucide-react';
@@ -94,6 +101,27 @@ const RoadmapView = lazy(() =>
 );
 const PlatformBenchmarkView = lazy(() =>
   import('./components/PlatformBenchmarkView').then((m) => ({ default: m.PlatformBenchmarkView }))
+);
+const NfrView = lazy(() =>
+  import('./components/NfrView').then((m) => ({ default: m.NfrView }))
+);
+const BusinessCaseView = lazy(() =>
+  import('./components/BusinessCaseView').then((m) => ({ default: m.BusinessCaseView }))
+);
+const ProductSpecView = lazy(() =>
+  import('./components/ProductSpecView').then((m) => ({ default: m.ProductSpecView }))
+);
+const OperatingModelView = lazy(() =>
+  import('./components/OperatingModelView').then((m) => ({ default: m.OperatingModelView }))
+);
+const DataIntegrationView = lazy(() =>
+  import('./components/DataIntegrationView').then((m) => ({ default: m.DataIntegrationView }))
+);
+const PrivacyAiRiskView = lazy(() =>
+  import('./components/PrivacyAiRiskView').then((m) => ({ default: m.PrivacyAiRiskView }))
+);
+const GoLivePlanView = lazy(() =>
+  import('./components/GoLivePlanView').then((m) => ({ default: m.GoLivePlanView }))
 );
 
 const STORAGE_KEY = 'eric_home_au_prototype_v1';
@@ -316,7 +344,7 @@ const WORKSPACE_MODES: {
     id: 'program',
     label: 'Program Docs',
     shortLabel: 'Docs',
-    defaultNav: 'compliance',
+    defaultNav: 'businesscase',
     icon: Compass,
   },
 ];
@@ -386,8 +414,20 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
   ],
   program: [
     {
-      title: 'Strategy & Research',
+      title: 'Strategy & Commercial',
       items: [
+        {
+          id: 'businesscase',
+          label: 'Business Case & ROI',
+          breadcrumb: 'Business Case & Financial Model',
+          icon: DollarSign,
+        },
+        {
+          id: 'productspec',
+          label: 'Product & Credit Spec',
+          breadcrumb: 'Product & Credit Policy Specification',
+          icon: BookOpen,
+        },
         {
           id: 'market',
           label: 'Market Research',
@@ -409,7 +449,7 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
       ],
     },
     {
-      title: 'Design & Governance',
+      title: 'Design & Engineering',
       items: [
         {
           id: 'capabilities',
@@ -424,10 +464,33 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
           icon: Network,
         },
         {
+          id: 'dataspec',
+          label: 'Data & Integration',
+          breadcrumb: 'Data, Integration & Migration Spec',
+          icon: Database,
+        },
+        {
+          id: 'nfr',
+          label: 'Non-Functional (NFR)',
+          breadcrumb: 'Non-Functional Requirements',
+          icon: Gauge,
+        },
+        {
           id: 'bpmn',
           label: 'BPMN Process',
           breadcrumb: 'BPMN 2.0 Loan Process',
           icon: Workflow,
+        },
+      ],
+    },
+    {
+      title: 'Governance & Delivery',
+      items: [
+        {
+          id: 'tom',
+          label: 'Operating Model & FAR',
+          breadcrumb: 'Target Operating Model & Governance',
+          icon: Users,
         },
         {
           id: 'compliance',
@@ -436,10 +499,28 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
           icon: Scale,
         },
         {
+          id: 'privacyai',
+          label: 'Privacy & AI Risk',
+          breadcrumb: 'Privacy Impact & AI Risk Assessment',
+          icon: Lock,
+        },
+        {
+          id: 'documents',
+          label: 'Documents & Letters',
+          breadcrumb: 'Home Loan Documents & Letters',
+          icon: FileCheck2,
+        },
+        {
           id: 'roadmap',
           label: 'Delivery Roadmap',
           breadcrumb: 'Delivery Roadmap & Risks',
           icon: Milestone,
+        },
+        {
+          id: 'golive',
+          label: 'Go-Live & Change Plan',
+          breadcrumb: 'Test, Pilot & Go-Live Readiness Plan',
+          icon: Rocket,
         },
       ],
     },
@@ -449,14 +530,21 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
 function findPrimaryModeForNav(nav: NavSection): WorkspaceMode {
   if (nav === 'scenarios' || nav === 'portfolio' || nav === 'policy') return 'banker';
   if (
+    nav === 'businesscase' ||
+    nav === 'productspec' ||
     nav === 'market' ||
     nav === 'painpoints' ||
     nav === 'benchmark' ||
     nav === 'capabilities' ||
     nav === 'architecture' ||
+    nav === 'dataspec' ||
+    nav === 'nfr' ||
     nav === 'bpmn' ||
+    nav === 'tom' ||
     nav === 'compliance' ||
-    nav === 'roadmap'
+    nav === 'privacyai' ||
+    nav === 'roadmap' ||
+    nav === 'golive'
   ) {
     return 'program';
   }
@@ -1101,8 +1189,13 @@ export default function App() {
             )}
 
             {activeNav === 'architecture' && (
-              <ArchitectureView onNotify={showToast} />
+              <ArchitectureView
+                onNotify={showToast}
+                onOpenNfr={() => navigateTo('nfr')}
+              />
             )}
+
+            {activeNav === 'nfr' && <NfrView onNotify={showToast} />}
 
             {activeNav === 'bpmn' && <BpmnProcessView onNotify={showToast} />}
 
@@ -1125,6 +1218,30 @@ export default function App() {
             )}
 
             {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}
+
+            {activeNav === 'businesscase' && (
+              <BusinessCaseView onNotify={showToast} />
+            )}
+
+            {activeNav === 'productspec' && (
+              <ProductSpecView onNotify={showToast} />
+            )}
+
+            {activeNav === 'tom' && (
+              <OperatingModelView onNotify={showToast} />
+            )}
+
+            {activeNav === 'dataspec' && (
+              <DataIntegrationView onNotify={showToast} />
+            )}
+
+            {activeNav === 'privacyai' && (
+              <PrivacyAiRiskView onNotify={showToast} />
+            )}
+
+            {activeNav === 'golive' && (
+              <GoLivePlanView onNotify={showToast} />
+            )}
 
             {activeNav === 'benchmark' && (
               <PlatformBenchmarkView

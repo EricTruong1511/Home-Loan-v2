@@ -7,7 +7,14 @@ export type ProgramDocKey =
   | 'compliance'
   | 'roadmap'
   | 'benchmark'
-  | 'documents';
+  | 'documents'
+  | 'nfr'
+  | 'businesscase'
+  | 'productspec'
+  | 'tom'
+  | 'dataspec'
+  | 'privacyai'
+  | 'golive';
 
 export type WorkbenchPageKey =
   | 'journey'
@@ -46,11 +53,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'market-research.md',
     entries: [
       {
+        version: 'v1.2',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Aligned Pain Point IDs (PP-01..PP-10) with Pain Points & Solutions doc and replaced legacy CAP-xx codes with canonical dot capability codes.',
+        status: 'Current',
+      },
+      {
         version: 'v1.1',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added document revision history tracking and verified alignment with Version 3 prototype.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.0',
@@ -67,11 +81,32 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'pain-points-and-solutions.md',
     entries: [
       {
+        version: 'v1.5',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document consistency audit: fixed invalid BPMN node references in PP-15 & PP-24 (mapped to task-close-request / task-discharge-title) and aligned PP-15 clawback schedule verbatim with Product & Credit Spec (100% 0–12m · 50% 13–18m · 0% 18+m, hardship/DFV exempt).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.4',
+        updatedAt: '28 Dec 2026 · 07:22',
+        author: 'Eric',
+        changeSummary: 'Expanded AU Pain Points & Solutions from 12 to 24 market-researched items (6 Broker, 6 Banker & Credit, 6 Settlement & Servicing, 6 Borrower) adding RG 273 BID overhead, unpaid back-book repricing, 24m clawbacks, HEM expense scrubbing, DLA policy waivers, live DTI ≥6x caps, PEXA lock-outs, BEC/CoP scams, shortfall drift, REP 837 offsets, and 10-day discharge/construction drawdowns, plus search/stage filters and 8 solution bundles.',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.3',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Replaced all 26 legacy CAP-xx codes with canonical dot capability codes (E.x, A.x, AV.x, S.x, CO.x) and updated unified Calculators prototype labels.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.2',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision tracking; linked latest prototype capabilities and Big-4 pricing rules.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -130,11 +165,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'architecture.md',
     entries: [
       {
+        version: 'v1.5',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Added Customer Self-Serve Portal & Mobile Web channel node (ch-customer) covering 30-day draft resume, A4 Sign Pack, and Stage 5 hub, and updated High-Level Flow diagram.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.4',
+        updatedAt: '28 Dec 2026 · 06:16',
+        author: 'Eric',
+        changeSummary: 'Aligned SLA/DR targets with Non-Functional Requirements doc (PDF ≤ 2.5s p95, RTO ≤ 15m / RPO ≤ 5m) and added Key Architecture NFR summary cross-reference.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.3',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision history tracking to Architecture view and exported Markdown.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.2',
@@ -165,11 +214,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'bpmn-process.md',
     entries: [
       {
+        version: 'v1.7',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document alignment: neutralized external bank names in task-rate-lock & markdown summary to canonical Eric Home 0.15% rounded $10 lower-of Rate Lock policy (FEE-03 / SIGN-06 / OB-05) and added REG-21 tag.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.6',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Replaced all 16 legacy CAP-xx codes with dot capability codes, mapped all 30 REG-xx obligations (REG-14, REG-23..30), and added 48h co-borrower digital consent & construction progress payment notes.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.5',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision history tracking to BPMN view and Markdown export.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.4',
@@ -214,11 +277,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'compliance-and-legal.md',
     entries: [
       {
+        version: 'v1.10',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document alignment: aligned REG-21 to neutral Eric Home canonical Rate Lock policy (0.15% rounded $10 lower-of + Contract of Sale gate per FEE-03 / SIGN-06), added 21-day formal offer acceptance window (SIGN-01), and cross-linked DOC-24 / OB-05 / SIGN-01..10.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.9',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Updated unified CalculatorsView references and cross-linked Outbound Letters / Sign Pack (OB-01..10, SIGN-01..08) and NFR specs (NFR-SEC/REL/OBS).',
+        status: 'Updated',
+      },
+      {
         version: 'v1.8',
         updatedAt: '26 Dec 2026 · 08:31',
         author: 'Eric',
         changeSummary: 'Closed remaining 14 prototype gaps to reach 30/30 (100% prototype workflow alignment) and added Production Residual Risks register (PRR-01..PRR-08) in Audit tab and Markdown export.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.7',
@@ -284,11 +361,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'delivery-roadmap.md',
     entries: [
       {
+        version: 'v1.5',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document alignment: corrected Phase 1 WCAG 2.1 Level AA exit gate to canonical NFR-UX-01.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.4',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Added Customer Self-Serve Portal & A4 Sign Pack deliverables, NFR verification exit gates (p95 ≤ 250ms, WCAG 2.1 AA, RTO ≤ 15m / RPO ≤ 5m, 5× surge k6), and updated MS-01.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.3',
         updatedAt: '26 Dec 2026 · 08:31',
         author: 'Eric',
         changeSummary: 'Added RSK-08 (SPF Act 2025 / CoP Jul 2027) and RSK-09 (General Counsel TMD/UCT/ADM & 7-yr WORM sign-off) aligned with Compliance Residual Risks.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.2',
@@ -354,11 +445,32 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'home-loan-documents.md',
     entries: [
       {
+        version: 'v1.5',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document alignment: aligned OB-04 Formal Offer Letter with SIGN-01 21-calendar-day offer acceptance window, $10,000/yr fixed extra repayment cap, and SIGN-01..10 Sign Pack; clarified DOC-21 12-month clean conduct / CCR RHI requirement for 1.00% streamline refinance (POL-01).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.4',
+        updatedAt: '28 Dec 2026 · 07:12',
+        author: 'Eric',
+        changeSummary: 'Upgraded Customer Sign Pack to Big-4 / CBA Consumer Credit Contract standard: 4-page NCCP s.17 Financial Table (Items A–K), Settlement Funding Table, interactive Method of Operation, Usual Terms & Conditions (UTC-2026.2) digest, Schedule 1 Form 5 Information Statement, dual-borrower ETA 1999 execution, plus Authority to Complete (SIGN-09) and Statutory Key Facts Sheet (SIGN-10).',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.3',
+        updatedAt: '28 Dec 2026 · 06:38',
+        author: 'Eric',
+        changeSummary: 'Removed external bank preset references from customer-facing checklists, outbound bank letters, and signable contract files so all customer documents use neutral Eric Home terms.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.2',
         updatedAt: '26 Dec 2026 · 08:57',
         author: 'Eric',
         changeSummary: 'Upgraded Outbound Bank Letters and Customer Sign Pack from plain text to authentic visual A4 Bank PDF layouts (Eric Home Loans letterhead, structured financial schedule tables, legal warning callouts, numbered clauses, interactive electronic signature execution blocks, SMS phone mockup, and Print/Save PDF button).',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -668,6 +780,118 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
         author: 'Eric',
         changeSummary: 'Initial product owner credit policy and RBA rate sensitivity sandbox.',
         status: 'Baseline',
+      },
+    ],
+  },
+  nfr: {
+    docKey: 'nfr',
+    docTitle: 'Non-Functional Requirements',
+    fileName: 'non-functional-requirements.md',
+    entries: [
+      {
+        version: 'v1.1',
+        updatedAt: '28 Dec 2026 · 06:16',
+        author: 'Eric',
+        changeSummary: 'Aligned OCR extraction target (≤ 8s p95) with Target Architecture and cross-linked from ArchitectureView.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:12',
+        author: 'Eric',
+        changeSummary: 'Initial NFR baseline: 34 requirements across Performance, Security & Privacy (CPS 234 / AU Residency / TFN), Availability & DR (CPS 230), Observability, Accessibility (WCAG 2.1 AA), Maintainability, and AI Governance, plus SLO tiers and Verification Plan.',
+        status: 'Baseline',
+      },
+    ],
+  },
+  businesscase: {
+    docKey: 'businesscase',
+    docTitle: 'Business Case & Financial Model',
+    fileName: 'business-case.md',
+    entries: [
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial executive investment case: 12-month CAPEX/OPEX budget ($11.8M build), third-party AU vendor unit costs, 3-scenario ROI/payback model (Conservative / Base / Growth), unit economics, and RBA rate sensitivity.',
+        status: 'Current',
+      },
+    ],
+  },
+  productspec: {
+    docKey: 'productspec',
+    docTitle: 'Product & Credit Policy Specification',
+    fileName: 'product-and-credit-spec.md',
+    entries: [
+      {
+        version: 'v1.1',
+        updatedAt: '28 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Cross-document alignment: cross-linked SIGN-01 (Consumer Credit Contract), SIGN-10 (Key Facts Sheet), and PP-15 (broker-first retention protocol) across fee and broker commission tables.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial commercial product specification: 5 Eric Home loan products, APRA/HEM/DTI/LVR credit policy matrix, full fee schedule ($0 early exit, $350 discharge, 0.15% Rate Lock), broker commission/clawback terms, and draft ASIC DDO TMDs.',
+        status: 'Baseline',
+      },
+    ],
+  },
+  tom: {
+    docKey: 'tom',
+    docTitle: 'Target Operating Model & Governance',
+    fileName: 'operating-model-and-governance.md',
+    entries: [
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial Target Operating Model: Steering Committee charter, FAR Accountable Officers (REG-23), Credit Delegated Lending Authority (DLA) Tiers 1–4, 12-decision RACI matrix, and BAU team sizing across Credit, Settlements, Broker Support, Hardship, FinCrime, and SRE.',
+        status: 'Current',
+      },
+    ],
+  },
+  dataspec: {
+    docKey: 'dataspec',
+    docTitle: 'Data, Integration & Migration Spec',
+    fileName: 'data-and-integration-spec.md',
+    entries: [
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial Data & Integration Specification: canonical lending entities, LIXI 2.2 ↔ BIAN 9.0 ↔ Core field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave in-flight/back-book migration strategy.',
+        status: 'Current',
+      },
+    ],
+  },
+  privacyai: {
+    docKey: 'privacyai',
+    docTitle: 'Privacy Impact & AI Risk Assessment',
+    fileName: 'privacy-and-ai-risk.md',
+    entries: [
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial OAIC Privacy Impact Assessment (APP 1–13, APP 1.7–1.9 ADM, 90-day CDR purge, zero-TFN redaction, DFV Safe Mode), CPS 234 data classification & threat controls, and AI Model Risk Governance Cards for AI OCR and Credit Copilot.',
+        status: 'Current',
+      },
+    ],
+  },
+  golive: {
+    docKey: 'golive',
+    docTitle: 'Test, Pilot & Go-Live Readiness Plan',
+    fileName: 'go-live-and-change-plan.md',
+    entries: [
+      {
+        version: 'v1.0',
+        updatedAt: '28 Dec 2026 · 06:50',
+        author: 'Eric',
+        changeSummary: 'Initial delivery readiness plan: 500-deal calculation parity & NFR verification suite, 30-broker / 200-loan pilot gates, banker/broker/credit training plan, parallel-run cutover & rollback criteria, and 90-day hypercare SLAs.',
+        status: 'Current',
       },
     ],
   },

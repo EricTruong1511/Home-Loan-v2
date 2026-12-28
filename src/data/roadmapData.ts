@@ -47,16 +47,17 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       'Risk & Arch (3)',
     ],
     deliverables: [
-      '6-stage banker portal (Explore → Close; splits & multi-security)',
+      'Customer Self-Serve Portal + 6-stage banker portal (Explore → Close; splits & multi-security)',
       'APRA ≥3% buffer, HEM, tax & 8-state duty engine',
       'Core multi-split & 100% offset API',
-      'DVS ID check & 7-year audit log',
-      'TMD & comparison rate sign-off',
+      'A4 Outbound Bank Letters (OB-01..10) & Customer Sign Pack (SIGN-01..10)',
+      'DVS ID check, TMD/comparison rate sign-off & 7-year audit log',
     ],
     exitGates: [
       'Zero calc gap on 500 test deals',
       'Legal sign-off on NCCP & Banking Code 2025',
       'CPS 234 pen-test passed (no high/critical)',
+      'Core API p95 ≤ 250ms & WCAG 2.1 Level AA audit passed (NFR-PERF-01, NFR-UX-01)',
     ],
     targetMetrics: [
       '<10 min intake',
@@ -85,8 +86,8 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
     ],
     exitGates: [
       '200 pilot loans settled (>98% on time)',
-      'AI OCR accuracy ≥92%',
-      'CDR revocation & purge audit passed',
+      'AI OCR accuracy ≥92% (≤8s p95) & PDF generation ≤2.5s p95',
+      'CDR revocation & 90-day purge audit passed',
     ],
     targetMetrics: [
       '<24h conditional approval',
@@ -113,7 +114,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
       'Dynamic ROE pricing & broker trails',
     ],
     exitGates: [
-      'CPS 230 DR failover drill passed',
+      'CPS 230 DR failover drill (RTO ≤ 15m / RPO ≤ 5m) & 5× surge k6 load test passed',
       'All 8 state duty tables verified',
       'Legacy system sunset approved',
     ],
@@ -126,7 +127,7 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
 ];
 
 export const ROADMAP_MILESTONES: RoadmapMilestone[] = [
-  { id: 'MS-01', phase: 'Phase 1: MVP', window: 'M1', title: 'Version 3 prototype, BPMN & compliance baseline', owner: 'Product Owner (Eric)', dependency: 'Stakeholder review', status: 'Complete' },
+  { id: 'MS-01', phase: 'Phase 1: MVP', window: 'M1', title: 'Eric Home 3-mode prototype, BPMN, NFR, Docs & compliance baseline', owner: 'Product Owner (Eric)', dependency: 'Stakeholder review', status: 'Complete' },
   { id: 'MS-02', phase: 'Phase 1: MVP', window: 'M2', title: 'APRA/HEM/DTI cap & Rate Lock rules parity', owner: 'Credit Risk', dependency: '500 test deals', status: 'In Progress' },
   { id: 'MS-03', phase: 'Phase 1: MVP', window: 'M3', title: 'Core split & offset sandbox', owner: 'Core Banking', dependency: 'ISO 20022 sandbox', status: 'Upcoming' },
   { id: 'MS-04', phase: 'Phase 1: MVP', window: 'M4', title: 'Internal banker MVP launch', owner: 'Sponsor', dependency: 'Pen-test & legal pack', status: 'Upcoming' },
@@ -235,7 +236,7 @@ export function generateRoadmapMarkdown(): string {
   const lines: string[] = [
     '# Eric Home — 12-Month Delivery Roadmap',
     '',
-    '> Phased plan from interactive prototype to national AU home loan platform.',
+    '> Phased plan from interactive prototype to national AU home loan platform. NFR verification gates: [`docs/non-functional-requirements.md`](./non-functional-requirements.md) · Outbound letters & sign pack: [`docs/home-loan-documents.md`](./home-loan-documents.md).',
     '',
     '## Phases',
     '',

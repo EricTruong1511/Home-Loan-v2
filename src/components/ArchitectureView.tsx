@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Gauge,
   Search,
 } from 'lucide-react';
 import {
@@ -27,11 +28,12 @@ import { copyMarkdownText, downloadMarkdownFile } from '../lib/markdownExport';
 
 interface ArchitectureViewProps {
   onNotify: (message: string) => void;
+  onOpenNfr?: () => void;
 }
 
 type ArchitectureTab = 'landscape' | 'bian' | 'sequences';
 
-export function ArchitectureView({ onNotify }: ArchitectureViewProps) {
+export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps) {
   const [activeTab, setActiveTab] = useState<ArchitectureTab>('landscape');
   const [selectedNodeId, setSelectedNodeId] = useState<string>('orc-bpm');
   const [selectedFlowId, setSelectedFlowId] = useState<SequenceFlow['id']>('cdr');
@@ -173,6 +175,45 @@ export function ArchitectureView({ onNotify }: ArchitectureViewProps) {
           </button>
         </div>
       </div>
+
+      {/* Compact Key Architecture NFR Cross-Reference */}
+      <section
+        aria-label="Key Architecture NFR Summary"
+        className="bg-white border border-slate-200 rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+            <Gauge className="w-4 h-4 text-[#C80000] shrink-0" />
+            Key NFR Targets
+          </span>
+          <span className="text-slate-600">
+            Uptime <strong className="font-mono text-slate-900">99.95%</strong>
+          </span>
+          <span className="text-slate-600">
+            API p95 <strong className="font-mono text-slate-900">≤ 250ms</strong>
+          </span>
+          <span className="text-slate-600">
+            DR <strong className="font-mono text-slate-900">RTO ≤ 15m / RPO ≤ 5m</strong>
+          </span>
+          <span className="text-slate-600">
+            PDF <strong className="font-mono text-slate-900">≤ 2.5s</strong> · OCR{' '}
+            <strong className="font-mono text-slate-900">≤ 8s</strong>
+          </span>
+          <span className="text-slate-600">
+            Hosting <strong className="text-slate-900">AU Only (SYD/MEL)</strong>
+          </span>
+        </div>
+        {onOpenNfr && (
+          <button
+            type="button"
+            onClick={onOpenNfr}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C80000] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            View full NFR doc (34)
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </section>
 
       {/* View Mode Switch */}
       <div className="flex flex-wrap items-center justify-between gap-4">

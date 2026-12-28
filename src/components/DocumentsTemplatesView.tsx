@@ -11,8 +11,9 @@ import {
   OutboundTemplateContext,
   REQUIRED_DOCUMENTS,
   SIGNABLE_DOCUMENTS,
+  SignPackGroup,
 } from '../data/documentsData';
-import { formatAud, PurchaseCosts } from '../lib/auHomeLoanMath';
+import { calculateMonthlyRepayment, formatAud, PurchaseCosts } from '../lib/auHomeLoanMath';
 import { copyMarkdownText, downloadMarkdownFile } from '../lib/markdownExport';
 import { ApplicationRecord, CalculatedProduct, PolicyConfig, PropertyScenario } from '../types/loan';
 
@@ -68,10 +69,54 @@ export function DocumentsTemplatesView({
     const fmt = (d: Date) =>
       d.toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
     const loanAmount = activeDeal ? activeDeal.loanAmount : costs.loanAmountRequired;
+    const propertyValue = activeDeal ? activeDeal.propertyValue : property.propertyValue;
     const ratePct = activeDeal ? activeDeal.interestRate : activeProduct.interestRate;
     const compRatePct = activeDeal
-      ? Number((activeDeal.interestRate + 0.14).toFixed(2))
+      ? Number((activeDeal.interestRate + 0.15).toFixed(2))
       : activeProduct.comparisonRate;
+    const termYears = property.loanTermYears || 30;
+    const monthlyRepay =
+      activeDeal?.monthlyRepayment ??
+      Math.round(calculateMonthlyRepayment(loanAmount, ratePct, termYears, property.repaymentType));
+    const totalRepayments = Math.round(monthlyRepay * termYears * 12);
+    const totalInterest = Math.max(0, totalRepayments - loanAmount);
+    const costPerDollar = loanAmount > 0 ? (totalRepayments / loanAmount).toFixed(2) : '0.00';
+    const repayPlus1 = Math.round(
+      calculateMonthlyRepayment(loanAmount, ratePct + 1.0, termYears, property.repaymentType)
+    );
+    const repayPlus2 = Math.round(
+      calculateMonthlyRepayment(loanAmount, ratePct + 2.0, termYears, property.repaymentType)
+    );
+    const prodName = activeDeal?.productName ?? activeProduct.name;
+    const offsetEligible =
+      activeDeal
+        ? /offset|split/i.test(activeDeal.productName)
+        : activeProduct.hasOffset;
+    const annualPkgFee = activeDeal
+      ? /offset|split/i.test(activeDeal.productName)
+        ? 295
+        : 0
+      : activeProduct.annualFee;
+    const stampDutyVal = activeDeal
+      ? Math.round(propertyValue * 0.04)
+      : Math.round(costs.stampDuty);
+    const govRegVal = activeDeal ? 3250 : Math.round(costs.transferAndMortgageFees);
+    const lmiVal = activeDeal
+      ? activeDeal.lvr > 80
+        ? Math.round(loanAmount * 0.018)
+        : 0
+      : Math.round(costs.lmiEstimate);
+    const borrowerContrib = Math.max(
+      0,
+      propertyValue + stampDutyVal + govRegVal + lmiVal - loanAmount
+    );
+    const freqLabel: 'Monthly' | 'Fortnightly' | 'Weekly' =
+      property.frequency === 'weekly'
+        ? 'Weekly'
+        : property.frequency === 'fortnightly'
+        ? 'Fortnightly'
+        : 'Monthly';
+
     return {
       borrowerName: activeDeal?.applicantName ?? 'Liam Mitchell',
       coBorrowerName: activeDeal
@@ -83,17 +128,41 @@ export function DocumentsTemplatesView({
         `${property.suburb || 'Manly Vale'} ${property.state} ${property.postcode || '2093'}`,
       state: activeDeal?.state ?? property.state,
       loanAmountAud: formatAud(loanAmount),
-      propertyValueAud: formatAud(activeDeal?.propertyValue ?? property.propertyValue),
+      propertyValueAud: formatAud(propertyValue),
       lvrPct: (activeDeal?.lvr ?? costs.lvr).toFixed(1),
-      productName: activeDeal?.productName ?? activeProduct.name,
+      productName: prodName,
       interestRatePct: ratePct.toFixed(2),
       comparisonRatePct: compRatePct.toFixed(2),
-      monthlyRepaymentAud: formatAud(activeDeal?.monthlyRepayment ?? activeProduct.monthlyRepayment),
+      monthlyRepaymentAud: formatAud(monthlyRepay),
       dischargeFeeAud: formatAud(policy.dischargeFeeAud),
-      rateLockFeeAud: formatAud(Math.round((loanAmount * (policy.rateLockFeePct / 100)) / 10) * 10),
+      rateLockFeeAud: formatAud(
+        Math.max(10, Math.round((loanAmount * (policy.rateLockFeePct / 100)) / 10) * 10)
+      ),
       todayDate: fmt(now),
       dueDate21d: fmt(new Date(now.getTime() + 21 * 86400000)),
       expiryDate90d: fmt(new Date(now.getTime() + 90 * 86400000)),
+      loanAmountNum: loanAmount,
+      propertyValueNum: propertyValue,
+      interestRateNum: ratePct,
+      loanTermYears: termYears,
+      repaymentFrequency: freqLabel,
+      repaymentType:
+        property.repaymentType === 'interest_only'
+          ? 'Interest Only'
+          : 'Principal & Interest',
+      purpose: 'Owner Occupier',
+      annualPackageFeeAud: formatAud(annualPkgFee),
+      stampDutyAud: formatAud(stampDutyVal),
+      govRegFeesAud: formatAud(govRegVal),
+      borrowerContributionAud: formatAud(borrowerContrib),
+      lmiAud: formatAud(lmiVal),
+      totalRepaymentsAud: formatAud(totalRepayments),
+      totalInterestAud: formatAud(totalInterest),
+      costPerDollar,
+      repaymentPlus1PctAud: formatAud(repayPlus1),
+      repaymentPlus2PctAud: formatAud(repayPlus2),
+      offsetEligible,
+      channel: activeDeal?.id === 'app-2' ? 'Accredited Broker' : 'Direct Digital',
     };
   }, [activeDeal, property, costs, activeProduct, policy]);
 
@@ -121,6 +190,13 @@ export function DocumentsTemplatesView({
   const checkedCount = REQUIRED_DOCUMENTS.filter((d) => checkedIds[d.id]).length;
   const mandatoryCount = REQUIRED_DOCUMENTS.filter((d) => d.mandatory).length;
   const signedCount = SIGNABLE_DOCUMENTS.filter((s) => signedIds[s.id]).length;
+  const mandatorySignDocs = SIGNABLE_DOCUMENTS.filter((s) => s.mandatoryForSettlement);
+  const mandatorySignedCount = mandatorySignDocs.filter((s) => signedIds[s.id]).length;
+  const signPackGroups: SignPackGroup[] = [
+    'Formal Offer & Settlement',
+    'Pre-Approval & Apply',
+    'Post-Settlement & Close',
+  ];
   const selectedTemplate =
     OUTBOUND_BANK_TEMPLATES.find((t) => t.id === selectedTemplateId) ??
     OUTBOUND_BANK_TEMPLATES[0];
@@ -414,7 +490,7 @@ export function DocumentsTemplatesView({
                     type="button"
                     onClick={() => setSelectedTemplateId(tpl.id)}
                     className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                      active ? 'bg-red-50/60 border-l-2 border-[#C80000]' : 'hover:bg-slate-50'
+                      active ? 'bg-red-50/70' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -477,43 +553,128 @@ export function DocumentsTemplatesView({
 
       {activeTab === 'sign' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start print:block">
-          {/* Left: Signable Outbound Files List */}
+          {/* Left: Grouped CBA-Standard Offer & Execution Pack List */}
           <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden print:hidden">
-            <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold text-slate-900">
-                  Review &amp; Sign Pack ({SIGNABLE_DOCUMENTS.length})
-                </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Bank-generated contract files requiring borrower/guarantor signature.
-                </p>
+            <div className="px-4 py-3.5 border-b border-slate-200 bg-slate-50/70 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-slate-900">
+                    Offer &amp; Execution Sign Pack ({SIGNABLE_DOCUMENTS.length})
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    NCCP s.17 Contract Schedule, UTC, Form 5, Key Facts &amp; Settlement Pack.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono font-semibold text-emerald-700 whitespace-nowrap tabular-nums">
+                  {signedCount}/{SIGNABLE_DOCUMENTS.length}
+                </span>
               </div>
-              <span className="text-[11px] font-mono font-semibold text-emerald-700 whitespace-nowrap">
-                {signedCount}/{SIGNABLE_DOCUMENTS.length}
-              </span>
+
+              {/* Mandatory Settlement Readiness Bar */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-slate-600 font-medium">
+                    Mandatory Settlement Pack
+                  </span>
+                  <span className="font-mono font-semibold text-slate-900">
+                    {mandatorySignedCount} / {mandatorySignDocs.length} signed
+                  </span>
+                </div>
+                <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-600 transition-all"
+                    style={{
+                      width: `${Math.round((mandatorySignedCount / mandatorySignDocs.length) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next: Record<string, boolean> = { ...signedIds };
+                    mandatorySignDocs.forEach((d) => {
+                      next[d.id] = true;
+                    });
+                    setSignedIds(next);
+                    onNotify('All 6 mandatory settlement pack contracts marked signed (demo).');
+                  }}
+                  className="flex-1 py-1.5 px-2.5 text-[11px] font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md cursor-pointer whitespace-nowrap"
+                >
+                  Sign Offer Pack (Demo)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignedIds({ 'SIGN-02': true });
+                    onNotify('Sign Pack reset to initial draft state.');
+                  }}
+                  className="py-1.5 px-2.5 text-[11px] font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-md cursor-pointer whitespace-nowrap"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
-            <div className="divide-y divide-slate-100">
-              {SIGNABLE_DOCUMENTS.map((doc) => {
-                const active = doc.id === selectedSignDoc.id;
-                const isSigned = Boolean(signedIds[doc.id]);
+
+            <div className="divide-y divide-slate-200">
+              {signPackGroups.map((group) => {
+                const items = SIGNABLE_DOCUMENTS.filter((d) => d.packGroup === group);
                 return (
-                  <button
-                    key={doc.id}
-                    type="button"
-                    onClick={() => setSelectedSignId(doc.id)}
-                    className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                      active ? 'bg-red-50/60 border-l-2 border-[#C80000]' : 'hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-mono font-semibold text-[#C80000]">{doc.id}</span>
-                      <span className={isSigned ? 'font-semibold text-emerald-700' : 'text-slate-500'}>
-                        {isSigned ? 'Signed' : doc.stage}
-                      </span>
+                  <div key={group}>
+                    <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-slate-700">{group}</span>
+                      <span className="text-slate-400 tabular-nums">{items.length}</span>
                     </div>
-                    <p className="text-xs font-semibold text-slate-900 mt-1">{doc.title}</p>
-                    <p className="text-[11px] font-mono text-slate-500 mt-0.5 truncate">{doc.fileName}</p>
-                  </button>
+                    <div className="divide-y divide-slate-100">
+                      {items.map((doc) => {
+                        const active = doc.id === selectedSignDoc.id;
+                        const isSigned = Boolean(signedIds[doc.id]);
+                        return (
+                          <button
+                            key={doc.id}
+                            type="button"
+                            onClick={() => setSelectedSignId(doc.id)}
+                            className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
+                              active ? 'bg-red-50/75' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                              <span className="font-mono font-semibold text-[#C80000]">
+                                {doc.id} · {doc.pageCount}p
+                              </span>
+                              <span
+                                className={
+                                  isSigned
+                                    ? 'font-semibold text-emerald-700'
+                                    : doc.mandatoryForSettlement
+                                    ? 'text-slate-700 font-medium'
+                                    : 'text-slate-400'
+                                }
+                              >
+                                {isSigned
+                                  ? 'Signed'
+                                  : doc.mandatoryForSettlement
+                                  ? 'Required'
+                                  : 'Conditional'}
+                              </span>
+                            </div>
+                            <p
+                              className={`text-xs font-semibold mt-1 leading-snug ${
+                                active ? 'text-[#C80000]' : 'text-slate-900'
+                              }`}
+                            >
+                              {doc.title}
+                            </p>
+                            <p className="text-[11px] font-mono text-slate-400 mt-0.5 truncate">
+                              {doc.documentCode} · {doc.signingMethod}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -558,6 +719,7 @@ export function DocumentsTemplatesView({
 
             <div className="p-5 sm:p-7 bg-slate-100/90 print:bg-white print:p-0">
               <BankSignDocumentPaper
+                key={`${selectedSignDoc.id}-${liveCtx.referenceNumber}`}
                 doc={selectedSignDoc}
                 ctx={liveCtx}
                 isSigned={Boolean(signedIds[selectedSignDoc.id])}

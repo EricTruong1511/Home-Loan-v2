@@ -128,6 +128,32 @@ export const ARCHITECTURE_LAYERS: ArchitectureNode['layer'][] = [
 export const ARCHITECTURE_NODES: ArchitectureNode[] = [
   // Layer 1: Channels
   {
+    id: 'ch-customer',
+    layer: 'Channels',
+    name: 'Customer Self-Serve Portal & Mobile Web',
+    shortLabel: 'Customer Portal',
+    summary: 'Direct digital workspace for borrowers across calculators, 4-step pre-approval with 30-day draft resume, A4 Sign Pack e-sign, and post-settlement self-serve.',
+    responsibilities: [
+      'Borrowing Power, Rates & Splits, and Offset calculators (E.6)',
+      'Pre-approval intake, 30-day draft resume, and A4 Customer Sign Pack (SIGN-01..10)',
+      'Stage 5 self-serve hub: Redraw, 1–5yr Refix, 48h Co-Borrower Digital Consent & Construction Progress Payments',
+    ],
+    protocols: 'HTTPS / TLS 1.3 · Passkey / MFA OIDC · WCAG 2.1 AA',
+    slaTarget: '99.95% availability · LCP ≤ 2.5s · INP ≤ 200ms',
+    residency: 'Sydney (ap-southeast-2) active-active',
+    fallback: 'Multi-AZ edge CDN with encrypted 30-day draft persistence',
+    connectsTo: ['edge-gw'],
+    bianRef: {
+      businessArea: 'Sales and Service',
+      businessDomain: 'Channel Specific / Cross Channel',
+      serviceDomains: ['Customer Workbench', 'Party Authentication'],
+      controlRecord: 'Customer Workbench Operating Session',
+      functionalPattern: 'Operate',
+      semanticApi: 'initiateCustomerWorkbenchSession',
+      restUriTemplate: 'POST /customer-workbench/v9/{sd-id}/customer-workbench-operating-session/initiate',
+    },
+  },
+  {
     id: 'ch-banker',
     layer: 'Channels',
     name: 'Banker Origination Portal',
@@ -300,7 +326,7 @@ export const ARCHITECTURE_NODES: ArchitectureNode[] = [
       'Retrieve executed contracts & audit certs (S.1) into WORM Vault',
     ],
     protocols: 'REST / JSON · Template Engine (HTML→PDF/A) · Webhooks',
-    slaTarget: '99.9% availability · < 5s contract pack generation',
+    slaTarget: '99.9% availability · ≤ 2.5s PDF p95',
     residency: 'Sydney (ap-southeast-2) · AU KMS signing keys',
     fallback: 'Wet-ink PDF download pack with manual upload indexing',
     connectsTo: ['ext-esign', 'core-docs', 'core-audit'],
@@ -538,7 +564,7 @@ export const ARCHITECTURE_NODES: ArchitectureNode[] = [
       '7-year immutable retention with cryptographic checksums',
     ],
     protocols: 'CDC Stream · Parquet / SQL Warehouse',
-    slaTarget: '99.95% · RPO < 5 min',
+    slaTarget: '99.95% · RTO ≤ 15 min · RPO ≤ 5 min',
     residency: 'Australia only (APRA CPS 234)',
     fallback: 'Buffered append log with zero silent drops',
     connectsTo: [],
@@ -1264,7 +1290,7 @@ export function generateArchitectureMarkdown(): string {
     '## High-Level Flow',
     '',
     '```text',
-    'Banker Portal / Broker ApplyOnline (LIXI 2.2)',
+    'Customer Self-Serve Portal / Banker Portal / Broker ApplyOnline (LIXI 2.2)',
     '              ▼',
     'API Gateway & Auth (OIDC · mTLS · WAF)',
     '              ▼',
@@ -1324,6 +1350,18 @@ export function generateArchitectureMarkdown(): string {
     }
     lines.push('');
   }
+
+  lines.push('## Key Architecture NFR Summary', '');
+  lines.push('> Full 34-requirement catalogue, environment SLO tiers, and verification tooling: [`docs/non-functional-requirements.md`](./non-functional-requirements.md).', '');
+  lines.push('| Pillar | Target | Standard |');
+  lines.push('| :--- | :--- | :--- |');
+  lines.push('| **Availability** | 99.95% origination (24×7 multi-AZ) | APRA CPS 230 |');
+  lines.push('| **API Latency** | p95 ≤ 250ms · p99 ≤ 600ms (OCR ≤ 8s · PDF ≤ 2.5s) | Internal UX SLA |');
+  lines.push('| **Disaster Recovery** | RTO ≤ 15 min · RPO ≤ 5 min (Sydney ↔ Melbourne) | APRA CPS 230 |');
+  lines.push('| **Security & Residency** | TLS 1.3 · AES-256-GCM · 100% AU regions · 0 unmasked TFNs | APRA CPS 234 · TFN Rule |');
+  lines.push('| **Accessibility** | WCAG 2.1 Level AA · LCP ≤ 2.5s · INP ≤ 200ms | DDA 1992 |');
+  lines.push('| **Audit & Governance** | 7-year immutable WORM trail · 90-day CDR raw purge | NCCP · CDR Rules |');
+  lines.push('');
 
   lines.push(formatRevisionMarkdown('architecture'));
   return lines.join('\n');

@@ -227,7 +227,7 @@ export const CUSTOMER_PAIN_POINTS: CustomerPainPoint[] = [
     evidence: '~9.4%+ stress-test rate',
     painDescription: 'Reliable payers fail the 3% buffer test when refinancing.',
     ericHomeSolution: 'Transparent borrowing sandbox & card-limit simulator.',
-    mappedCapabilities: ['CAP-09', 'CAP-12'],
+    mappedCapabilities: ['E.6', 'E.8', 'A.19'],
     mappedBpmnNodes: ['task-decision-engine', 'task-cis-capture'],
   },
   {
@@ -238,18 +238,18 @@ export const CUSTOMER_PAIN_POINTS: CustomerPainPoint[] = [
     evidence: 'Payslips, NOAs & 90-day statements',
     painDescription: 'Manual PDF uploads trigger repeat requests and delays.',
     ericHomeSolution: '90-day CDR feed + smart OCR with quick banker review.',
-    mappedCapabilities: ['CAP-03', 'CAP-05'],
+    mappedCapabilities: ['A.17', 'CO.1', 'A.18', 'CO.12'],
     mappedBpmnNodes: ['task-broker-submit', 'task-ai-ocr', 'task-ocr-review'],
   },
   {
     id: 'PP-03',
     segment: 'Borrower',
     severity: 'High',
-    title: 'Loyalty Tax & Opaque Rates',
+    title: 'Loyalty Tax & Hidden Pricing',
     evidence: '~6.4% existing avg rate',
     painDescription: 'Long-time borrowers pay more unless they push to switch.',
     ericHomeSolution: 'LVR-tiered rates, comparison rates & 5-year cost view.',
-    mappedCapabilities: ['CAP-08', 'CAP-11'],
+    mappedCapabilities: ['E.4', 'A.11', 'A.12', 'A.7'],
     mappedBpmnNodes: ['task-cis-capture'],
   },
   {
@@ -260,51 +260,51 @@ export const CUSTOMER_PAIN_POINTS: CustomerPainPoint[] = [
     evidence: '4–6 weeks typical cycle',
     painDescription: 'Outgoing banks take 10–14 business days to release titles.',
     ericHomeSolution: 'PEXA workspace orchestration & FASTRefi tracking.',
-    mappedCapabilities: ['CAP-22', 'CAP-25'],
+    mappedCapabilities: ['S.6', 'S.9', 'S.11'],
     mappedBpmnNodes: ['task-pexa-ws', 'task-rtgs-disburse'],
   },
   {
     id: 'PP-05',
     segment: 'Borrower',
     severity: 'Medium',
-    title: 'Valuation Shortfalls',
+    title: 'Surprise Valuation Shortfalls',
     evidence: '28.2% loans at LVR ≥80%',
     painDescription: 'Low valuations push buyers over 80% LVR into LMI.',
     ericHomeSolution: 'AVM-first cascade & cross-collateral toggle.',
-    mappedCapabilities: ['CAP-18', 'CAP-19'],
+    mappedCapabilities: ['A.13', 'AV.14', 'S.8'],
     mappedBpmnNodes: ['task-avm-order', 'gw-val-check', 'task-panel-val'],
   },
   {
-    id: 'PP-06',
+    id: 'PP-07',
     segment: 'Broker',
     severity: 'Critical',
-    title: 'Re-Typing Deals & Blind Status',
+    title: 'Re-Typing the Same Deal Twice',
     evidence: '81.7% broker-originated flow',
     painDescription: 'Brokers re-enter ApplyOnline files and chase call centres.',
     ericHomeSolution: 'LIXI 2.2 intake + live webhook status tracking.',
-    mappedCapabilities: ['CAP-02'],
+    mappedCapabilities: ['A.1', 'AV.11', 'AV.8'],
     mappedBpmnNodes: ['ev-start', 'task-broker-submit'],
   },
   {
-    id: 'PP-07',
+    id: 'PP-09',
     segment: 'Banker & Credit',
     severity: 'High',
     title: 'Slow Manual Credit Memos',
     evidence: '1–2 wk queue at peak',
     painDescription: 'Analysts stitch bureau, payslip & valuation data by hand.',
     ericHomeSolution: 'Parallel checks + Credit Copilot draft memo.',
-    mappedCapabilities: ['CAP-07', 'CAP-15', 'CAP-16'],
+    mappedCapabilities: ['AV.10', 'CO.12', 'AV.4', 'AV.13'],
     mappedBpmnNodes: ['gw-parallel-fork', 'task-copilot-memo', 'task-credit-signoff'],
   },
   {
-    id: 'PP-08',
+    id: 'PP-10',
     segment: 'Banker & Credit',
     severity: 'Medium',
-    title: 'Split-Loan Spreadsheet Errors',
+    title: 'Spreadsheet Errors on Split Loans',
     evidence: 'High-ticket NSW/QLD/WA deals',
     painDescription: 'Spreadsheets break on multi-split offsets & securities.',
     ericHomeSolution: 'Built-in split builder + auto core account setup.',
-    mappedCapabilities: ['CAP-09', 'CAP-18', 'CAP-24'],
+    mappedCapabilities: ['A.12', 'S.3', 'S.7', 'S.8'],
     mappedBpmnNodes: ['task-cis-capture', 'task-core-provision'],
   },
 ];
@@ -547,7 +547,7 @@ export function generateMarketResearchMarkdown(): string {
   }
 
   lines.push('', '## Top Pain Points (Summary)', '');
-  lines.push('> Full 12-item catalogue & solution blueprints: [`docs/pain-points-and-solutions.md`](./pain-points-and-solutions.md).', '');
+  lines.push('> Full 24-item catalogue & solution blueprints: [`docs/pain-points-and-solutions.md`](./pain-points-and-solutions.md).', '');
   lines.push('| ID | Group | Pain Point | Fix |');
   lines.push('| :--- | :--- | :--- | :--- |');
   for (const p of CUSTOMER_PAIN_POINTS) {

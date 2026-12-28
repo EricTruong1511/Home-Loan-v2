@@ -5,7 +5,7 @@
 ## High-Level Flow
 
 ```text
-Banker Portal / Broker ApplyOnline (LIXI 2.2)
+Customer Self-Serve Portal / Banker Portal / Broker ApplyOnline (LIXI 2.2)
               ▼
 API Gateway & Auth (OIDC · mTLS · WAF)
               ▼
@@ -70,6 +70,7 @@ Core Splits & Offsets · KMS Doc Vault (WORM) · APRA Audit Lake
 
 | Component | Purpose | BIAN Domains | SLA / Hosting |
 | :--- | :--- | :--- | :--- |
+| **Customer Self-Serve Portal & Mobile Web** | Direct digital workspace for borrowers across calculators, 4-step pre-approval with 30-day draft resume, A4 Sign Pack e-sign, and post-settlement self-serve. | Customer Workbench, Party Authentication | 99.95% availability · LCP ≤ 2.5s · INP ≤ 200ms · Sydney (ap-southeast-2) active-active |
 | **Banker Origination Portal** | Assisted web workspace for retail bankers, lending specialists, and credit assessors across Capture, Verification, and Fulfillment. | eBranch Operations, Customer Workbench | 99.95% availability · < 2s p95 load · Sydney (ap-southeast-2) active-active |
 | **Broker Portal & Aggregator API** | Digital submission gateway for accredited Australian mortgage brokers and aggregator platforms. | Financial Gateway, Party Authentication | 99.9% availability · < 3s submission ACK · Sydney (ap-southeast-2) |
 
@@ -86,7 +87,7 @@ Core Splits & Offsets · KMS Doc Vault (WORM) · APRA Audit Lake
 | **Loan Origination Orchestrator** | State-machine engine managing the 6-stage lifecycle (Explore → Apply → Assess & Verify → Setup & Get; Manage/Close out of initial scope), parallel tasks, SLAs, and escalations. | Customer Offer, Party Lifecycle Management | 99.95% availability · Zero lost state transitions · Sydney (ap-southeast-2) |
 | **Credit Decision & Pricing Engine** | Versioned deterministic rules engine computing APRA serviceability (+3.0% buffer / +1.0% streamline refi, 5.75% floor), HEM floors, DTI >=6x 20% portfolio cap (excluding new builds & bridging) + hard >8x ceiling, stamp duty, LMI / 5% & 2% deposit schemes, and $10-rounded lower-rate Rate Lock. | Credit Management, Product Directory | 99.99% availability · < 250ms decision eval · Sydney (ap-southeast-2) |
 | **Document Capture & Indexing Service** | Unified inbound intake (A.18, CO.1, CO.4) for customer, broker, and banker uploads with malware scanning, classification, metadata tagging, and SRE checklist matching. | Document Services, Document Library | 99.9% availability · < 2s upload & scan ACK · Sydney (ap-southeast-2) · Malware sandbox in AU |
-| **Document Generation & e-Sign Orchestrator** | Outbound document assembly engine (A.9, S.1) generating compliant Letter of Offer, Loan Contract, Key Fact Sheet & notices for customer e-signing and executed archive. | Document Services, Correspondence | 99.9% availability · < 5s contract pack generation · Sydney (ap-southeast-2) · AU KMS signing keys |
+| **Document Generation & e-Sign Orchestrator** | Outbound document assembly engine (A.9, S.1) generating compliant Letter of Offer, Loan Contract, Key Fact Sheet & notices for customer e-signing and executed archive. | Document Services, Correspondence | 99.9% availability · ≤ 2.5s PDF p95 · Sydney (ap-southeast-2) · AU KMS signing keys |
 | **AI OCR & Credit Copilot Service** | Server-side document intelligence (CO.12) extracting structured income/contract fields from captured docs and drafting Credit Memos with human-in-the-loop review. | Document Services, Credit Risk Models | 99.5% availability · < 8s per payslip/NOA · AU regional endpoint · Zero model training retention |
 
 ### External AU Integrations
@@ -105,7 +106,7 @@ Core Splits & Offsets · KMS Doc Vault (WORM) · APRA Audit Lake
 | :--- | :--- | :--- | :--- |
 | **Core Banking & Loan Servicing Platform** | System of record for multi-split home loan facilities, linked 100% offset accounts, interest accrual, direct debits, and GL postings. | Mortgage Loan, Current Account | 99.99% availability · Strong consistency · Sydney primary / Melbourne DR (CPS 230) |
 | **Encrypted Document Vault** | WORM-enabled object store holding customer IDs, payslips, signed contracts, valuations, and lender insurance certificates. | Document Library | 99.999999999% durability · Sydney / Melbourne geo-replicated |
-| **Immutable Audit & APRA Reporting Store** | Append-only compliance ledger powering NCCP decision replay, ASIC complaints evidence, DTI >=6x cap tracking, and APRA ARS 223/230 returns. | Regulatory Compliance, Financial Compliance | 99.95% · RPO < 5 min · Australia only (APRA CPS 234) |
+| **Immutable Audit & APRA Reporting Store** | Append-only compliance ledger powering NCCP decision replay, ASIC complaints evidence, DTI >=6x cap tracking, and APRA ARS 223/230 returns. | Regulatory Compliance, Financial Compliance | 99.95% · RTO ≤ 15 min · RPO ≤ 5 min · Australia only (APRA CPS 234) |
 
 ### Security & Governance
 
@@ -163,12 +164,27 @@ Multi-split provisioning, electronic conveyancing verification, and RTGS funding
 | 4 | Core Banking / GL → e-Sign & Notifications | Send settlement confirmation SMS, welcome pack email & repayment schedule (CO.7) | `Correspondence · initiateOutboundCorrespondence` | Kafka → SES / SMS / Push |
 | 5 | Core Banking / GL → Audit & APRA Lake | Activate direct debit schedule & log settled loan into APRA ARS 223 feed | `Current Account · initiateCurrentAccountOffsetLink` | Kafka Event Stream |
 
+## Key Architecture NFR Summary
+
+> Full 34-requirement catalogue, environment SLO tiers, and verification tooling: [`docs/non-functional-requirements.md`](./non-functional-requirements.md).
+
+| Pillar | Target | Standard |
+| :--- | :--- | :--- |
+| **Availability** | 99.95% origination (24×7 multi-AZ) | APRA CPS 230 |
+| **API Latency** | p95 ≤ 250ms · p99 ≤ 600ms (OCR ≤ 8s · PDF ≤ 2.5s) | Internal UX SLA |
+| **Disaster Recovery** | RTO ≤ 15 min · RPO ≤ 5 min (Sydney ↔ Melbourne) | APRA CPS 230 |
+| **Security & Residency** | TLS 1.3 · AES-256-GCM · 100% AU regions · 0 unmasked TFNs | APRA CPS 234 · TFN Rule |
+| **Accessibility** | WCAG 2.1 Level AA · LCP ≤ 2.5s · INP ≤ 200ms | DDA 1992 |
+| **Audit & Governance** | 7-year immutable WORM trail · 90-day CDR raw purge | NCCP · CDR Rules |
+
 
 ## Revision History
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Architecture view and exported Markdown. | Current |
+| **v1.5** | 28 Dec 2026 · 06:38 | Eric | Added Customer Self-Serve Portal & Mobile Web channel node (ch-customer) covering 30-day draft resume, A4 Sign Pack, and Stage 5 hub, and updated High-Level Flow diagram. | Current |
+| **v1.4** | 28 Dec 2026 · 06:16 | Eric | Aligned SLA/DR targets with Non-Functional Requirements doc (PDF ≤ 2.5s p95, RTO ≤ 15m / RPO ≤ 5m) and added Key Architecture NFR summary cross-reference. | Updated |
+| **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Architecture view and exported Markdown. | Updated |
 | **v1.2** | 23 Dec 2026 · 05:17 | Eric | Updated Credit Rules Engine (5.75% floor, 1.0% refi buffer, DTI ≥6x cap + new-build exemption, Rate Lock, $350 discharge) and DVS + biometric liveness gateway. | Updated |
 | **v1.1** | 22 Dec 2026 · 14:20 | Eric | Added document capture/e-sign generation pipeline and customer notification service (CO.7). | Updated |
 | **v1.0** | 10 Dec 2026 · 10:00 | Eric | Initial BIAN-aligned 4-layer target architecture for Australian home loan origination. | Baseline |
