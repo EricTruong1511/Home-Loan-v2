@@ -210,7 +210,6 @@ export const CAPABILITIES_L3: CapabilityL3[] = [
   { key: 'A.10', code: 'A.10', name: 'Capture Compliance Consent', family: 'A', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Apply'], primaryStage: 'Apply', band: 'Business', scope: 'In Scope', shortNote: 'Log privacy, credit bureau & CDR consents.' },
   { key: 'A.11', code: 'A.11', name: 'Perform Product Eligibility', family: 'A', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Apply'], primaryStage: 'Apply', band: 'Business', scope: 'In Scope', shortNote: 'Check product & TMD fit upfront.' },
   { key: 'A.12', code: 'A.12', name: 'Retrieve / Capture Product Selection', family: 'A', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Apply'], primaryStage: 'Apply', band: 'Business', scope: 'In Scope', shortNote: 'Save chosen products & split ratios.' },
-  { key: 'E.3-AV', code: 'E.3', name: 'Perform Customer Onboarding', family: 'E', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Assess & Verify'], primaryStage: 'Assess & Verify', band: 'Business', scope: 'In Scope', shortNote: 'Onboard new-to-bank borrowers & CIS profile.' },
   { key: 'AV.7', code: 'AV.7', name: 'Perform Product Verification', family: 'AV', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Assess & Verify'], primaryStage: 'Assess & Verify', band: 'Business', scope: 'In Scope', shortNote: 'Confirm loan terms match policy & TMD.' },
   { key: 'AV.8', code: 'AV.8', name: 'Perform Consent / Compliance Verification', family: 'AV', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Assess & Verify'], primaryStage: 'Assess & Verify', band: 'Business', scope: 'In Scope', shortNote: 'Verify NCCP, privacy & BID records.' },
   { key: 'AV.9', code: 'AV.9', name: 'Generate Commission Quote', family: 'AV', l2GroupId: 'grp-applicant', l2Group: 'Applicant & Product Verification', stages: ['Assess & Verify'], primaryStage: 'Assess & Verify', band: 'Business', scope: 'In Scope', shortNote: 'Calculate broker upfront & trail fees.' },
@@ -292,10 +291,10 @@ export const CAPABILITIES_L3: CapabilityL3[] = [
   { key: 'CO.13', code: 'CO.13', name: 'Error Task Handling', family: 'CO', l2GroupId: 'grp-common', l2Group: 'Common Capabilities', stages: ['Apply', 'Assess & Verify', 'Setup & Get'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Retry failed integrations & alert ops.' },
 
   // 13. Other Enterprise Capabilities (Shared)
-  { key: 'E.3-ENT', code: 'E.3', name: 'Perform Customer Onboarding', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore', 'Assess & Verify'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Shared bank-wide onboarding service.' },
+  { key: 'E.3', code: 'E.3', name: 'Perform Customer Onboarding', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore', 'Assess & Verify'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Shared bank-wide onboarding service for new-to-bank borrowers & CIS profiles.' },
   { key: 'E.5', code: 'E.5', name: 'Create Appointment', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Book banker call or branch meeting.' },
-  { key: 'E.6a', code: 'E.6', name: 'Customer Calculators', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Borrowing, duty, repayment & offset tools.' },
-  { key: 'E.6b', code: 'E.6', name: 'Display Digital Landing Page', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Public product & campaign entry page.' },
+  { key: 'E.6', code: 'E.6', name: 'Customer Calculators', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Borrowing, duty, repayment & offset tools.' },
+  { key: 'E.7', code: 'E.7', name: 'Display Digital Landing Page', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Public product & campaign entry page.' },
   { key: 'E.9', code: 'E.9', name: 'Retrieve Home Lending Opportunity', family: 'E', l2GroupId: 'grp-enterprise', l2Group: 'Other Enterprise Capabilities', stages: ['Explore'], primaryStage: 'Shared', band: 'Shared', scope: 'In Scope', shortNote: 'Pull CRM lead or pre-approved offer.' },
 ];
 
@@ -335,7 +334,7 @@ export function generateCapabilityMarkdown(): string {
     '',
     `> Structured across **6 L1 stages** (` +
       L1_STAGES.map((s) => s.label).join(' → ') +
-      `), **${EXPERIENCE_CAPABILITIES.length} L2 experience capabilities**, **${L2_GROUPS.length} L2 business/platform groups**, and **${CAPABILITIES_L3.length} L3 mapped tiles** (${uniqueCodes} unique codes).`,
+      `), **${EXPERIENCE_CAPABILITIES.length} L2 experience capabilities**, **${L2_GROUPS.length} L2 business/platform groups**, and **${uniqueCodes} unique L3 capabilities**.`,
     '',
     '## L1 Stages (6)',
     '',

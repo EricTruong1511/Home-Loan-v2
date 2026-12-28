@@ -53,11 +53,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'market-research.md',
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '28 Dec 2026 · 08:23',
+        author: 'Eric',
+        changeSummary: 'Removed duplicated hardcoded pain-point summary entries; now derives 8 balanced executive highlights (2 per group across Borrower, Broker, Banker & Credit, and Settlement & Servicing) directly from the canonical 24-item Pain Points & Solutions catalogue.',
+        status: 'Current',
+      },
+      {
         version: 'v1.2',
         updatedAt: '28 Dec 2026 · 06:38',
         author: 'Eric',
         changeSummary: 'Aligned Pain Point IDs (PP-01..PP-10) with Pain Points & Solutions doc and replaced legacy CAP-xx codes with canonical dot capability codes.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.1',
@@ -130,11 +137,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'capability-list.md',
     entries: [
       {
+        version: 'v1.4',
+        updatedAt: '28 Dec 2026 · 08:23',
+        author: 'Eric',
+        changeSummary: 'Deduplicated L3 capabilities: consolidated duplicate E.3 (Perform Customer Onboarding) entries into a single cross-stage capability and assigned Display Digital Landing Page its own unique code E.7 (71 unique 1:1 L3 capabilities with zero duplicates).',
+        status: 'Current',
+      },
+      {
         version: 'v1.3',
         updatedAt: '23 Dec 2026 · 05:29',
         author: 'Eric',
         changeSummary: 'Added revision history table to UI and Markdown export.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.2',

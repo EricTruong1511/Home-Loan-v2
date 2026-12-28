@@ -1,6 +1,6 @@
 # Eric Home — 3-Level Home Loan Capability List
 
-> Structured across **6 L1 stages** (Explore → Apply → Assess & Verify → Setup & Get → Manage → Close), **39 L2 experience capabilities**, **13 L2 business/platform groups**, and **72 L3 mapped tiles** (70 unique codes).
+> Structured across **6 L1 stages** (Explore → Apply → Assess & Verify → Setup & Get → Manage → Close), **39 L2 experience capabilities**, **13 L2 business/platform groups**, and **71 unique L3 capabilities**.
 
 ## L1 Stages (6)
 
@@ -8,7 +8,7 @@
 | :--- | :--- | :--- | :---: | :---: |
 | **Explore** | Check borrowing power & options | In scope | 10 | 4 |
 | **Apply** | Submit deal, docs & consents | In scope | 6 | 22 |
-| **Assess & Verify** | Verify facts, risk & issue offer | In scope | 6 | 20 |
+| **Assess & Verify** | Verify facts, risk & issue offer | In scope | 6 | 19 |
 | **Setup & Get** | Open accounts, settle & fund | In scope | 9 | 15 |
 | **Manage** | Track, adjust & support loan | Experience only (core out of scope) | 8 | 0 |
 | **Close** | Discharge or pay out loan | Out of initial scope | 0 | 0 |
@@ -104,7 +104,6 @@
 | `A.10` | **Capture Compliance Consent** | Apply | Log privacy, credit bureau & CDR consents. |
 | `A.11` | **Perform Product Eligibility** | Apply | Check product & TMD fit upfront. |
 | `A.12` | **Retrieve / Capture Product Selection** | Apply | Save chosen products & split ratios. |
-| `E.3` | **Perform Customer Onboarding** | Assess & Verify | Onboard new-to-bank borrowers & CIS profile. |
 | `AV.7` | **Perform Product Verification** | Assess & Verify | Confirm loan terms match policy & TMD. |
 | `AV.8` | **Perform Consent / Compliance Verification** | Assess & Verify | Verify NCCP, privacy & BID records. |
 | `AV.9` | **Generate Commission Quote** | Assess & Verify | Calculate broker upfront & trail fees. |
@@ -222,10 +221,10 @@
 
 | Code | Capability | Stages | Summary |
 | :---: | :--- | :--- | :--- |
-| `E.3` | **Perform Customer Onboarding** | Explore, Assess & Verify | Shared bank-wide onboarding service. |
+| `E.3` | **Perform Customer Onboarding** | Explore, Assess & Verify | Shared bank-wide onboarding service for new-to-bank borrowers & CIS profiles. |
 | `E.5` | **Create Appointment** | Explore | Book banker call or branch meeting. |
 | `E.6` | **Customer Calculators** | Explore | Borrowing, duty, repayment & offset tools. |
-| `E.6` | **Display Digital Landing Page** | Explore | Public product & campaign entry page. |
+| `E.7` | **Display Digital Landing Page** | Explore | Public product & campaign entry page. |
 | `E.9` | **Retrieve Home Lending Opportunity** | Explore | Pull CRM lead or pre-approved offer. |
 
 
@@ -233,7 +232,8 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history table to UI and Markdown export. | Current |
+| **v1.4** | 28 Dec 2026 · 08:23 | Eric | Deduplicated L3 capabilities: consolidated duplicate E.3 (Perform Customer Onboarding) entries into a single cross-stage capability and assigned Display Digital Landing Page its own unique code E.7 (71 unique 1:1 L3 capabilities with zero duplicates). | Current |
+| **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history table to UI and Markdown export. | Updated |
 | **v1.2** | 23 Dec 2026 · 05:17 | Eric | Aligned E.8 (floor/refi buffer/DTI cap), AV.1 (biometric liveness), A.7 (Rate Lock/break cost/$350 discharge), S.5 (5%/2% schemes), S.7 (≤2-borrower split), and A.9. | Updated |
 | **v1.1** | 22 Dec 2026 · 14:20 | Eric | Aligned document capture (CO.1/A.18), outbound e-sign docs (A.9), and customer notifications (CO.7). | Updated |
 | **v1.0** | 10 Dec 2026 · 09:30 | Eric | Initial L1–L2 capability catalogue covering Explore, Apply, Assess & Verify, Setup & Get, Manage, and Close. | Baseline |

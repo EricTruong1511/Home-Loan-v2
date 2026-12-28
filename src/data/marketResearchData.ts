@@ -1,3 +1,4 @@
+import { PAIN_POINTS_SOLUTIONS } from './painPointsData';
 import { formatRevisionMarkdown } from './revisionHistory';
 
 export interface HeadlineMetric {
@@ -38,7 +39,7 @@ export interface MarketDriver {
 
 export interface CustomerPainPoint {
   id: string;
-  segment: 'Borrower' | 'Broker' | 'Banker & Credit';
+  segment: 'Borrower' | 'Broker' | 'Banker & Credit' | 'Settlement & Servicing';
   severity: 'Critical' | 'High' | 'Medium';
   title: string;
   evidence: string;
@@ -218,96 +219,35 @@ export const MARKET_DRIVERS: MarketDriver[] = [
   },
 ];
 
-export const CUSTOMER_PAIN_POINTS: CustomerPainPoint[] = [
-  {
-    id: 'PP-01',
-    segment: 'Borrower',
-    severity: 'Critical',
-    title: 'Stuck in "Mortgage Prison"',
-    evidence: '~9.4%+ stress-test rate',
-    painDescription: 'Reliable payers fail the 3% buffer test when refinancing.',
-    ericHomeSolution: 'Transparent borrowing sandbox & card-limit simulator.',
-    mappedCapabilities: ['E.6', 'E.8', 'A.19'],
-    mappedBpmnNodes: ['task-decision-engine', 'task-cis-capture'],
-  },
-  {
-    id: 'PP-02',
-    segment: 'Borrower',
-    severity: 'High',
-    title: 'Endless Document Chasing',
-    evidence: 'Payslips, NOAs & 90-day statements',
-    painDescription: 'Manual PDF uploads trigger repeat requests and delays.',
-    ericHomeSolution: '90-day CDR feed + smart OCR with quick banker review.',
-    mappedCapabilities: ['A.17', 'CO.1', 'A.18', 'CO.12'],
-    mappedBpmnNodes: ['task-broker-submit', 'task-ai-ocr', 'task-ocr-review'],
-  },
-  {
-    id: 'PP-03',
-    segment: 'Borrower',
-    severity: 'High',
-    title: 'Loyalty Tax & Hidden Pricing',
-    evidence: '~6.4% existing avg rate',
-    painDescription: 'Long-time borrowers pay more unless they push to switch.',
-    ericHomeSolution: 'LVR-tiered rates, comparison rates & 5-year cost view.',
-    mappedCapabilities: ['E.4', 'A.11', 'A.12', 'A.7'],
-    mappedBpmnNodes: ['task-cis-capture'],
-  },
-  {
-    id: 'PP-04',
-    segment: 'Borrower',
-    severity: 'High',
-    title: 'Slow Refinance & Discharge',
-    evidence: '4–6 weeks typical cycle',
-    painDescription: 'Outgoing banks take 10–14 business days to release titles.',
-    ericHomeSolution: 'PEXA workspace orchestration & FASTRefi tracking.',
-    mappedCapabilities: ['S.6', 'S.9', 'S.11'],
-    mappedBpmnNodes: ['task-pexa-ws', 'task-rtgs-disburse'],
-  },
-  {
-    id: 'PP-05',
-    segment: 'Borrower',
-    severity: 'Medium',
-    title: 'Surprise Valuation Shortfalls',
-    evidence: '28.2% loans at LVR ≥80%',
-    painDescription: 'Low valuations push buyers over 80% LVR into LMI.',
-    ericHomeSolution: 'AVM-first cascade & cross-collateral toggle.',
-    mappedCapabilities: ['A.13', 'AV.14', 'S.8'],
-    mappedBpmnNodes: ['task-avm-order', 'gw-val-check', 'task-panel-val'],
-  },
-  {
-    id: 'PP-07',
-    segment: 'Broker',
-    severity: 'Critical',
-    title: 'Re-Typing the Same Deal Twice',
-    evidence: '81.7% broker-originated flow',
-    painDescription: 'Brokers re-enter ApplyOnline files and chase call centres.',
-    ericHomeSolution: 'LIXI 2.2 intake + live webhook status tracking.',
-    mappedCapabilities: ['A.1', 'AV.11', 'AV.8'],
-    mappedBpmnNodes: ['ev-start', 'task-broker-submit'],
-  },
-  {
-    id: 'PP-09',
-    segment: 'Banker & Credit',
-    severity: 'High',
-    title: 'Slow Manual Credit Memos',
-    evidence: '1–2 wk queue at peak',
-    painDescription: 'Analysts stitch bureau, payslip & valuation data by hand.',
-    ericHomeSolution: 'Parallel checks + Credit Copilot draft memo.',
-    mappedCapabilities: ['AV.10', 'CO.12', 'AV.4', 'AV.13'],
-    mappedBpmnNodes: ['gw-parallel-fork', 'task-copilot-memo', 'task-credit-signoff'],
-  },
-  {
-    id: 'PP-10',
-    segment: 'Banker & Credit',
-    severity: 'Medium',
-    title: 'Spreadsheet Errors on Split Loans',
-    evidence: 'High-ticket NSW/QLD/WA deals',
-    painDescription: 'Spreadsheets break on multi-split offsets & securities.',
-    ericHomeSolution: 'Built-in split builder + auto core account setup.',
-    mappedCapabilities: ['A.12', 'S.3', 'S.7', 'S.8'],
-    mappedBpmnNodes: ['task-cis-capture', 'task-core-provision'],
-  },
-];
+// Derived directly from the canonical 24-item PAIN_POINTS_SOLUTIONS catalogue (2 highlights per stakeholder group)
+const HIGHLIGHT_PAIN_POINT_IDS = [
+  'PP-01',
+  'PP-02',
+  'PP-07',
+  'PP-14',
+  'PP-09',
+  'PP-19',
+  'PP-20',
+  'PP-21',
+] as const;
+
+export const CUSTOMER_PAIN_POINTS: CustomerPainPoint[] = HIGHLIGHT_PAIN_POINT_IDS.map((id) => {
+  const item = PAIN_POINTS_SOLUTIONS.find((p) => p.id === id);
+  if (!item) {
+    throw new Error(`Missing canonical pain point highlight: ${id}`);
+  }
+  return {
+    id: item.id,
+    segment: item.segment,
+    severity: item.severity,
+    title: item.title,
+    evidence: item.marketEvidence,
+    painDescription: item.painDescription,
+    ericHomeSolution: `${item.solutionTitle}: ${item.solutionSummary}`,
+    mappedCapabilities: item.mappedCapabilities,
+    mappedBpmnNodes: item.mappedBpmnNodes,
+  };
+});
 
 export const BIG_FOUR_PERFORMANCE: BigFourBankPerformance[] = [
   {

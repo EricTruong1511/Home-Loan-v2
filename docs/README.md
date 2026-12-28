@@ -21,7 +21,7 @@
 ## Design & Engineering (5)
 | Document | Purpose | Source |
 | :--- | :--- | :--- |
-| [`capability-list.md`](./capability-list.md) | 70 unique L3 lending capabilities (72 mapped tiles across 6 L1 stages: `E.x`, `A.x`, `AV.x`, `S.x`, `CO.x`, `C.x`) | `src/data/capabilityData.ts` |
+| [`capability-list.md`](./capability-list.md) | 71 unique L3 lending capabilities across 6 L1 stages (`E.x`, `A.x`, `AV.x`, `S.x`, `CO.x`, `C.x`) | `src/data/capabilityData.ts` |
 | [`architecture.md`](./architecture.md) | BIAN 9.0 aligned AU-sovereign target architecture (Customer, Banker & Broker channels) & sequence flows | `src/data/architectureData.ts` |
 | [`data-and-integration-spec.md`](./data-and-integration-spec.md) | Canonical entities, LIXI 2.2 ↔ BIAN 9.0 mapping, AU partner API contracts, ARS 223 & 4-wave migration | `src/data/dataIntegrationData.ts` |
 | [`non-functional-requirements.md`](./non-functional-requirements.md) | 34 NFRs (Performance, Security, DR, Accessibility, AI Governance), SLO tiers & QA verification plan | `src/data/nfrData.ts` |

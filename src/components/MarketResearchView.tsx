@@ -33,6 +33,7 @@ const SEGMENT_FILTERS: Array<'All' | CustomerPainPoint['segment']> = [
   'Borrower',
   'Broker',
   'Banker & Credit',
+  'Settlement & Servicing',
 ];
 
 function getSeverityClass(level: 'Critical' | 'High' | 'Medium'): string {
