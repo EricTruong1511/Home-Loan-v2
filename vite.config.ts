@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   const isGitHubPages = process.env.GITHUB_PAGES === 'true';
-  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'home_loan';
+  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'Home-Loan-v2';
   return {
     base: isGitHubPages ? `/${repoName}/` : '/',
     plugins: [
@@ -14,7 +14,7 @@ export default defineConfig(() => {
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // in production builds, and writes GitHub Pages .nojekyll + 404.html fallback.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -27,6 +27,13 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          if (isGitHubPages && fs.existsSync(distDir)) {
+            fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
+            const indexHtml = path.join(distDir, 'index.html');
+            if (fs.existsSync(indexHtml)) {
+              fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
+            }
           }
         },
       },

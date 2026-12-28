@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -59,70 +59,27 @@ import {
   WorkspaceMode,
 } from './types/loan';
 
-// Lazy-load secondary views so the initial landing bundle stays fast and lean
-const CalculatorsView = lazy(() =>
-  import('./components/CalculatorsView').then((m) => ({ default: m.CalculatorsView }))
-);
-const PreApprovalFlowView = lazy(() =>
-  import('./components/PreApprovalFlowView').then((m) => ({ default: m.PreApprovalFlowView }))
-);
-const ScenariosPipelineView = lazy(() =>
-  import('./components/ScenariosPipelineView').then((m) => ({ default: m.ScenariosPipelineView }))
-);
-const PortfolioDashboardView = lazy(() =>
-  import('./components/PortfolioDashboardView').then((m) => ({ default: m.PortfolioDashboardView }))
-);
-const PolicyControlsView = lazy(() =>
-  import('./components/PolicyControlsView').then((m) => ({ default: m.PolicyControlsView }))
-);
-const MarketResearchView = lazy(() =>
-  import('./components/MarketResearchView').then((m) => ({ default: m.MarketResearchView }))
-);
-const PainPointsView = lazy(() =>
-  import('./components/PainPointsView').then((m) => ({ default: m.PainPointsView }))
-);
-const CapabilityListView = lazy(() =>
-  import('./components/CapabilityListView').then((m) => ({ default: m.CapabilityListView }))
-);
-const ArchitectureView = lazy(() =>
-  import('./components/ArchitectureView').then((m) => ({ default: m.ArchitectureView }))
-);
-const BpmnProcessView = lazy(() =>
-  import('./components/BpmnProcessView').then((m) => ({ default: m.BpmnProcessView }))
-);
-const ComplianceLegalView = lazy(() =>
-  import('./components/ComplianceLegalView').then((m) => ({ default: m.ComplianceLegalView }))
-);
-const DocumentsTemplatesView = lazy(() =>
-  import('./components/DocumentsTemplatesView').then((m) => ({ default: m.DocumentsTemplatesView }))
-);
-const RoadmapView = lazy(() =>
-  import('./components/RoadmapView').then((m) => ({ default: m.RoadmapView }))
-);
-const PlatformBenchmarkView = lazy(() =>
-  import('./components/PlatformBenchmarkView').then((m) => ({ default: m.PlatformBenchmarkView }))
-);
-const NfrView = lazy(() =>
-  import('./components/NfrView').then((m) => ({ default: m.NfrView }))
-);
-const BusinessCaseView = lazy(() =>
-  import('./components/BusinessCaseView').then((m) => ({ default: m.BusinessCaseView }))
-);
-const ProductSpecView = lazy(() =>
-  import('./components/ProductSpecView').then((m) => ({ default: m.ProductSpecView }))
-);
-const OperatingModelView = lazy(() =>
-  import('./components/OperatingModelView').then((m) => ({ default: m.OperatingModelView }))
-);
-const DataIntegrationView = lazy(() =>
-  import('./components/DataIntegrationView').then((m) => ({ default: m.DataIntegrationView }))
-);
-const PrivacyAiRiskView = lazy(() =>
-  import('./components/PrivacyAiRiskView').then((m) => ({ default: m.PrivacyAiRiskView }))
-);
-const GoLivePlanView = lazy(() =>
-  import('./components/GoLivePlanView').then((m) => ({ default: m.GoLivePlanView }))
-);
+import { ArchitectureView } from './components/ArchitectureView';
+import { BpmnProcessView } from './components/BpmnProcessView';
+import { BusinessCaseView } from './components/BusinessCaseView';
+import { CalculatorsView } from './components/CalculatorsView';
+import { CapabilityListView } from './components/CapabilityListView';
+import { ComplianceLegalView } from './components/ComplianceLegalView';
+import { DataIntegrationView } from './components/DataIntegrationView';
+import { DocumentsTemplatesView } from './components/DocumentsTemplatesView';
+import { GoLivePlanView } from './components/GoLivePlanView';
+import { MarketResearchView } from './components/MarketResearchView';
+import { NfrView } from './components/NfrView';
+import { OperatingModelView } from './components/OperatingModelView';
+import { PainPointsView } from './components/PainPointsView';
+import { PlatformBenchmarkView } from './components/PlatformBenchmarkView';
+import { PolicyControlsView } from './components/PolicyControlsView';
+import { PortfolioDashboardView } from './components/PortfolioDashboardView';
+import { PreApprovalFlowView } from './components/PreApprovalFlowView';
+import { PrivacyAiRiskView } from './components/PrivacyAiRiskView';
+import { ProductSpecView } from './components/ProductSpecView';
+import { RoadmapView } from './components/RoadmapView';
+import { ScenariosPipelineView } from './components/ScenariosPipelineView';
 
 const STORAGE_KEY = 'eric_home_au_prototype_v1';
 const LEGACY_STORAGE_KEY = 'bayside_home_au_prototype_v1';
@@ -565,16 +522,6 @@ function isCalculatorSubTab(section: NavSection): section is CalculatorSubTab {
   return section === 'borrowing' || section === 'products' || section === 'simulator';
 }
 
-function TabLoadingFallback() {
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl p-8 flex items-center justify-center min-h-[260px]">
-      <div className="flex items-center gap-3 text-sm text-slate-500">
-        <span className="w-4 h-4 rounded-full border-2 border-slate-200 border-t-[#C80000] animate-spin" />
-        <span>Loading view…</span>
-      </div>
-    </div>
-  );
-}
 
 interface SidebarContentProps {
   workspaceMode: WorkspaceMode;
@@ -1095,7 +1042,6 @@ export default function App() {
             />
           )}
 
-          <Suspense fallback={<TabLoadingFallback />}>
             {activeNav === 'calculators' && (
               <CalculatorsView
                 activeSubTab={calculatorSubTab}
@@ -1249,7 +1195,6 @@ export default function App() {
                 onOpenPrototype={() => navigateTo('journey')}
               />
             )}
-          </Suspense>
 
           {revisionDocKey && (
             <div className="print:hidden">
