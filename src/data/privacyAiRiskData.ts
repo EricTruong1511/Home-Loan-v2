@@ -80,11 +80,11 @@ export const PIA_ASSESSMENT_ROWS: PiaAssessmentRow[] = [
   {
     id: 'PIA-05',
     privacyPrinciple: 'Banking Code 2025 · DFV Safe Mode Privacy',
-    dataFlow: 'Joint applications, SMS alerts (CO.7), co-borrower notifications, and shared redraw requests',
+    dataFlow: 'Joint applications, SMS alerts (CO.7), Wet-Sign Express Post packs (OB-12), co-borrower notifications, and shared redraw requests',
     inherentRisk: 'Critical',
-    ericHomeControl: 'DFV Safe Mode suppresses shared address/contact disclosures, routes private alerts to safe channel, and freezes joint redraw where flagged.',
+    ericHomeControl: 'DFV Safe Mode suppresses shared address/contact disclosures, routes physical Wet-Sign packs strictly to a safe PO Box or private Branch pickup (never shared home address), routes private alerts to safe channel, and freezes joint redraw where flagged.',
     residualRisk: 'Low',
-    linkedRef: 'REG-12 · OB-09',
+    linkedRef: 'REG-12 · OB-09, OB-12',
   },
   {
     id: 'PIA-06',
@@ -104,6 +104,15 @@ export const PIA_ASSESSMENT_ROWS: PiaAssessmentRow[] = [
     residualRisk: 'Low',
     linkedRef: 'REG-05, REG-17 · NFR-OBS-03',
   },
+  {
+    id: 'PIA-08',
+    privacyPrinciple: 'APP 13 · Correction of Personal Info (Change of Name)',
+    dataFlow: 'Marriage, Divorce, BDM Deed Poll & DFV legal name updates across loan, offset, CCR & optional PEXA Title',
+    inherentRisk: 'High',
+    ericHomeControl: '$0-fee self-serve flow requiring official State/Territory BDM cert (DOC-25) + DVS/ARNECC VOI (SIGN-11); encrypted previous_legal_names_enc history; zero co-borrower notice in DFV Safe Mode (OB-11).',
+    residualRisk: 'Low',
+    linkedRef: 'REG-12, REG-15, REG-17, REG-19 · OB-11',
+  },
 ];
 
 export const DATA_CLASSIFICATION: DataClassificationRow[] = [
@@ -116,7 +125,7 @@ export const DATA_CLASSIFICATION: DataClassificationRow[] = [
   },
   {
     tier: 'Confidential (Tier 2)',
-    examples: 'Loan applications (HL-*), contracts (SIGN-01..10), valuations, credit memos, settlement payouts',
+    examples: 'Loan applications (HL-*), contracts (SIGN-01..11), valuations, credit memos, settlement payouts',
     encryptionAndStorage: 'TLS 1.3 · AES-256-GCM AU KMS · Sydney primary + Melbourne DR',
     accessControl: 'Authenticated borrower (own deals), assigned broker (ACL scoped), banker/credit DLA tier',
     retentionAndPurge: '7-year immutable WORM retention post loan closure (CO.11)',
@@ -172,7 +181,7 @@ export const AI_MODEL_RISK_CARDS: AiModelRiskCard[] = [
   {
     id: 'AI-01',
     modelName: 'Eric Home Document AI OCR & Classifier',
-    purpose: 'Classifies uploaded documents (DOC-01..24), extracts income/liability/contract fields, and screens PDFs for tampering.',
+    purpose: 'Classifies uploaded documents (DOC-01..25 incl. official BDM name certificates), extracts income/liability/contract fields, and screens PDFs for tampering.',
     hostingAndResidency: 'Private AU VPC endpoint in Sydney (ap-southeast-2); zero third-party model training.',
     inputRedaction: 'Automated TFN masking & non-essential metadata stripping prior to inference.',
     decisionAuthority: 'Advisory extraction only — NEVER approves, declines, or overrides credit policy rules.',

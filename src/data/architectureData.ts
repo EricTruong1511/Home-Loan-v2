@@ -135,8 +135,8 @@ export const ARCHITECTURE_NODES: ArchitectureNode[] = [
     summary: 'Direct digital workspace for borrowers across calculators, 4-step pre-approval with 30-day draft resume, A4 Sign Pack e-sign, and post-settlement self-serve.',
     responsibilities: [
       'Borrowing Power, Rates & Splits, and Offset calculators (E.6)',
-      'Pre-approval intake, 30-day draft resume, and A4 Customer Sign Pack (SIGN-01..10)',
-      'Stage 5 self-serve hub: Redraw, 1–5yr Refix, 48h Co-Borrower Digital Consent & Construction Progress Payments',
+      'Pre-approval intake, 30-day draft resume, e-Sign vs. Wet-Sign delivery capture (A.10) & A4 Customer Sign Pack (SIGN-01..11)',
+      'Stage 5 self-serve hub: Redraw, 1–5yr Refix, Legal Change of Name (BDM/PEXA), 48h Co-Borrower Digital Consent & Construction Progress Payments',
     ],
     protocols: 'HTTPS / TLS 1.3 · Passkey / MFA OIDC · WCAG 2.1 AA',
     slaTarget: '99.95% availability · LCP ≤ 2.5s · INP ≤ 200ms',

@@ -192,7 +192,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -209,7 +209,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Mandatory laws</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">
             {counts.mandatory}
           </p>
           <p className="mt-1 text-xs text-slate-500">Statutory obligations</p>
@@ -269,7 +269,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search statute, obligation, control, or owner (e.g. FAR, ADM, SPF, CoP, s.72, DTI)..."
-                  className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
 
@@ -278,7 +278,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value as 'All' | ObligationClass)}
                   aria-label="Filter by obligation class"
-                  className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 >
                   {OBLIGATION_CLASSES.map((cls) => (
                     <option key={cls} value={cls}>
@@ -291,7 +291,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value as 'All' | ImpactedStage)}
                   aria-label="Filter by origination stage"
-                  className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 >
                   {IMPACTED_STAGES.map((stage) => (
                     <option key={stage} value={stage}>
@@ -309,7 +309,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                       setSelectedClass('All');
                       setSelectedStage('All');
                     }}
-                    className="px-3 py-2 text-xs font-medium text-[#C80000] hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3 py-2 text-xs font-medium text-brand-text hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Clear
                   </button>
@@ -328,7 +328,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                       onClick={() => setSelectedRegulator(reg)}
                       className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'bg-[#C80000] text-white border-[#C80000]'
+                          ? 'bg-brand text-brand-on border-brand'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                       }`}
                     >
@@ -349,7 +349,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                     key={fg.regulator}
                     type="button"
                     onClick={() => setSelectedRegulator(fg.regulator)}
-                    className="text-left p-3 rounded-lg bg-slate-50/80 border border-slate-200/80 hover:border-[#C80000]/40 hover:bg-red-50/20 transition-colors cursor-pointer"
+                    className="text-left p-3 rounded-lg bg-slate-50/80 border border-slate-200/80 hover:border-brand/40 hover:bg-brand-soft/60 transition-colors cursor-pointer"
                   >
                     <p className="text-xs font-semibold text-slate-900">{fg.regulator}</p>
                     <p className="mt-1 text-[11px] text-slate-600 leading-snug">{fg.summary}</p>
@@ -428,7 +428,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4">
               <p className="text-xs font-medium text-slate-500">Not Yet Fully Supported</p>
-              <p className="mt-1.5 text-2xl font-bold text-[#C80000] tabular-nums">
+              <p className="mt-1.5 text-2xl font-bold text-brand-text tabular-nums">
                 {auditSummary.unsupported.length}
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500">
@@ -467,7 +467,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                 onClick={() => setAuditViewFilter(f.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                   auditViewFilter === f.id
-                    ? 'bg-[#C80000] text-white border-[#C80000]'
+                    ? 'bg-brand text-brand-on border-brand'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -552,7 +552,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                         <th className="py-2.5 px-3 whitespace-nowrap">Risk Level</th>
                         <th className="py-2.5 px-3 min-w-[210px]">Risk Exposure / Consequence</th>
                         <th className="py-2.5 px-3 min-w-[210px]">Gap Detail</th>
-                        <th className="py-2.5 px-4 min-w-[220px] text-[#C80000]">Required Mitigation</th>
+                        <th className="py-2.5 px-4 min-w-[220px] text-brand-text">Required Mitigation</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -574,7 +574,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                               <td className="py-3 px-3 whitespace-nowrap">
                                 <span
                                   className={`font-semibold ${
-                                    a.alignment === 'Gap' ? 'text-[#C80000]' : 'text-amber-700'
+                                    a.alignment === 'Gap' ? 'text-brand-text' : 'text-amber-700'
                                   }`}
                                 >
                                   {a.alignment === 'Gap' ? 'Not Supported' : 'Partial'}
@@ -584,7 +584,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                                 <span
                                   className={`font-semibold ${
                                     risk === 'Critical'
-                                      ? 'text-[#C80000]'
+                                      ? 'text-brand-text'
                                       : risk === 'High'
                                       ? 'text-amber-700'
                                       : 'text-slate-700'
@@ -594,7 +594,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                                 </span>
                               </td>
                               <td className="py-3 px-3 text-slate-800 leading-relaxed">
-                                <span className="font-medium text-[#C80000]">{reg?.consequence}</span>
+                                <span className="font-medium text-brand-text">{reg?.consequence}</span>
                                 <div className="text-[11px] text-slate-500 mt-0.5">Owner: {reg?.owner}</div>
                               </td>
                               <td className="py-3 px-3 text-slate-700 leading-relaxed">
@@ -631,7 +631,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                     <th className="py-2.5 px-3 whitespace-nowrap">Risk</th>
                     <th className="py-2.5 px-3 min-w-[200px]">Area &amp; Related Regs</th>
                     <th className="py-2.5 px-3 min-w-[220px]">Why Prototype Is Not Enough</th>
-                    <th className="py-2.5 px-3 min-w-[240px] text-[#C80000]">Required Before Launch</th>
+                    <th className="py-2.5 px-3 min-w-[240px] text-brand-text">Required Before Launch</th>
                     <th className="py-2.5 px-4 whitespace-nowrap">Owner</th>
                   </tr>
                 </thead>
@@ -645,7 +645,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                         <span
                           className={`font-semibold ${
                             prr.riskLevel === 'Critical'
-                              ? 'text-[#C80000]'
+                              ? 'text-brand-text'
                               : prr.riskLevel === 'High'
                               ? 'text-amber-700'
                               : 'text-slate-700'
@@ -701,7 +701,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4">
               <p className="text-xs font-medium text-slate-500">Gaps (Missing)</p>
-              <p className="mt-1.5 text-2xl font-bold text-[#C80000] tabular-nums">
+              <p className="mt-1.5 text-2xl font-bold text-brand-text tabular-nums">
                 {alignmentCounts.gap}
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500">{alignmentCounts.p0} critical P0 items</p>
@@ -725,7 +725,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                     className="p-3 rounded-lg bg-red-50/40 border border-red-100"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-semibold text-[#C80000]">
+                      <span className="font-mono font-semibold text-brand-text">
                         {a.regId} · {a.alignment}
                       </span>
                       <span className="text-[11px] font-medium text-slate-600">{a.effort}</span>
@@ -751,7 +751,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                     onClick={() => setAlignFilter(st)}
                     className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       alignFilter === st
-                        ? 'bg-[#C80000] text-white border-[#C80000]'
+                        ? 'bg-brand text-brand-on border-brand'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -786,7 +786,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                     <th className="py-3 px-3 whitespace-nowrap">Priority</th>
                     <th className="py-3 px-3 min-w-[160px]">Where in Prototype</th>
                     <th className="py-3 px-3 min-w-[220px]">Current Finding</th>
-                    <th className="py-3 px-4 min-w-[250px] text-[#C80000]">Suggested Improvement</th>
+                    <th className="py-3 px-4 min-w-[250px] text-brand-text">Suggested Improvement</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -806,7 +806,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                                 ? 'text-emerald-700'
                                 : a.alignment === 'Partial'
                                 ? 'text-amber-700'
-                                : 'text-[#C80000]'
+                                : 'text-brand-text'
                             }`}
                           >
                             {a.alignment}
@@ -855,7 +855,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                   <th className="py-3 px-3 min-w-[180px]">Westpac</th>
                   <th className="py-3 px-3 min-w-[180px]">NAB</th>
                   <th className="py-3 px-3 min-w-[180px]">ANZ</th>
-                  <th className="py-3 px-4 min-w-[200px] text-[#C80000]">Eric Home Design</th>
+                  <th className="py-3 px-4 min-w-[200px] text-brand-text">Eric Home Design</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -899,7 +899,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                   <th className="py-3 px-3 whitespace-nowrap">Regulator / Framework</th>
                   <th className="py-3 px-3 min-w-[260px]">Historical Issue</th>
                   <th className="py-3 px-3 min-w-[180px]">Penalty / Remediation</th>
-                  <th className="py-3 px-4 min-w-[220px] text-[#C80000]">Eric Home Safeguard</th>
+                  <th className="py-3 px-4 min-w-[220px] text-brand-text">Eric Home Safeguard</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -917,7 +917,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                       <div className="font-semibold text-slate-900">{c.title}</div>
                       <div className="mt-1 text-slate-600 leading-relaxed">{c.whatWentWrong}</div>
                     </td>
-                    <td className="py-3.5 px-3 font-medium text-[#C80000] leading-relaxed">
+                    <td className="py-3.5 px-3 font-medium text-brand-text leading-relaxed">
                       {c.outcome}
                     </td>
                     <td className="py-3.5 px-4 text-slate-800 bg-red-50/25 leading-relaxed">
@@ -967,7 +967,7 @@ export function ComplianceLegalView({ onNotify }: ComplianceLegalViewProps) {
                           m.status === 'Active'
                             ? 'text-emerald-700'
                             : m.status === 'Effective Dec 2026'
-                            ? 'text-[#C80000]'
+                            ? 'text-brand-text'
                             : 'text-amber-700'
                         }`}
                       >
@@ -1016,7 +1016,7 @@ function ComplianceRow({
       >
         <td className="py-3.5 pl-4 pr-2 text-slate-400 align-top">
           {expanded ? (
-            <ChevronDown className="w-4 h-4 text-[#C80000] mt-0.5" />
+            <ChevronDown className="w-4 h-4 text-brand-text mt-0.5" />
           ) : (
             <ChevronRight className="w-4 h-4 mt-0.5" />
           )}
@@ -1067,7 +1067,7 @@ function ComplianceRow({
                   </div>
                   <div>
                     <p className="font-semibold text-slate-700">Non-compliance impact</p>
-                    <p className="mt-0.5 text-[#C80000]">{item.consequence}</p>
+                    <p className="mt-0.5 text-brand-text">{item.consequence}</p>
                   </div>
                 </div>
               </div>

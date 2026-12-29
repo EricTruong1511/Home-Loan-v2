@@ -136,7 +136,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
               href="https://bian.org/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-[#C80000] hover:underline"
+              className="inline-flex items-center gap-0.5 font-medium text-brand-text hover:underline"
             >
               BIAN
               <ExternalLink className="w-3 h-3" />
@@ -146,7 +146,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
               href="https://bian.org/servicelandscape-9-0/index.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-[#C80000] hover:underline"
+              className="inline-flex items-center gap-0.5 font-medium text-brand-text hover:underline"
             >
               Service Landscape 9.0
               <ExternalLink className="w-3 h-3" />
@@ -168,7 +168,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -183,7 +183,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-            <Gauge className="w-4 h-4 text-[#C80000] shrink-0" />
+            <Gauge className="w-4 h-4 text-brand-text shrink-0" />
             Key NFR Targets
           </span>
           <span className="text-slate-600">
@@ -207,7 +207,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
           <button
             type="button"
             onClick={onOpenNfr}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C80000] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             View full NFR doc (34)
             <ArrowRight className="w-3.5 h-3.5" />
@@ -302,7 +302,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                             onClick={() => setSelectedNodeId(node.id)}
                             className={`text-left p-3 rounded-lg border transition-colors cursor-pointer ${
                               isSelected
-                                ? 'bg-red-50 border-[#C80000] text-slate-900'
+                                ? 'bg-brand-soft border-brand text-slate-900'
                                 : isDownstream
                                 ? 'bg-amber-50/60 border-amber-300 text-slate-900'
                                 : isUpstream
@@ -336,7 +336,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
 
             <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-500">
               <span>
-                <strong className="text-[#C80000]">Red border:</strong> Selected
+                <strong className="text-brand-text">Red border:</strong> Selected
               </span>
               <span>
                 <strong className="text-emerald-700">Green border:</strong> Upstream caller
@@ -350,7 +350,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
           {/* Component Specification Inspector */}
           <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
             <div className="pb-3 border-b border-slate-100">
-              <p className="text-xs font-medium text-[#C80000]">{selectedNode.layer}</p>
+              <p className="text-xs font-medium text-brand-text">{selectedNode.layer}</p>
               <h2 className="mt-1 text-base font-bold text-slate-900">{selectedNode.name}</h2>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 {selectedNode.summary}
@@ -361,7 +361,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-slate-900">BIAN 9.0 alignment</span>
-                <span className="font-mono text-[11px] text-[#C80000] font-medium">
+                <span className="font-mono text-[11px] text-brand-text font-medium">
                   {selectedNode.bianRef.functionalPattern}
                 </span>
               </div>
@@ -460,7 +460,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs font-medium text-slate-500">Mapped Service Domains</p>
-              <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">
+              <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">
                 {BIAN_ALIGNMENTS.length}
               </p>
               <p className="mt-1 text-xs text-slate-500">Core lending &amp; compliance set</p>
@@ -497,7 +497,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                 Administration) and core product fulfillment (Mortgage Loan).
               </p>
             </div>
-            <span className="font-mono text-[11px] text-[#C80000] whitespace-nowrap shrink-0">
+            <span className="font-mono text-[11px] text-brand-text whitespace-nowrap shrink-0">
               POST .../mortgage-loan-arrangement/initiate
             </span>
           </section>
@@ -512,7 +512,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                   value={bianSearch}
                   onChange={(e) => setBianSearch(e.target.value)}
                   placeholder="Search BIAN domain, REST URI, Behavior Qualifier, L3 code (A.9, A.18, S.1), or AU rule..."
-                  className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
 
@@ -524,7 +524,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                   )
                 }
                 aria-label="Filter by reuse scope"
-                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000] shrink-0"
+                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand shrink-0"
               >
                 <option value="All">All reuse scopes</option>
                 <option value="Enterprise-wide">Enterprise-wide</option>
@@ -545,7 +545,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                         onClick={() => setSelectedArea(area)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
-                            ? 'bg-[#C80000] text-white border-[#C80000]'
+                            ? 'bg-brand text-brand-on border-brand'
                             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                         }`}
                       >
@@ -687,7 +687,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                       <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
                         {row.category}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[#C80000] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-brand-text whitespace-nowrap">
                         {row.httpMethod}
                       </td>
                       <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
@@ -718,7 +718,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                   onClick={() => setSelectedFlowId(flow.id)}
                   className={`px-4 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#C80000] text-white border-[#C80000]'
+                      ? 'bg-brand text-brand-on border-brand'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -748,7 +748,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {selectedFlow.steps.map((step) => (
                     <tr key={step.step} className="align-top hover:bg-slate-50/70">
-                      <td className="py-4 px-4 font-mono text-xs font-semibold text-[#C80000] tabular-nums">
+                      <td className="py-4 px-4 font-mono text-xs font-semibold text-brand-text tabular-nums">
                         {String(step.step).padStart(2, '0')}
                       </td>
                       <td className="py-4 px-4 text-xs text-slate-800 whitespace-nowrap">
@@ -763,7 +763,7 @@ export function ArchitectureView({ onNotify, onOpenNfr }: ArchitectureViewProps)
                         <div className="font-medium text-slate-900">
                           {step.bianOperation.split(' · ')[0]}
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#C80000] break-all">
+                        <div className="mt-0.5 font-mono text-[11px] text-brand-text break-all">
                           {step.bianOperation.split(' · ')[1]}
                         </div>
                       </td>
@@ -806,7 +806,7 @@ function BianRow({
       >
         <td className="py-3.5 pl-4 pr-2 text-slate-400 align-top">
           {expanded ? (
-            <ChevronDown className="w-4 h-4 text-[#C80000] mt-0.5" />
+            <ChevronDown className="w-4 h-4 text-brand-text mt-0.5" />
           ) : (
             <ChevronRight className="w-4 h-4 mt-0.5" />
           )}
@@ -855,7 +855,7 @@ function BianRow({
                   <p className="font-semibold text-slate-700">
                     REST API Template ({item.actionTerm} · {item.httpMethod})
                   </p>
-                  <p className="mt-0.5 font-mono text-[#C80000] break-all">
+                  <p className="mt-0.5 font-mono text-brand-text break-all">
                     {item.restUriTemplate}
                   </p>
                 </div>

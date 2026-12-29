@@ -14,6 +14,8 @@ import {
   Gauge,
   GitBranch,
   Home,
+  Landmark,
+  Layers,
   Lightbulb,
   ListChecks,
   Lock,
@@ -22,6 +24,7 @@ import {
   Menu,
   Milestone,
   Network,
+  Palette,
   Rocket,
   Scale,
   ShieldCheck,
@@ -42,6 +45,13 @@ import {
   DEFAULT_POLICY,
   getCalculatedProducts,
 } from './lib/auHomeLoanMath';
+import {
+  applyBankThemeToDocument,
+  BANK_THEME_MAP,
+  BANK_THEMES,
+  BankThemeId,
+  loadSavedBankTheme,
+} from './lib/bankThemes';
 import {
   deleteScenarioFromCloud,
   loadPolicyConfigFromCloud,
@@ -66,7 +76,10 @@ import { CalculatorsView } from './components/CalculatorsView';
 import { CapabilityListView } from './components/CapabilityListView';
 import { ComplianceLegalView } from './components/ComplianceLegalView';
 import { DataIntegrationView } from './components/DataIntegrationView';
+import { DatabaseModelView } from './components/DatabaseModelView';
+import { DesignSystemView } from './components/DesignSystemView';
 import { DocumentsTemplatesView } from './components/DocumentsTemplatesView';
+import { ExecutiveProposalView } from './components/ExecutiveProposalView';
 import { GoLivePlanView } from './components/GoLivePlanView';
 import { MarketResearchView } from './components/MarketResearchView';
 import { NfrView } from './components/NfrView';
@@ -301,7 +314,7 @@ const WORKSPACE_MODES: {
     id: 'program',
     label: 'Program Docs',
     shortLabel: 'Docs',
-    defaultNav: 'businesscase',
+    defaultNav: 'proposal',
     icon: Compass,
   },
 ];
@@ -374,6 +387,12 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
       title: 'Strategy & Commercial',
       items: [
         {
+          id: 'proposal',
+          label: 'Executive Proposal',
+          breadcrumb: 'Executive Project Proposal & Board Brief',
+          icon: Landmark,
+        },
+        {
           id: 'businesscase',
           label: 'Business Case & ROI',
           breadcrumb: 'Business Case & Financial Model',
@@ -427,6 +446,12 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
           icon: Database,
         },
         {
+          id: 'dbmodel',
+          label: 'Database & Data Model',
+          breadcrumb: 'Database Conceptual & Data Model',
+          icon: Layers,
+        },
+        {
           id: 'nfr',
           label: 'Non-Functional (NFR)',
           breadcrumb: 'Non-Functional Requirements',
@@ -437,6 +462,12 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
           label: 'BPMN Process',
           breadcrumb: 'BPMN 2.0 Loan Process',
           icon: Workflow,
+        },
+        {
+          id: 'designsystem',
+          label: 'Design System & Brand',
+          breadcrumb: 'Design System & Brand Guidelines',
+          icon: Palette,
         },
       ],
     },
@@ -487,6 +518,7 @@ const NAV_GROUPS_BY_MODE: Record<WorkspaceMode, NavGroup[]> = {
 function findPrimaryModeForNav(nav: NavSection): WorkspaceMode {
   if (nav === 'scenarios' || nav === 'portfolio' || nav === 'policy') return 'banker';
   if (
+    nav === 'proposal' ||
     nav === 'businesscase' ||
     nav === 'productspec' ||
     nav === 'market' ||
@@ -495,8 +527,10 @@ function findPrimaryModeForNav(nav: NavSection): WorkspaceMode {
     nav === 'capabilities' ||
     nav === 'architecture' ||
     nav === 'dataspec' ||
+    nav === 'dbmodel' ||
     nav === 'nfr' ||
     nav === 'bpmn' ||
+    nav === 'designsystem' ||
     nav === 'tom' ||
     nav === 'compliance' ||
     nav === 'privacyai' ||
@@ -526,27 +560,32 @@ function isCalculatorSubTab(section: NavSection): section is CalculatorSubTab {
 interface SidebarContentProps {
   workspaceMode: WorkspaceMode;
   activeNav: NavSection;
+  activeTheme: BankThemeId;
   onModeChange: (mode: WorkspaceMode) => void;
   onSelectNav: (nav: NavSection) => void;
+  onSelectTheme: (themeId: BankThemeId) => void;
 }
 
 function SidebarContent({
   workspaceMode,
   activeNav,
+  activeTheme,
   onModeChange,
   onSelectNav,
+  onSelectTheme,
 }: SidebarContentProps) {
   const groups = NAV_GROUPS_BY_MODE[workspaceMode];
+  const currentThemeMeta = BANK_THEME_MAP[activeTheme];
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
-      {/* 3-Mode Audience Switcher */}
-      <div className="px-3 pt-4 pb-2">
-        <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          Workspace View
+      {/* 3-Mode Audience Switcher — Dark Rail Housing */}
+      <div className="px-3.5 pt-4 pb-2.5">
+        <p className="px-1 pb-2 text-[11px] font-medium text-rail-muted">
+          Workspace Mode
         </p>
         <div
-          className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg"
+          className="grid grid-cols-3 gap-1 bg-rail-surface border border-rail-border p-1 rounded-md"
           role="tablist"
           aria-label="Workspace mode"
         >
@@ -559,10 +598,10 @@ function SidebarContent({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onModeChange(m.id)}
-                className={`px-2 py-1.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer truncate ${
+                className={`px-2 py-1.5 text-[11px] font-semibold rounded-xs transition-colors cursor-pointer truncate ${
                   active
-                    ? 'bg-white text-[#C80000] shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#0B0E11]'
+                    : 'text-rail-text hover:text-white'
                 }`}
               >
                 {m.shortLabel}
@@ -572,13 +611,13 @@ function SidebarContent({
         </div>
       </div>
 
-      <nav className="flex-1 px-3 py-3 space-y-5 overflow-y-auto" aria-label="Primary">
+      <nav className="flex-1 px-3 py-3 space-y-5 overflow-y-auto obsidian-scroll" aria-label="Primary">
         {groups.map((group, idx) => (
           <div
             key={group.title}
-            className={idx > 0 ? 'space-y-1 pt-3 border-t border-slate-100' : 'space-y-1'}
+            className={idx > 0 ? 'space-y-1 pt-4 border-t border-rail-border' : 'space-y-1'}
           >
-            <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400">{group.title}</p>
+            <p className="px-3 pb-1 text-[11px] font-medium text-rail-muted">{group.title}</p>
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.id;
@@ -587,13 +626,22 @@ function SidebarContent({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectNav(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-red-50 text-[#C80000]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      ? 'bg-rail-surface text-white font-semibold'
+                      : 'text-rail-text font-medium hover:bg-rail-surface/70 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-rail-accent rounded-r-xs"
+                    />
+                  )}
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${active ? 'text-rail-accent' : 'text-rail-muted'}`}
+                    strokeWidth={active ? 2.1 : 1.75}
+                  />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -601,6 +649,47 @@ function SidebarContent({
           </div>
         ))}
       </nav>
+
+      {/* Big 4 AU Bank Theme Switcher */}
+      <div className="px-3.5 py-3 border-t border-rail-border">
+        <div className="px-1 pb-2 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-rail-muted">Bank Theme</span>
+          <span className="text-[11px] font-mono text-white truncate">
+            {currentThemeMeta.name}
+          </span>
+        </div>
+        <div
+          className="grid grid-cols-5 gap-1 bg-rail-surface border border-rail-border p-1 rounded-md"
+          role="group"
+          aria-label="Select Big 4 AU bank theme"
+        >
+          {BANK_THEMES.map((theme) => {
+            const selected = activeTheme === theme.id;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                aria-pressed={selected}
+                title={`${theme.bankLabel} — ${theme.subtitle}`}
+                onClick={() => onSelectTheme(theme.id)}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-xs transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-white text-[#0B0E11] font-bold'
+                    : 'text-rail-text hover:text-white hover:bg-white/5 font-medium'
+                }`}
+              >
+                <span className="w-5 h-1.5 rounded-xs overflow-hidden flex border border-black/15 shrink-0">
+                  <span className="w-1/2 h-full" style={{ backgroundColor: theme.railBg }} />
+                  <span className="w-1/2 h-full" style={{ backgroundColor: theme.brand }} />
+                </span>
+                <span className="text-[10px] leading-none tracking-tight whitespace-nowrap">
+                  {theme.shortCode}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -611,11 +700,16 @@ export default function App() {
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('customer');
   const [activeNav, setActiveNav] = useState<NavSection>('journey');
+  const [activeTheme, setActiveTheme] = useState<BankThemeId>(() => loadSavedBankTheme());
   const [calculatorSubTab, setCalculatorSubTab] = useState<CalculatorSubTab>('borrowing');
   const [documentsInitialTab, setDocumentsInitialTab] = useState<DocumentsTab>('required');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [portfolioRefreshToken, setPortfolioRefreshToken] = useState(0);
+
+  useEffect(() => {
+    applyBankThemeToDocument(activeTheme);
+  }, [activeTheme]);
 
   const [profile, setProfile] = useState<BorrowerProfile>(
     persisted?.profile ?? INITIAL_PROFILE
@@ -707,6 +801,12 @@ export default function App() {
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 3000);
+  };
+
+  const handleSelectTheme = (themeId: BankThemeId) => {
+    setActiveTheme(themeId);
+    const meta = BANK_THEME_MAP[themeId];
+    showToast(`Theme switched to ${meta.bankLabel} (${meta.subtitle}).`);
   };
 
   // Real-time Australian home loan computations
@@ -869,16 +969,16 @@ export default function App() {
       : { label: 'Start Pre-Approval', action: () => navigateTo('application') };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex print:bg-white print:block">
-      {/* Desktop Sidebar Navigation */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30 print:hidden">
-        <div className="h-16 px-5 flex items-center border-b border-slate-200">
+    <div className="min-h-screen bg-canvas text-ink flex print:bg-white print:block">
+      {/* Desktop Institutional Navigation Rail */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-rail-obsidian text-slate-200 border-r border-rail-border z-30 print:hidden">
+        <div className="h-16 px-5 flex items-center border-b border-rail-border">
           <button
             type="button"
             onClick={() => navigateTo('journey')}
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
+            <span className="w-8 h-8 rounded-md overflow-hidden border border-rail-border bg-white shrink-0 flex items-center justify-center">
               <img
                 src={ERIC_HOME_LOGO_IMG}
                 alt="Eric Home logo"
@@ -893,13 +993,15 @@ export default function App() {
         <SidebarContent
           workspaceMode={workspaceMode}
           activeNav={activeNav}
+          activeTheme={activeTheme}
           onModeChange={handleModeChange}
           onSelectNav={navigateTo}
+          onSelectTheme={handleSelectTheme}
         />
 
-        {/* Eric Home Workspace Badge */}
-        <div className="p-4 border-t border-slate-200 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 bg-slate-100 shrink-0 flex items-center justify-center">
+        {/* Eric Home Executive Profile Footer */}
+        <div className="p-4 border-t border-rail-border flex items-center gap-3 bg-rail-obsidian">
+          <div className="w-9 h-9 rounded-md overflow-hidden border border-rail-border bg-rail-surface shrink-0 flex items-center justify-center">
             <ResilientImage
               src={ERIC_MASCOT_IMG}
               alt="Eric koala mascot avatar"
@@ -907,8 +1009,10 @@ export default function App() {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-900 truncate">Eric · Product Owner</p>
-            <p className="text-[11px] text-slate-500 truncate">Eric Home · AU · NCCP</p>
+            <p className="text-xs font-semibold text-white truncate">Eric · Product Owner</p>
+            <p className="text-[11px] font-mono text-rail-signal truncate">
+              AU · {BANK_THEME_MAP[activeTheme].shortCode} Theme
+            </p>
           </div>
         </div>
       </aside>
@@ -917,13 +1021,13 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/40"
+            className="fixed inset-0 bg-[#0B0E11]/60"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 max-w-[80vw] bg-white h-full flex flex-col border-r border-slate-200 z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200">
-              <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900">
-                <span className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
+          <aside className="relative w-64 max-w-[80vw] bg-rail-obsidian text-slate-200 h-full flex flex-col border-r border-rail-border z-10">
+            <div className="h-16 px-5 flex items-center justify-between border-b border-rail-border">
+              <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+                <span className="w-8 h-8 rounded-md overflow-hidden border border-rail-border bg-white shrink-0 flex items-center justify-center">
                   <img
                     src={ERIC_HOME_LOGO_IMG}
                     alt="Eric Home logo"
@@ -937,7 +1041,7 @@ export default function App() {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="p-2 text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="p-2 text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -945,11 +1049,13 @@ export default function App() {
             <SidebarContent
               workspaceMode={workspaceMode}
               activeNav={activeNav}
+              activeTheme={activeTheme}
               onModeChange={handleModeChange}
               onSelectNav={(nav) => {
                 navigateTo(nav);
                 setMobileMenuOpen(false);
               }}
+              onSelectTheme={handleSelectTheme}
             />
           </aside>
         </div>
@@ -958,35 +1064,35 @@ export default function App() {
       {/* Main Content Column */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0 print:pl-0">
         {/* Top Bar Contract: Breadcrumb on Left + 1 Primary Action on Right */}
-        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-8 print:hidden">
+        <header className="sticky top-0 z-20 h-16 bg-white border-b border-hairline px-4 sm:px-8 flex items-center justify-between gap-8 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-ink cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-sm text-slate-500 min-w-0">
+            <div className="flex items-center gap-2 text-sm text-[#667085] min-w-0">
               <span className="hidden sm:inline whitespace-nowrap shrink-0">
                 {currentModeMeta.label}
               </span>
               <span className="hidden sm:inline text-slate-300" aria-hidden="true">
                 /
               </span>
-              <span className="font-medium text-slate-900 truncate">{currentBreadcrumb}</span>
+              <span className="font-semibold text-ink truncate">{currentBreadcrumb}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             {user ? (
-              <div className="hidden sm:flex items-center gap-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50">
+              <div className="hidden sm:flex items-center gap-2 border border-hairline rounded-md px-2.5 py-1.5 bg-canvas">
                 <div className="text-right leading-tight">
-                  <p className="text-[11px] font-semibold text-slate-900 max-w-[120px] truncate">
+                  <p className="text-[11px] font-semibold text-ink max-w-[120px] truncate">
                     {displayName}
                   </p>
-                  <p className="text-[10px] text-slate-500">{ROLE_LABELS[role]}</p>
+                  <p className="text-[10px] text-[#667085]">{ROLE_LABELS[role]}</p>
                 </div>
                 <button
                   type="button"
@@ -995,7 +1101,7 @@ export default function App() {
                   }}
                   title="Sign out"
                   aria-label="Sign out"
-                  className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  className="p-1 text-slate-500 hover:text-ink cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -1004,7 +1110,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-ink bg-white border border-hairline rounded-md hover:bg-canvas transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign in
@@ -1013,7 +1119,7 @@ export default function App() {
             <button
               type="button"
               onClick={headerCta.action}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-brand-on bg-brand rounded-md hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {headerCta.label}
             </button>
@@ -1145,6 +1251,14 @@ export default function App() {
 
             {activeNav === 'bpmn' && <BpmnProcessView onNotify={showToast} />}
 
+            {activeNav === 'designsystem' && (
+              <DesignSystemView
+                activeTheme={activeTheme}
+                onSelectTheme={handleSelectTheme}
+                onNotify={showToast}
+              />
+            )}
+
             {activeNav === 'compliance' && (
               <ComplianceLegalView onNotify={showToast} />
             )}
@@ -1165,6 +1279,10 @@ export default function App() {
 
             {activeNav === 'roadmap' && <RoadmapView onNotify={showToast} />}
 
+            {activeNav === 'proposal' && (
+              <ExecutiveProposalView onNotify={showToast} onNavigate={navigateTo} />
+            )}
+
             {activeNav === 'businesscase' && (
               <BusinessCaseView onNotify={showToast} />
             )}
@@ -1179,6 +1297,13 @@ export default function App() {
 
             {activeNav === 'dataspec' && (
               <DataIntegrationView onNotify={showToast} />
+            )}
+
+            {activeNav === 'dbmodel' && (
+              <DatabaseModelView
+                onNotify={showToast}
+                onOpenDataSpec={() => navigateTo('dataspec')}
+              />
             )}
 
             {activeNav === 'privacyai' && (
@@ -1207,18 +1332,18 @@ export default function App() {
           )}
         </main>
 
-        <footer className="px-4 sm:px-8 py-5 border-t border-slate-200 text-xs text-slate-500 max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <span>Eric Home · Australian Home Loan Interactive Prototype</span>
-          <span>Indicative calculations only · Subject to credit assessment</span>
+        <footer className="px-4 sm:px-8 py-5 border-t border-hairline text-xs text-[#667085] max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 print:hidden">
+          <span>Eric Home · Australian Home Loan Transformation Suite</span>
+          <span>TOGAF 10 · BIAN 9.0 · ISO 20022 · NCCP &amp; APRA Aligned · Indicative only</span>
         </footer>
       </div>
 
-      {/* Subtle Toast Confirmation */}
+      {/* Subtle Institutional Toast Confirmation */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg print:hidden"
+          className="fixed bottom-5 right-5 z-50 bg-rail-obsidian border border-rail-border text-white text-xs font-medium px-4 py-2.5 rounded-md shadow-lg print:hidden"
         >
           {toastMessage}
         </div>

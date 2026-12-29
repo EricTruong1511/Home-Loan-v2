@@ -112,7 +112,7 @@ export function OffsetSimulatorView({
           <button
             type="button"
             onClick={onStartPreApproval}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Start Pre-Approval
             <ArrowRight className="w-4 h-4" />
@@ -136,12 +136,12 @@ export function OffsetSimulatorView({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <p className="text-xs font-medium text-slate-500">Total Interest Saved</p>
-          <p className="mt-2 text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#C80000]">
+        <div className="bg-white border border-[#E2E6EC] rounded-lg p-5">
+          <p className="text-xs font-medium text-[#667085]">Total Interest Saved</p>
+          <p className="mt-2 text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#26890D]">
             {formatAud(sim.interestSaved)}
           </p>
-          <p className="mt-1.5 text-xs text-slate-500 tabular-nums">
+          <p className="mt-1.5 text-xs text-[#667085] tabular-nums">
             Total interest drops to {formatAud(sim.acceleratedTotalInterest)}
           </p>
         </div>
@@ -211,7 +211,7 @@ export function OffsetSimulatorView({
               <label htmlFor="offset-slider" className="text-xs font-medium text-slate-700">
                 100% Offset Account Balance
               </label>
-              <span className="text-sm font-semibold font-mono tabular-nums text-[#C80000]">
+              <span className="text-sm font-semibold font-mono tabular-nums text-brand-text">
                 {activeProduct.hasOffset ? formatAud(property.offsetBalance) : 'Not eligible'}
               </span>
             </div>
@@ -285,13 +285,13 @@ export function OffsetSimulatorView({
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">With Offset & Boosts</span>
-                <span className="font-mono tabular-nums font-semibold text-[#C80000]">
+                <span className="font-mono tabular-nums font-semibold text-brand-text">
                   {formatAud(activePoint.acceleratedBalance)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Cumulative Interest Saved</span>
-                <span className="font-mono tabular-nums text-emerald-800 font-medium">
+                <span className="font-mono tabular-nums text-[#26890D] font-semibold">
                   {formatAud(
                     Math.max(
                       0,
@@ -321,7 +321,7 @@ export function OffsetSimulatorView({
                 Standard Schedule
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-slate-900">
-                <span className="w-4 h-0.5 bg-[#C80000] inline-block" />
+                <span className="w-4 h-0.5 bg-brand inline-block" />
                 Accelerated Schedule
               </span>
             </div>
@@ -346,14 +346,14 @@ export function OffsetSimulatorView({
                       x2={chartW - padR}
                       y1={y}
                       y2={y}
-                      stroke="#E2E8F0"
+                      stroke="#E2E6EC"
                       strokeWidth="1"
                     />
                     <text
                       x={padL - 10}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-400 text-[10px] font-mono"
+                      className="fill-[#667085] text-[10px] font-mono"
                     >
                       {val === 0 ? '$0' : `$${Math.round(val / 1000)}k`}
                     </text>
@@ -370,26 +370,26 @@ export function OffsetSimulatorView({
                     x={xForYear(p.year)}
                     y={chartH - 10}
                     textAnchor="middle"
-                    className="fill-slate-500 text-[10px] font-mono"
+                    className="fill-[#667085] text-[10px] font-mono"
                   >
                     Yr {p.year}
                   </text>
                 ))}
 
               {/* Shaded Area Under Accelerated Curve */}
-              <path d={acceleratedArea} fill="#C80000" fillOpacity="0.09" />
+              <path d={acceleratedArea} fill="var(--theme-brand)" fillOpacity="0.10" />
 
               {/* Standard Balance Curve */}
               <path
                 d={standardPath}
                 fill="none"
-                stroke="#94A3B8"
+                stroke="#525D6C"
                 strokeWidth="2"
                 strokeDasharray="5 4"
               />
 
               {/* Accelerated Balance Curve */}
-              <path d={acceleratedPath} fill="none" stroke="#C80000" strokeWidth="2.5" />
+              <path d={acceleratedPath} fill="none" stroke="var(--theme-brand-text)" strokeWidth="2.5" />
 
               {/* Interactive Hover Targets */}
               {sim.yearlySchedule.map((pt) => {
@@ -404,14 +404,14 @@ export function OffsetSimulatorView({
                           x2={x}
                           y1={padT}
                           y2={padT + plotH}
-                          stroke="#CBD5E1"
+                          stroke="#DCE1E8"
                           strokeWidth="1"
                         />
                         <circle
                           cx={x}
                           cy={yForBalance(pt.standardBalance)}
                           r="4"
-                          fill="#64748B"
+                          fill="var(--theme-ink)"
                           stroke="#FFFFFF"
                           strokeWidth="1.5"
                         />
@@ -419,7 +419,7 @@ export function OffsetSimulatorView({
                           cx={x}
                           cy={yForBalance(pt.acceleratedBalance)}
                           r="5"
-                          fill="#C80000"
+                          fill="var(--theme-brand-text)"
                           stroke="#FFFFFF"
                           strokeWidth="2"
                         />
@@ -512,7 +512,7 @@ export function OffsetSimulatorView({
                     <td className="py-3 px-4 text-right text-slate-700">
                       {formatAud(row.annualInterestPaid)}
                     </td>
-                    <td className="py-3 px-5 text-right font-medium text-[#C80000]">
+                    <td className="py-3 px-5 text-right font-medium text-brand-text">
                       {formatAud(saved)}
                     </td>
                   </tr>

@@ -14,7 +14,11 @@
         <bpmn:flowNodeRef>ev-start</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-broker-submit</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-adhoc-upload</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-sign-method</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-offer-esign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-wet-sign-dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-wet-sign-qc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-wet-qc</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-modify-request</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-modify-esign</bpmn:flowNodeRef>
       </bpmn:lane>
@@ -42,6 +46,9 @@
         <bpmn:flowNodeRef>gw-val-check</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-panel-val</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-fast-refi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-name-voi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw-name-title</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>task-name-title-pexa</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>task-discharge-title</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="lane-credit" name="Credit Engine &amp; Assessor">
@@ -71,7 +78,7 @@
       <bpmn:outgoing>flow-1</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:userTask id="task-broker-submit" name="Submit Application &amp; CDR Consent">
-      <bpmn:documentation>Capture privacy collection notice (A.10), explicit 90-day CDR bank feed consent, and upload payslips, NOA, or Contract of Sale (CO.1). | BIAN 9.0: Party Authentication / Document Services | Caps: A.10, CO.1, A.17 | Compliance: REG-07, REG-17, REG-18 | SLA: &lt; 10 min customer action</bpmn:documentation>
+      <bpmn:documentation>Capture privacy collection notice (A.10), explicit 90-day CDR bank feed consent, customer Document Delivery &amp; Signing Method (Digital e-Sign under ETA 1999 vs. Wet-Sign Express Post / Self-Print at $0 fee, FEE-08), and upload payslips, NOA, or Contract of Sale (CO.1). | BIAN 9.0: Party Authentication / Document Services | Caps: A.10, CO.1, A.17 | Compliance: REG-07, REG-17, REG-18, REG-21 | SLA: &lt; 10 min customer action</bpmn:documentation>
       <bpmn:incoming>flow-1</bpmn:incoming>
       <bpmn:outgoing>flow-2</bpmn:outgoing>
     </bpmn:userTask>
@@ -97,7 +104,7 @@
       <bpmn:outgoing>flow-7</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:serviceTask id="task-dvs-aml" name="DVS Identity, AML/CTF &amp; UBO">
-      <bpmn:documentation>Verify customer identity via DVS + biometric liveness check, screen PEP/sanctions, capture &gt;=25% beneficial ownership for trusts/companies, and check Source of Funds. | BIAN 9.0: Party Lifecycle Management | Caps: AV.13, AV.1 | Compliance: REG-15, REG-16 | SLA: &lt; 5s STP (manual if mismatch)</bpmn:documentation>
+      <bpmn:documentation>Verify customer identity via DVS + biometric liveness check, screen PEP/sanctions, capture &gt;=25% beneficial ownership for trusts/companies, and check Source of Funds. Where ID and Contract of Sale / Title names differ (e.g. maiden vs. married name), requires official State/Territory BDM Marriage or Change of Name Certificate (DOC-25) before formal approval. | BIAN 9.0: Party Lifecycle Management | Caps: AV.13, AV.1 | Compliance: REG-15, REG-16, REG-17, REG-19 | SLA: &lt; 5s STP (manual if mismatch)</bpmn:documentation>
       <bpmn:incoming>flow-6</bpmn:incoming>
       <bpmn:outgoing>flow-8</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -166,11 +173,34 @@
       <bpmn:documentation>Application closed and archived for 7 years with decline notice sent, credit decision evidence locked, and free AFCA dispute pathway disclosed. | BIAN 9.0: Regulatory Compliance | Caps: AV.10, CO.11 | Compliance: REG-11, REG-16 | SLA: Closed within 24 hrs</bpmn:documentation>
       <bpmn:incoming>flow-17b</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:userTask id="task-offer-esign" name="Generate Offer &amp; Execute e-Sign">
-      <bpmn:documentation>Generate NCCP-compliant offer pack, Key Fact Sheet &amp; mortgage instrument (A.9), send via e-Sign &amp; SMS/email alerts (CO.7), collect ad-hoc docs (CO.4), and archive executed PDFs (S.1). | BIAN 9.0: Document Services / Correspondence / Document Library | Caps: A.9, S.1, CO.4, CO.7 | Compliance: REG-10, REG-21 | SLA: &lt; 24 hr offer-to-signed</bpmn:documentation>
+    <bpmn:exclusiveGateway id="gw-sign-method" name="Delivery &amp; Signing Method?">
+      <bpmn:documentation>Routes approved offers based on customer-captured delivery preference (Digital e-Sign under ETA 1999 vs. Wet-Sign Express Post / Self-Print at $0 fee per FEE-08) and mandatory AU wet-ink rules (e.g. Guarantor ILA Deed SIGN-05, Power of Attorney, or residual state paper mortgage instruments). | BIAN 9.0: Document Services / Correspondence | Caps: A.9, A.10, S.1 | Compliance: REG-12, REG-13, REG-19, REG-21 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
       <bpmn:incoming>flow-18</bpmn:incoming>
+      <bpmn:outgoing>flow-sign-esign</bpmn:outgoing>
+      <bpmn:outgoing>flow-sign-wet</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="task-offer-esign" name="Generate Offer &amp; Execute e-Sign">
+      <bpmn:documentation>Generate NCCP-compliant offer pack, Key Facts Sheet &amp; mortgage instrument (A.9), send via ETA 1999 e-Sign &amp; SMS/email alerts (OB-04 · CO.7), collect ad-hoc docs (CO.4), and archive executed PDFs to 7-year WORM storage (S.1). | BIAN 9.0: Document Services / Correspondence / Document Library | Caps: A.9, S.1, CO.4, CO.7 | Compliance: REG-10, REG-21 | SLA: &lt; 24 hr offer-to-signed</bpmn:documentation>
+      <bpmn:incoming>flow-sign-esign</bpmn:incoming>
       <bpmn:outgoing>flow-19a</bpmn:outgoing>
     </bpmn:userTask>
+    <bpmn:userTask id="task-wet-sign-dispatch" name="Dispatch Wet-Sign Pack (OB-12)">
+      <bpmn:documentation>Print &amp; dispatch A4 Loan Offer, Mortgage &amp; Witnessing Guide (OB-12) via Australia Post Express Post (with prepaid return satchel), Self-Print PDF, or Branch/Broker pickup ($0 fee · FEE-08). Strictly respects DFV Safe Mode (REG-12 safe PO Box / pickup). Borrowers execute in black/blue wet ink before an independent adult witness within 21 calendar days. | BIAN 9.0: Correspondence / Document Services | Caps: A.9, S.1, CO.7 | Compliance: REG-10, REG-12, REG-13, REG-21 | SLA: Same-day dispatch · 3–5d post</bpmn:documentation>
+      <bpmn:incoming>flow-sign-wet</bpmn:incoming>
+      <bpmn:incoming>flow-wet-defect</bpmn:incoming>
+      <bpmn:outgoing>flow-wet-1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="task-wet-sign-qc" name="Wet-Ink Witness QC &amp; Scan">
+      <bpmn:documentation>Settlements Operations checks returned physical documents: all pages complete, wet-ink borrower signatures matching ID, independent adult witness full name/address/signature (or Solicitor for Guarantor SIGN-05), zero white-out/uninitialled edits, and dated within 21-day offer window before sealing certified PDF to 7-year WORM storage (S.1 / CO.11). | BIAN 9.0: Document Services / Regulatory Compliance | Caps: S.1, CO.1, CO.4, CO.11 | Compliance: REG-10, REG-13, REG-19, REG-21 | SLA: &lt; 4 business hrs post-receipt</bpmn:documentation>
+      <bpmn:incoming>flow-wet-1</bpmn:incoming>
+      <bpmn:outgoing>flow-wet-2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw-wet-qc" name="Wet-Ink QC Passed?">
+      <bpmn:documentation>Verifies wet-signed documents pass AU witnessing &amp; completeness checks. Defective packs loop back to OB-12 replacement/re-issue; clean packs proceed to Core Account Setup &amp; PEXA. | BIAN 9.0: Document Services | Caps: S.1, CO.4 | Compliance: REG-10, REG-19 | SLA: Immediate routing</bpmn:documentation>
+      <bpmn:incoming>flow-wet-2</bpmn:incoming>
+      <bpmn:outgoing>flow-wet-defect</bpmn:outgoing>
+      <bpmn:outgoing>flow-wet-pass</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="task-core-provision" name="Provision Splits &amp; 100% Offset">
       <bpmn:documentation>Create core banking BSB/account numbers for every split tranche, link 100% offset accounts, and schedule direct debit repayment mandates. | BIAN 9.0: Mortgage Loan / Current Account | Caps: S.3, S.7 | Compliance: REG-04 | SLA: &lt; 5 min post-signing</bpmn:documentation>
       <bpmn:incoming>flow-19b</bpmn:incoming>
@@ -201,6 +231,7 @@
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="gw-rate-lock" name="Fixed Rate Lock Requested?">
       <bpmn:documentation>Checks whether the borrower selected an optional 90-day Rate Lock on Fixed 2yr/3yr splits before settlement. | BIAN 9.0: Mortgage Loan / Product Directory | Caps: A.7, A.9 | Compliance: REG-04, REG-10 | SLA: Rule eval &lt; 50ms</bpmn:documentation>
+      <bpmn:incoming>flow-wet-pass</bpmn:incoming>
       <bpmn:incoming>flow-19a</bpmn:incoming>
       <bpmn:outgoing>flow-19b</bpmn:outgoing>
       <bpmn:outgoing>flow-lock-1</bpmn:outgoing>
@@ -223,7 +254,7 @@
       <bpmn:outgoing>flow-lock-renew</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="gw-lifecycle" name="Post-Settlement Action?">
-      <bpmn:documentation>Settled loans enter active servicing; customers may later stay active, request a home loan modification (rate/split/top-up), or close &amp; discharge the loan. | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7 | Compliance: REG-11, REG-13 | SLA: Lifecycle trigger</bpmn:documentation>
+      <bpmn:documentation>Settled loans enter active servicing; customers may later stay active, request a home loan modification (rate/split/top-up/change of name), or close &amp; discharge the loan. | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7 | Compliance: REG-11, REG-13 | SLA: Lifecycle trigger</bpmn:documentation>
       <bpmn:incoming>flow-22</bpmn:incoming>
       <bpmn:outgoing>flow-23</bpmn:outgoing>
       <bpmn:outgoing>flow-mod-1</bpmn:outgoing>
@@ -234,15 +265,16 @@
       <bpmn:incoming>flow-23</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:userTask id="task-modify-request" name="Request Home Loan Modification">
-      <bpmn:documentation>Customer or broker submits a home loan variation request: rate/product switch, refix (1–5 yr), P&amp;I ↔ IO change, term/split adjustment, 100% offset link, redraw, top-up increase, security swap, or NCC s.72 hardship variation. Sends instant acknowledgement &amp; 48-hour co-borrower digital consent SMS where joint (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-07, REG-17, REG-25, REG-28 | SLA: &lt; 5 min portal submit</bpmn:documentation>
+      <bpmn:documentation>Customer or broker submits a home loan variation request: rate/product switch, refix (1–5 yr), P&amp;I ↔ IO change, term/split adjustment, 100% offset link, redraw, top-up increase, security swap, legal Change of Name (Marriage / Divorce / BDM Deed Poll / DFV Safe Mode via DOC-25 &amp; SIGN-11), or NCC s.72 hardship variation. Sends instant acknowledgement &amp; 48-hour co-borrower digital consent SMS where joint variations apply (not required for individual legal name changes; suppressed in DFV Safe Mode CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: A.8, CO.1, CO.7, CO.11 | Compliance: REG-07, REG-12, REG-17, REG-25, REG-28 | SLA: &lt; 5 min portal submit</bpmn:documentation>
       <bpmn:incoming>flow-mod-1</bpmn:incoming>
       <bpmn:outgoing>flow-mod-2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:exclusiveGateway id="gw-modify-type" name="Credit Change / Top-up?">
-      <bpmn:documentation>Routes simple non-credit variations (rate switch, self-serve split for ≤ 2 borrowers, offset; $50 switch fee benchmark on digital-only loans) directly to variation offer &amp; e-Sign, while material credit changes (top-up increase, IO extension, guarantor/security swap, or &gt; 2 borrowers) require credit &amp; LVR reassessment. | BIAN 9.0: Credit Management / Mortgage Loan | Caps: AV.10, S.7 | Compliance: REG-01, REG-06 | SLA: Rule eval &lt; 100ms</bpmn:documentation>
+    <bpmn:exclusiveGateway id="gw-modify-type" name="Variation / Name Change?">
+      <bpmn:documentation>Routes simple non-credit variations (rate switch, self-serve split for ≤ 2 borrowers, offset) to variation e-Sign; material credit changes (top-up, IO, security swap) to Credit &amp; LVR reassessment; and AU legal Change of Name requests to BDM Certificate &amp; DVS/ARNECC VOI verification. | BIAN 9.0: Credit Management / Mortgage Loan | Caps: AV.10, AV.12, S.7 | Compliance: REG-01, REG-06, REG-15, REG-17 | SLA: Rule eval &lt; 100ms</bpmn:documentation>
       <bpmn:incoming>flow-mod-2</bpmn:incoming>
       <bpmn:outgoing>flow-mod-3a</bpmn:outgoing>
       <bpmn:outgoing>flow-mod-3b</bpmn:outgoing>
+      <bpmn:outgoing>flow-name-1</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:businessRuleTask id="task-modify-assess" name="Credit &amp; LVR Reassessment">
       <bpmn:documentation>Re-run APRA serviceability buffer, HEM benchmark, and updated property valuation/LVR checks for top-ups, IO switches, or security changes. Escalates exceptions to Credit Officer and triggers CO.4 ad-hoc doc request if evidence is stale. | BIAN 9.0: Credit Management / Collateral Asset Administration | Caps: AV.10, AV.14, CO.4, CO.9 | Compliance: REG-01, REG-02, REG-03, REG-06 | SLA: &lt; 24 hrs reassessment</bpmn:documentation>
@@ -256,14 +288,32 @@
       <bpmn:outgoing>flow-mod-5</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:serviceTask id="task-modify-apply" name="Apply Core Changes &amp; Notify">
-      <bpmn:documentation>Apply updated rate, repayment type, term, splits, offset linkage, or top-up limit in core banking (S.7). Send confirmation alert with new repayment date (CO.7) and record immutable audit trail (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: S.7, CO.7, CO.11 | Compliance: REG-04, REG-11 | SLA: &lt; 5 min effective update</bpmn:documentation>
+      <bpmn:documentation>Apply updated rate, repayment type, term, splits, offset linkage, top-up limit, or verified legal Change of Name across Core Banking, 100% offset, Direct Debit, and Equifax CCR (S.7 / AV.12). Issue confirmation letter (OB-11 for name change, $0 bank admin fee; respects DFV Safe Mode REG-12) and record immutable 7-year audit trail (CO.11). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: S.7, AV.12, CO.7, CO.11 | Compliance: REG-04, REG-11, REG-12, REG-17, REG-28 | SLA: &lt; 5 min effective update (1–2 bus. days name sync)</bpmn:documentation>
       <bpmn:incoming>flow-mod-5</bpmn:incoming>
+      <bpmn:incoming>flow-name-3b</bpmn:incoming>
+      <bpmn:incoming>flow-name-4</bpmn:incoming>
       <bpmn:outgoing>flow-mod-6</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:endEvent id="ev-modified" name="Loan Modified &amp; Active">
-      <bpmn:documentation>Updated loan terms are live on core banking, signed variation archived, and customer/broker notified of the new schedule. | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7, CO.11 | Compliance: REG-11, REG-13 | SLA: Live &amp; confirmed</bpmn:documentation>
+      <bpmn:documentation>Updated loan terms or verified legal name are live on core banking, signed authority archived (SIGN-08 / SIGN-11), and customer/broker notified (OB-11 where applicable). | BIAN 9.0: Mortgage Loan | Caps: S.7, CO.7, CO.11 | Compliance: REG-11, REG-13, REG-17 | SLA: Live &amp; confirmed</bpmn:documentation>
       <bpmn:incoming>flow-mod-6</bpmn:incoming>
     </bpmn:endEvent>
+    <bpmn:serviceTask id="task-name-voi" name="Verify BDM Cert &amp; DVS / ARNECC VOI">
+      <bpmn:documentation>Verify official Australian State/Territory BDM Marriage, Divorce Order, or Change of Name Certificate (DOC-25; rejects ceremonial church/celebrant certificates) via DVS + biometric liveness VOI (ARNECC / AML/CTF ongoing CDD) and executed SIGN-11. Individual update requires zero co-borrower approval and enforces DFV Safe Mode (REG-12). | BIAN 9.0: Party Lifecycle Management / Regulatory Compliance | Caps: AV.1, AV.12, AV.13, CO.1, CO.12 | Compliance: REG-12, REG-15, REG-17, REG-19 | SLA: 1–2 bus. days (STP DVS &lt; 5s)</bpmn:documentation>
+      <bpmn:incoming>flow-name-1</bpmn:incoming>
+      <bpmn:outgoing>flow-name-2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw-name-title" name="Update Land Registry Title?">
+      <bpmn:documentation>Checks whether the borrower elected an immediate PEXA Change of Name on Certificate of Title (optional; $0 bank admin fee + state Land Registry statutory pass-through) or Bank Profile / Loan / Offset / CCR update only (Title linked later at sale, refinance, or discharge). | BIAN 9.0: Collateral Asset Administration | Caps: S.6, AV.12 | Compliance: REG-17, REG-19 | SLA: Customer election</bpmn:documentation>
+      <bpmn:incoming>flow-name-2</bpmn:incoming>
+      <bpmn:outgoing>flow-name-3a</bpmn:outgoing>
+      <bpmn:outgoing>flow-name-3b</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="task-name-title-pexa" name="PEXA Title Name Dealing &amp; Consent">
+      <bpmn:documentation>Issue electronic Consent of Mortgagee (CoRD) and lodge Change of Name on Title dealing via PEXA with the relevant State Land Registry (NSW LRS, Land Use VIC, Titles QLD, Landgate WA, etc.) under ARNECC VOI Safe Harbour. $0 Eric Home admin fee (FEE-07); state statutory lodgement fee passed through at cost. | BIAN 9.0: Collateral Allocation Management | Caps: S.6, S.9, CO.11 | Compliance: REG-19, REG-20 | SLA: 5–10 bus. days</bpmn:documentation>
+      <bpmn:incoming>flow-name-3a</bpmn:incoming>
+      <bpmn:outgoing>flow-name-4</bpmn:outgoing>
+    </bpmn:serviceTask>
     <bpmn:userTask id="task-close-request" name="Payout &amp; Discharge Request">
       <bpmn:documentation>Customer, conveyancer, or refinancing lender submits a loan closure/discharge authority. Verifies borrower ID, checks linked offset/redraw accounts, and sends instant acknowledgement (CO.7). | BIAN 9.0: Mortgage Loan / Correspondence | Caps: CO.1, CO.7, CO.11 | Compliance: REG-11, REG-17 | SLA: &lt; 1 bus. day ack</bpmn:documentation>
       <bpmn:incoming>flow-close-1</bpmn:incoming>
@@ -316,7 +366,13 @@
     <bpmn:sequenceFlow id="flow-adhoc-3" name="Re-index &amp; review" sourceRef="task-adhoc-upload" targetRef="task-copilot-memo" />
     <bpmn:sequenceFlow id="flow-17" name="Decline" sourceRef="gw-decision" targetRef="task-decline-notice" />
     <bpmn:sequenceFlow id="flow-17b" sourceRef="task-decline-notice" targetRef="ev-decline" />
-    <bpmn:sequenceFlow id="flow-18" name="Approved" sourceRef="gw-decision" targetRef="task-offer-esign" />
+    <bpmn:sequenceFlow id="flow-18" name="Approved" sourceRef="gw-decision" targetRef="gw-sign-method" />
+    <bpmn:sequenceFlow id="flow-sign-esign" name="e-Sign" sourceRef="gw-sign-method" targetRef="task-offer-esign" />
+    <bpmn:sequenceFlow id="flow-sign-wet" name="Wet-Sign / Post" sourceRef="gw-sign-method" targetRef="task-wet-sign-dispatch" />
+    <bpmn:sequenceFlow id="flow-wet-1" name="Returned" sourceRef="task-wet-sign-dispatch" targetRef="task-wet-sign-qc" />
+    <bpmn:sequenceFlow id="flow-wet-2" sourceRef="task-wet-sign-qc" targetRef="gw-wet-qc" />
+    <bpmn:sequenceFlow id="flow-wet-defect" name="Defect / Re-Issue" sourceRef="gw-wet-qc" targetRef="task-wet-sign-dispatch" />
+    <bpmn:sequenceFlow id="flow-wet-pass" name="QC Passed · S.1" sourceRef="gw-wet-qc" targetRef="gw-rate-lock" />
     <bpmn:sequenceFlow id="flow-19a" name="e-Signed · CO.7" sourceRef="task-offer-esign" targetRef="gw-rate-lock" />
     <bpmn:sequenceFlow id="flow-19b" name="No / Variable" sourceRef="gw-rate-lock" targetRef="task-core-provision" />
     <bpmn:sequenceFlow id="flow-lock-1" name="Fixed + Lock" sourceRef="gw-rate-lock" targetRef="task-rate-lock" />
@@ -331,13 +387,18 @@
     <bpmn:sequenceFlow id="flow-21" sourceRef="task-pexa-ws" targetRef="task-rtgs-disburse" />
     <bpmn:sequenceFlow id="flow-22" sourceRef="task-rtgs-disburse" targetRef="gw-lifecycle" />
     <bpmn:sequenceFlow id="flow-23" name="Active" sourceRef="gw-lifecycle" targetRef="ev-end" />
-    <bpmn:sequenceFlow id="flow-mod-1" name="Modify Loan" sourceRef="gw-lifecycle" targetRef="task-modify-request" />
+    <bpmn:sequenceFlow id="flow-mod-1" name="Modify / Name" sourceRef="gw-lifecycle" targetRef="task-modify-request" />
     <bpmn:sequenceFlow id="flow-mod-2" sourceRef="task-modify-request" targetRef="gw-modify-type" />
     <bpmn:sequenceFlow id="flow-mod-3a" name="No (rate / split)" sourceRef="gw-modify-type" targetRef="task-modify-esign" />
     <bpmn:sequenceFlow id="flow-mod-3b" name="Yes (top-up)" sourceRef="gw-modify-type" targetRef="task-modify-assess" />
     <bpmn:sequenceFlow id="flow-mod-4" name="Approved" sourceRef="task-modify-assess" targetRef="task-modify-esign" />
     <bpmn:sequenceFlow id="flow-mod-5" sourceRef="task-modify-esign" targetRef="task-modify-apply" />
     <bpmn:sequenceFlow id="flow-mod-6" sourceRef="task-modify-apply" targetRef="ev-modified" />
+    <bpmn:sequenceFlow id="flow-name-1" name="Change of Name" sourceRef="gw-modify-type" targetRef="task-name-voi" />
+    <bpmn:sequenceFlow id="flow-name-2" sourceRef="task-name-voi" targetRef="gw-name-title" />
+    <bpmn:sequenceFlow id="flow-name-3a" name="Yes (PEXA)" sourceRef="gw-name-title" targetRef="task-name-title-pexa" />
+    <bpmn:sequenceFlow id="flow-name-3b" name="No (Bank Only)" sourceRef="gw-name-title" targetRef="task-modify-apply" />
+    <bpmn:sequenceFlow id="flow-name-4" name="Title lodged" sourceRef="task-name-title-pexa" targetRef="task-modify-apply" />
     <bpmn:sequenceFlow id="flow-close-1" name="Close / Payout" sourceRef="gw-lifecycle" targetRef="task-close-request" />
     <bpmn:sequenceFlow id="flow-close-2" sourceRef="task-close-request" targetRef="task-payout-quote" />
     <bpmn:sequenceFlow id="flow-close-3" sourceRef="task-payout-quote" targetRef="gw-close-clear" />
@@ -426,8 +487,20 @@
       <bpmndi:BPMNShape id="ev-decline_di" bpmnElement="ev-decline">
         <dc:Bounds x="1900" y="550" width="34" height="34" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-sign-method_di" bpmnElement="gw-sign-method">
+        <dc:Bounds x="1896" y="41" width="44" height="44" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="task-offer-esign_di" bpmnElement="task-offer-esign">
         <dc:Bounds x="2004" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-wet-sign-dispatch_di" bpmnElement="task-wet-sign-dispatch">
+        <dc:Bounds x="2180" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-wet-sign-qc_di" bpmnElement="task-wet-sign-qc">
+        <dc:Bounds x="2356" y="33" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-wet-qc_di" bpmnElement="gw-wet-qc">
+        <dc:Bounds x="2524" y="41" width="44" height="44" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="task-core-provision_di" bpmnElement="task-core-provision">
         <dc:Bounds x="2004" y="663" width="128" height="60" />
@@ -479,6 +552,15 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="ev-modified_di" bpmnElement="ev-modified">
         <dc:Bounds x="3600" y="172" width="34" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-name-voi_di" bpmnElement="task-name-voi">
+        <dc:Bounds x="2840" y="411" width="128" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw-name-title_di" bpmnElement="gw-name-title">
+        <dc:Bounds x="3016" y="419" width="44" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task-name-title-pexa_di" bpmnElement="task-name-title-pexa">
+        <dc:Bounds x="3112" y="411" width="128" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="task-close-request_di" bpmnElement="task-close-request">
         <dc:Bounds x="2840" y="663" width="128" height="60" />
@@ -600,9 +682,40 @@
       <bpmndi:BPMNEdge id="flow-18_di" bpmnElement="flow-18">
         <di:waypoint x="1650" y="589" />
         <di:waypoint x="1650" y="616" />
-        <di:waypoint x="1986" y="616" />
-        <di:waypoint x="1986" y="63" />
+        <di:waypoint x="1964" y="616" />
+        <di:waypoint x="1964" y="110" />
+        <di:waypoint x="1918" y="110" />
+        <di:waypoint x="1918" y="85" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-sign-esign_di" bpmnElement="flow-sign-esign">
+        <di:waypoint x="1940" y="63" />
         <di:waypoint x="2004" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-sign-wet_di" bpmnElement="flow-sign-wet">
+        <di:waypoint x="1918" y="41" />
+        <di:waypoint x="1918" y="16" />
+        <di:waypoint x="2244" y="16" />
+        <di:waypoint x="2244" y="33" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-wet-1_di" bpmnElement="flow-wet-1">
+        <di:waypoint x="2308" y="63" />
+        <di:waypoint x="2356" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-wet-2_di" bpmnElement="flow-wet-2">
+        <di:waypoint x="2484" y="63" />
+        <di:waypoint x="2524" y="63" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-wet-defect_di" bpmnElement="flow-wet-defect">
+        <di:waypoint x="2546" y="41" />
+        <di:waypoint x="2546" y="16" />
+        <di:waypoint x="2272" y="16" />
+        <di:waypoint x="2272" y="33" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-wet-pass_di" bpmnElement="flow-wet-pass">
+        <di:waypoint x="2546" y="85" />
+        <di:waypoint x="2546" y="134" />
+        <di:waypoint x="2078" y="134" />
+        <di:waypoint x="2078" y="173" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="flow-19a_di" bpmnElement="flow-19a">
         <di:waypoint x="2068" y="93" />
@@ -699,6 +812,32 @@
       <bpmndi:BPMNEdge id="flow-mod-6_di" bpmnElement="flow-mod-6">
         <di:waypoint x="3520" y="189" />
         <di:waypoint x="3600" y="189" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-name-1_di" bpmnElement="flow-name-1">
+        <di:waypoint x="3064" y="211" />
+        <di:waypoint x="3064" y="232" />
+        <di:waypoint x="2904" y="232" />
+        <di:waypoint x="2904" y="411" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-name-2_di" bpmnElement="flow-name-2">
+        <di:waypoint x="2968" y="441" />
+        <di:waypoint x="3016" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-name-3a_di" bpmnElement="flow-name-3a">
+        <di:waypoint x="3060" y="441" />
+        <di:waypoint x="3112" y="441" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-name-3b_di" bpmnElement="flow-name-3b">
+        <di:waypoint x="3038" y="419" />
+        <di:waypoint x="3038" y="376" />
+        <di:waypoint x="3456" y="376" />
+        <di:waypoint x="3456" y="219" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow-name-4_di" bpmnElement="flow-name-4">
+        <di:waypoint x="3176" y="411" />
+        <di:waypoint x="3176" y="376" />
+        <di:waypoint x="3456" y="376" />
+        <di:waypoint x="3456" y="219" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="flow-close-1_di" bpmnElement="flow-close-1">
         <di:waypoint x="2664" y="715" />

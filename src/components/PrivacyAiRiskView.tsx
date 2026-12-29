@@ -59,7 +59,7 @@ export function PrivacyAiRiskView({ onNotify }: PrivacyAiRiskViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -85,7 +85,7 @@ export function PrivacyAiRiskView({ onNotify }: PrivacyAiRiskViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">AI Decision Boundary</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             0% Auto-Decline
           </p>
           <p className="mt-1 text-xs text-slate-500">Mandatory human DLA sign-off + ADM</p>
@@ -146,7 +146,7 @@ export function PrivacyAiRiskView({ onNotify }: PrivacyAiRiskViewProps) {
                       <p className="font-semibold text-slate-900">{p.privacyPrinciple}</p>
                       <p className="text-slate-500 mt-0.5">{p.id} · {p.dataFlow}</p>
                     </td>
-                    <td className={`px-4 py-3.5 text-center font-semibold ${p.inherentRisk === 'Critical' ? 'text-[#C80000]' : 'text-amber-700'}`}>
+                    <td className={`px-4 py-3.5 text-center font-semibold ${p.inherentRisk === 'Critical' ? 'text-brand-text' : 'text-amber-700'}`}>
                       {p.inherentRisk}
                     </td>
                     <td className="px-4 py-3.5 text-slate-700">{p.ericHomeControl}</td>
@@ -215,7 +215,7 @@ export function PrivacyAiRiskView({ onNotify }: PrivacyAiRiskViewProps) {
                       </td>
                       <td className="px-4 py-3.5 text-slate-600">{t.attackVector}</td>
                       <td className="px-4 py-3.5 text-slate-700">{t.controlAndDetection}</td>
-                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#C80000] font-medium whitespace-nowrap">{t.responseSla}</td>
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-brand-text font-medium whitespace-nowrap">{t.responseSla}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -244,7 +244,7 @@ export function PrivacyAiRiskView({ onNotify }: PrivacyAiRiskViewProps) {
                   <dd className="text-slate-600 mt-0.5">{m.inputRedaction}</dd>
                 </div>
                 <div className="py-2.5">
-                  <dt className="font-semibold text-[#C80000]">Decision Authority Boundary</dt>
+                  <dt className="font-semibold text-brand-text">Decision Authority Boundary</dt>
                   <dd className="text-slate-700 mt-0.5">{m.decisionAuthority}</dd>
                 </div>
                 <div className="py-2.5">

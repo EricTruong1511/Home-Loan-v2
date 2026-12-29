@@ -60,7 +60,7 @@ export function ProductSpecView({ onNotify }: ProductSpecViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -79,7 +79,7 @@ export function ProductSpecView({ onNotify }: ProductSpecViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">APRA Stress Test</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             +3.00% / 5.75%
           </p>
           <p className="mt-1 text-xs text-slate-500">1.0% streamline refi · 20% DTI ≥6x cap</p>
@@ -160,7 +160,7 @@ export function ProductSpecView({ onNotify }: ProductSpecViewProps) {
                       <p className="text-slate-800">{p.offsetAndRedraw}</p>
                       <p className="text-slate-500 mt-0.5">{p.keyRules}</p>
                     </td>
-                    <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-[#C80000] whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-brand-text whitespace-nowrap">
                       {p.indicativeRateOO}
                     </td>
                   </tr>

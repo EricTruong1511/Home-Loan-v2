@@ -82,7 +82,7 @@ export function CalculatorsView({
               onClick={() => onSubTabChange(tab.id)}
               className={`flex-1 min-w-[180px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${
                 active
-                  ? 'bg-red-50 text-[#C80000] ring-1 ring-inset ring-red-200/80'
+                  ? 'bg-red-50 text-brand-text ring-1 ring-inset ring-red-200/80'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
@@ -91,7 +91,7 @@ export function CalculatorsView({
                 <p className="text-xs sm:text-sm font-semibold truncate">{tab.label}</p>
                 <p
                   className={`text-[11px] truncate ${
-                    active ? 'text-[#C80000]/80' : 'text-slate-400'
+                    active ? 'text-brand-text/80' : 'text-slate-400'
                   }`}
                 >
                   {tab.description}

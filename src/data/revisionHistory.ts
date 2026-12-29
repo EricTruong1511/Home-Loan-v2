@@ -1,4 +1,5 @@
 export type ProgramDocKey =
+  | 'proposal'
   | 'market'
   | 'painpoints'
   | 'capabilities'
@@ -13,7 +14,9 @@ export type ProgramDocKey =
   | 'productspec'
   | 'tom'
   | 'dataspec'
+  | 'dbmodel'
   | 'privacyai'
+  | 'designsystem'
   | 'golive';
 
 export type WorkbenchPageKey =
@@ -47,17 +50,52 @@ export interface DocumentRevisionMeta {
 const STORAGE_KEY = 'eric_home_doc_revisions_v1';
 
 export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisionMeta> = {
+  proposal: {
+    docKey: 'proposal',
+    docTitle: 'Executive Project Proposal & Board Brief',
+    fileName: 'executive-proposal.md',
+    entries: [
+      {
+        version: 'v2.0',
+        updatedAt: '29 Dec 2026 · 08:25',
+        author: 'Eric',
+        changeSummary: 'Created Deloitte EVD-benchmarked Executive Project Proposal & Board Brief (EH-PROP-2026-001): SCQA narrative, 8-lever Enterprise Value Map, 10-dimension Deloitte benchmark audit, 10 International Standards compliance matrix (TOGAF 10, BIAN 9.0, ISO 20022, ISO 27001, ISO 42001, ISSB S2, Basel III), Gate 0–4 capital drawdown schedule, RFP commercial rubric, explicit scope boundaries, Sustainable Finance & ESG pillar, and interactive 6-signatory FAR Board Resolution charter.',
+        status: 'Current',
+      },
+    ],
+  },
+  designsystem: {
+    docKey: 'designsystem',
+    docTitle: 'Design System & Brand Guidelines',
+    fileName: 'design-system.md',
+    entries: [
+      {
+        version: 'v2.0',
+        updatedAt: '29 Dec 2026 · 08:55',
+        author: 'Eric',
+        changeSummary: 'Defined the Swiss Obsidian & Crimson design system (Deloitte-inspired Ultra-Minimal Swiss Consulting): Obsidian Dark Navigation Rail (#0B0E11), Crisp Light Canvas (#F6F7F9 / #FFFFFF), Eric Home Crimson (#C80000), Deloitte Signal Green (#26890D / #86BC25), 7-step chart palette ramp, institutional A4 bank PDF letterhead, and WCAG 2.1 Level AA governance rules.',
+        status: 'Current',
+      },
+    ],
+  },
   market: {
     docKey: 'market',
     docTitle: 'AU Market Research',
     fileName: 'market-research.md',
     entries: [
       {
+        version: 'v1.4',
+        updatedAt: '29 Dec 2026 · 07:40',
+        author: 'Eric',
+        changeSummary: 'Added 5-year AU Home Loan Market Share Trend (2021–2026, APRA MADIS & MFAA): Big 4 combined erosion (76.4% → 73.0%, −3.4 pp), individual Big 4 trajectories (CBA, Westpac, NAB, ANZ excl. Suncorp), Macquarie Bank expansion (3.8% → 7.4%+, +3.6 pp), 5-year MFAA broker channel surge (66.5% → 81.7%), interactive stacked share & broker charts, and strategic takeaways.',
+        status: 'Current',
+      },
+      {
         version: 'v1.3',
         updatedAt: '28 Dec 2026 · 08:23',
         author: 'Eric',
         changeSummary: 'Removed duplicated hardcoded pain-point summary entries; now derives 8 balanced executive highlights (2 per group across Borrower, Broker, Banker & Credit, and Settlement & Servicing) directly from the canonical 24-item Pain Points & Solutions catalogue.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.2',
@@ -88,11 +126,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'pain-points-and-solutions.md',
     entries: [
       {
+        version: 'v1.6',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Aligned PP-19 (Contract Re-Issues & Print-and-Sign Defects) with customer e-Sign vs. Wet-Sign delivery capture (A.10 / FEE-08), OB-12 Witnessing Guide, and Wet-Ink Witness QC BPMN nodes (gw-sign-method, task-wet-sign-dispatch, task-wet-sign-qc).',
+        status: 'Current',
+      },
+      {
         version: 'v1.5',
         updatedAt: '28 Dec 2026 · 07:40',
         author: 'Eric',
         changeSummary: 'Cross-document consistency audit: fixed invalid BPMN node references in PP-15 & PP-24 (mapped to task-close-request / task-discharge-title) and aligned PP-15 clawback schedule verbatim with Product & Credit Spec (100% 0–12m · 50% 13–18m · 0% 18+m, hardship/DFV exempt).',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.4',
@@ -137,11 +182,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'capability-list.md',
     entries: [
       {
+        version: 'v1.6',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added e-Sign vs. Wet-Sign customer delivery preference capture to A.10, OB-12 Wet-Sign Express Post dispatch to A.9, and 4-point Wet-Ink Witness QC & defect re-issue to S.1 (preserving 71 unique L3 codes).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.5',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added AU Change of Name coverage across EXP-M6 (Manage Self-Serve), A.8 (BDM linking cert DOC-25), AV.12 (DVS + ARNECC VOI re-KYC), and S.6 (optional PEXA Change of Name on Title & Consent of Mortgagee dealing) while preserving 71 unique L3 codes.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.4',
         updatedAt: '28 Dec 2026 · 08:23',
         author: 'Eric',
         changeSummary: 'Deduplicated L3 capabilities: consolidated duplicate E.3 (Perform Customer Onboarding) entries into a single cross-stage capability and assigned Display Digital Landing Page its own unique code E.7 (71 unique 1:1 L3 capabilities with zero duplicates).',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.3',
@@ -179,11 +238,18 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'architecture.md',
     entries: [
       {
+        version: 'v1.6',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added Stage 5 Legal Change of Name (BDM/PEXA) self-serve capability and synced Customer Sign Pack references to SIGN-01..11.',
+        status: 'Current',
+      },
+      {
         version: 'v1.5',
         updatedAt: '28 Dec 2026 · 06:38',
         author: 'Eric',
         changeSummary: 'Added Customer Self-Serve Portal & Mobile Web channel node (ch-customer) covering 30-day draft resume, A4 Sign Pack, and Stage 5 hub, and updated High-Level Flow diagram.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.4',
@@ -228,11 +294,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'bpmn-process.md',
     entries: [
       {
+        version: 'v1.9',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added dedicated Wet-Sign / Print & Sign scenario (50 nodes, 61 edges): customer delivery choice capture in task-broker-submit, Delivery & Signing Method gateway (gw-sign-method), OB-12 Express Post / Self-Print dispatch (task-wet-sign-dispatch), 4-point Wet-Ink Witness QC (task-wet-sign-qc), and Defect Re-Issue loop (gw-wet-qc).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.8',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added dedicated AU Change of Name scenario (46 nodes, 55 edges): BDM Certificate & ARNECC VOI re-KYC (task-name-voi), Title Update gateway (gw-name-title), optional PEXA Change of Name on Title & Consent of Mortgagee dealing (task-name-title-pexa), DFV Safe Mode alert suppression, and pre-settlement linking cert handling in task-dvs-aml.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.7',
         updatedAt: '28 Dec 2026 · 07:40',
         author: 'Eric',
         changeSummary: 'Cross-document alignment: neutralized external bank names in task-rate-lock & markdown summary to canonical Eric Home 0.15% rounded $10 lower-of Rate Lock policy (FEE-03 / SIGN-06 / OB-05) and added REG-21 tag.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.6',
@@ -291,11 +371,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'compliance-and-legal.md',
     entries: [
       {
+        version: 'v1.12',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Aligned REG-12 (DFV Safe Mode blocks shared-address Wet-Sign postage), REG-13 (mandatory solicitor-witnessed wet-ink Guarantor Deed SIGN-05), and REG-21 (ETA 1999 s.9/s.10 borrower opt-out right to $0 Wet-Sign paper pack FEE-08 / OB-12 + Wet-Ink Witness QC).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.11',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added AU Change of Name compliance controls across REG-12 (DFV Safe Mode individual safety name change with zero co-borrower alert), REG-15 (BDM DOC-25 + DVS re-KYC), REG-17 (Privacy Act APP 13 $0 correction), and REG-19 (optional PEXA Title Name Change & Consent of Mortgagee), synced with DOC-01..25 / OB-01..11 / SIGN-01..11.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.10',
         updatedAt: '28 Dec 2026 · 07:40',
         author: 'Eric',
         changeSummary: 'Cross-document alignment: aligned REG-21 to neutral Eric Home canonical Rate Lock policy (0.15% rounded $10 lower-of + Contract of Sale gate per FEE-03 / SIGN-06), added 21-day formal offer acceptance window (SIGN-01), and cross-linked DOC-24 / OB-05 / SIGN-01..10.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.9',
@@ -459,11 +553,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'home-loan-documents.md',
     entries: [
       {
+        version: 'v1.7',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added OB-12 (Wet-Sign Offer Pack Dispatch & Witnessing Guide — expanding pack to 25 / 12 / 11) and interactive e-Sign vs. Wet-Sign (Print) execution mode toggle inside the Customer Sign Pack preview.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.6',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Expanded Documents & Letters Pack to 25 / 11 / 11 for AU Change of Name: added DOC-25 (Official State/Territory BDM Change of Name / Marriage / Divorce Certificate — rejecting ceremonial certs), OB-11 (Legal Name Change & Title Update Confirmation letter), and SIGN-11 (Change of Name Authority & ARNECC VOI Declaration EH-CON-2026.2 with bespoke A4 layout).',
+        status: 'Updated',
+      },
+      {
         version: 'v1.5',
         updatedAt: '28 Dec 2026 · 07:40',
         author: 'Eric',
         changeSummary: 'Cross-document alignment: aligned OB-04 Formal Offer Letter with SIGN-01 21-calendar-day offer acceptance window, $10,000/yr fixed extra repayment cap, and SIGN-01..10 Sign Pack; clarified DOC-21 12-month clean conduct / CCR RHI requirement for 1.00% streamline refinance (POL-01).',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.4',
@@ -509,11 +617,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     isWorkbenchPage: true,
     entries: [
       {
+        version: 'v1.9',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added full Wet-Sign & Document Delivery Method flow: Stage 2 e-Sign vs. Wet-Sign (Express Post / Self-Print / Branch pickup) capture with DFV Safe Mode safe-address warning & Guarantor hybrid note, Stage 3 OB-12 AusPost dispatch, and Stage 4 interactive 4-point Wet-Ink Witness QC & Defect Re-Issue loop.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.8',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added interactive Stage 5 AU Change of Name self-serve flow: Marriage/Divorce/BDM/DFV Safety reasons, DOC-25 official BDM certificate & DVS/ARNECC VOI checks, Bank Profile Only ($0) vs. Bank + PEXA Land Title & Consent of Mortgagee option, DFV Safe Mode co-borrower alert suppression (REG-12), live borrower name update, and OB-11 confirmation dispatch.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.7',
         updatedAt: '26 Dec 2026 · 08:40',
         author: 'Eric',
         changeSummary: 'NAB parity upgrade: added 30-day draft resume window (Stage 2) and interactive Stage 5 Customer Self-Serve Hub (Redraw $500 min, 1–5yr Refix/Rollover, 48h Co-Borrower Digital Consent SMS, and 5-stage Construction Progress Payments).',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.6',
@@ -838,11 +960,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'product-and-credit-spec.md',
     entries: [
       {
+        version: 'v1.3',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added FEE-08 (Wet-Sign / Paper Offer Pack & Express Post Delivery — $0 domestic AU) protecting borrower opt-out rights under Electronic Transactions Act 1999 (Cth) with prepaid Express Return satchel (OB-12).',
+        status: 'Current',
+      },
+      {
+        version: 'v1.2',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added FEE-07 (Change of Name — Loan, Offset & Consent of Mortgagee): $0 Eric Home bank admin fee under Privacy Act APP 13 plus optional State/Territory Land Registry statutory pass-through fee (~$110–$230) when borrower elects immediate PEXA Certificate of Title update.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.1',
         updatedAt: '28 Dec 2026 · 07:40',
         author: 'Eric',
         changeSummary: 'Cross-document alignment: cross-linked SIGN-01 (Consumer Credit Contract), SIGN-10 (Key Facts Sheet), and PP-15 (broker-first retention protocol) across fee and broker commission tables.',
-        status: 'Current',
+        status: 'Updated',
       },
       {
         version: 'v1.0',
@@ -873,11 +1009,53 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'data-and-integration-spec.md',
     entries: [
       {
+        version: 'v1.2',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Synced DocumentArtifact entity (ENT-05) document codes to DOC-01..25, OB-01..11, and SIGN-01..11 for AU Change of Name.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.1',
+        updatedAt: '29 Dec 2026 · 00:55',
+        author: 'Eric',
+        changeSummary: 'Cross-linked dedicated Database Conceptual & Data Model spec (database-data-model.md) for conceptual ERD, 14-table PostgreSQL 16 schema, Firestore evolution mapping, and SQL DDL.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.0',
         updatedAt: '28 Dec 2026 · 06:50',
         author: 'Eric',
         changeSummary: 'Initial Data & Integration Specification: canonical lending entities, LIXI 2.2 ↔ BIAN 9.0 ↔ Core field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave in-flight/back-book migration strategy.',
+        status: 'Baseline',
+      },
+    ],
+  },
+  dbmodel: {
+    docKey: 'dbmodel',
+    docTitle: 'Database Conceptual & Data Model',
+    fileName: 'database-data-model.md',
+    entries: [
+      {
+        version: 'v1.2',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Added e-Sign vs. Wet-Sign schema fields: doc_delivery_method & wet_sign_postal_address_enc (KMS encrypted, DFV Safe Mode guarded) in loan_applications; execution_method, auspost_tracking_no & wet_ink_qc_status in document_artifacts; synced OB-01..12 across tables & SQL DDL.',
         status: 'Current',
+      },
+      {
+        version: 'v1.1',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added AU Change of Name schema support: previous_legal_names_enc (BYTEA encrypted alias history) in applicant_parties, TITLE_NAME_CHANGE in settlement_instructions, NAME_CHANGE_KYC in compliance_audit_events, and DOC-01..25 / OB-01..11 / SIGN-01..11 document code ranges.',
+        status: 'Updated',
+      },
+      {
+        version: 'v1.0',
+        updatedAt: '29 Dec 2026 · 00:55',
+        author: 'Eric',
+        changeSummary: 'Initial Database Conceptual & Data Model: 6 BIAN 9.0 bounded contexts with interactive conceptual ERD, 14 normalized AU-sovereign PostgreSQL 16 tables (Sydney primary / Melbourne DR), 1:1 mapping of all 8 live prototype Firestore collections (firebase-blueprint.json), WORM/CDR/DFV governance controls, and reference SQL DDL.',
+        status: 'Baseline',
       },
     ],
   },
@@ -887,11 +1065,25 @@ export const DEFAULT_DOCUMENT_REVISIONS: Record<RevisionItemKey, DocumentRevisio
     fileName: 'privacy-and-ai-risk.md',
     entries: [
       {
+        version: 'v1.2',
+        updatedAt: '29 Dec 2026 · 07:30',
+        author: 'Eric',
+        changeSummary: 'Updated PIA-05 (DFV Safe Mode Privacy) to enforce safe PO Box / Branch pickup controls on physical Wet-Sign Express Post packs (OB-12) so packs are never posted to a shared residential address.',
+        status: 'Current',
+      },
+      {
+        version: 'v1.1',
+        updatedAt: '29 Dec 2026 · 07:15',
+        author: 'Eric',
+        changeSummary: 'Added PIA-08 (APP 13 Correction of Personal Information — Legal Change of Name): official BDM DOC-25 verification, encrypted alias retention, DFV Safe Mode co-borrower alert suppression, and synced DOC-01..25 / SIGN-01..11 references.',
+        status: 'Updated',
+      },
+      {
         version: 'v1.0',
         updatedAt: '28 Dec 2026 · 06:50',
         author: 'Eric',
         changeSummary: 'Initial OAIC Privacy Impact Assessment (APP 1–13, APP 1.7–1.9 ADM, 90-day CDR purge, zero-TFN redaction, DFV Safe Mode), CPS 234 data classification & threat controls, and AI Model Risk Governance Cards for AI OCR and Credit Copilot.',
-        status: 'Current',
+        status: 'Baseline',
       },
     ],
   },

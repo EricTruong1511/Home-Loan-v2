@@ -168,7 +168,7 @@ export const VENDOR_RUN_COSTS: VendorRunCost[] = [
     pricingModel: 'Per envelope + AU token usage',
     unitCostAud: '$9.50 / application',
     annualBaseAudK: 185,
-    notes: 'Signed A4 Offer & Sign Pack (SIGN-01..10), 48h co-borrower SMS, and AU-hosted OCR/Copilot.',
+    notes: 'Signed A4 Offer & Sign Pack (SIGN-01..11), 48h co-borrower SMS, and AU-hosted OCR/Copilot.',
   },
 ];
 

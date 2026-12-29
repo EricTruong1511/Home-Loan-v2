@@ -69,7 +69,7 @@ export function PlatformBenchmarkView({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -86,7 +86,7 @@ export function PlatformBenchmarkView({
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Live in Prototype</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">{liveCount}</p>
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">{liveCount}</p>
           <p className="mt-1 text-xs text-slate-600">Interactive benchmark upgrades</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -149,7 +149,7 @@ export function PlatformBenchmarkView({
                     <span
                       className={`font-semibold ${
                         row.outcome === 'Upgraded'
-                          ? 'text-[#C80000]'
+                          ? 'text-brand-text'
                           : row.outcome === 'Matched'
                           ? 'text-emerald-700'
                           : 'text-amber-700'
@@ -223,7 +223,7 @@ export function PlatformBenchmarkView({
           <button
             type="button"
             onClick={onOpenPrototype}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Try in Prototype
             <ArrowRight className="w-3.5 h-3.5" />

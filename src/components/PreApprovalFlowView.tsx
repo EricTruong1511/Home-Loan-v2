@@ -146,7 +146,7 @@ export function PreApprovalFlowView({
         <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
             <div className="flex items-start gap-3">
-              <FileCheck2 className="w-7 h-7 text-[#C80000] shrink-0 mt-0.5" />
+              <FileCheck2 className="w-7 h-7 text-brand-text shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-medium text-slate-500 font-mono">
                   Reference {submittedRecord.referenceNumber} · Issued {submittedRecord.createdAt}
@@ -160,7 +160,7 @@ export function PreApprovalFlowView({
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-slate-500">Conditional Limit</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-[#C80000]">
+              <p className="text-2xl font-semibold font-mono tabular-nums text-brand-text">
                 {formatAud(submittedRecord.loanAmount)}
               </p>
             </div>
@@ -250,7 +250,7 @@ export function PreApprovalFlowView({
               <button
                 type="button"
                 onClick={() => onOpenSignPack(submittedRecord.id)}
-                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 Review &amp; Sign Documents
                 <ArrowRight className="w-4 h-4" />
@@ -286,7 +286,7 @@ export function PreApprovalFlowView({
               onClick={() => setStep(s.num)}
               className={`text-left px-4 py-3 rounded-xl border transition-colors cursor-pointer ${
                 isCurrent
-                  ? 'bg-white border-[#C80000] text-slate-900'
+                  ? 'bg-white border-brand text-slate-900'
                   : isDone
                   ? 'bg-emerald-50/40 border-emerald-200 text-slate-800'
                   : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
@@ -294,7 +294,7 @@ export function PreApprovalFlowView({
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{s.label}</span>
-                {isDone && <CheckCircle2 className="w-4 h-4 text-[#C80000]" />}
+                {isDone && <CheckCircle2 className="w-4 h-4 text-brand-text" />}
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 {isCurrent ? 'In progress' : isDone ? 'Completed' : 'Pending'}
@@ -520,7 +520,7 @@ export function PreApprovalFlowView({
               <div className="border border-slate-200 rounded-xl p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <Landmark className="w-5 h-5 text-[#C80000] mt-0.5 shrink-0" />
+                    <Landmark className="w-5 h-5 text-brand-text mt-0.5 shrink-0" />
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">
                         Consumer Data Right (CDR) Bank Feed
@@ -549,7 +549,7 @@ export function PreApprovalFlowView({
                       }}
                       className={`px-3 py-2 text-xs font-medium rounded-lg border text-left transition-colors cursor-pointer ${
                         selectedCdrBank === bank
-                          ? 'border-[#C80000] bg-red-50/40 text-slate-900'
+                          ? 'border-brand bg-brand-soft/60 text-slate-900'
                           : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -568,7 +568,7 @@ export function PreApprovalFlowView({
                     type="button"
                     disabled={cdrLoading}
                     onClick={handleConnectCdr}
-                    className="px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
                   >
                     {cdrLoading
                       ? 'Fetching CDR Feed...'
@@ -583,7 +583,7 @@ export function PreApprovalFlowView({
               <div className="border border-slate-200 rounded-xl p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <ShieldCheck className="w-5 h-5 text-[#C80000] mt-0.5 shrink-0" />
+                    <ShieldCheck className="w-5 h-5 text-brand-text mt-0.5 shrink-0" />
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">
                         Australian DVS Identity Verification
@@ -765,7 +765,7 @@ export function PreApprovalFlowView({
               <button
                 type="button"
                 onClick={() => setStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : s))}
-                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />
@@ -774,7 +774,7 @@ export function PreApprovalFlowView({
               <button
                 type="button"
                 onClick={handleFinalSubmit}
-                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 {passesAutoCredit
                   ? 'Issue Conditional Pre-Approval'
@@ -815,7 +815,7 @@ export function PreApprovalFlowView({
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-500">Monthly Repayment</dt>
-              <dd className="font-mono tabular-nums font-semibold text-[#C80000]">
+              <dd className="font-mono tabular-nums font-semibold text-brand-text">
                 {formatAud(activeProduct.monthlyRepayment)}
               </dd>
             </div>

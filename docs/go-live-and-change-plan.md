@@ -16,7 +16,7 @@
 
 | ID | Gate Type | Criterion | Target Metric | Approver |
 | :--- | :---: | :--- | :--- | :--- |
-| PLT-01 | **Entry Gate** | Signed Legal Pack & DDO TMDs (RSK-09) | General Counsel sign-off on TMD-01..04, OB-01..10, SIGN-01..10 & APP 1.7–1.9 policy | General Counsel & Product Owner |
+| PLT-01 | **Entry Gate** | Signed Legal Pack & DDO TMDs (RSK-09) | General Counsel sign-off on TMD-01..04, OB-01..12, SIGN-01..11 & APP 1.7–1.9 policy | General Counsel & Product Owner |
 | PLT-02 | **Entry Gate** | 30 Pilot Brokers Accredited & LIXI Verified | 30 ACL brokers trained on BID (DOC-23), LIXI 2.2 zero re-key & live status webhooks | Broker Lead |
 | PLT-03 | **Live Telemetry** | Conditional Approval & Supporting Doc SLAs | < 24h Purchase · < 48h Refinance · 1 bus. day supporting doc review | Head of Credit Assessment |
 | PLT-04 | **Live Telemetry** | AI OCR Override & REP 837 Offset Accuracy | OCR ≥ 92% accuracy · 100% linked offset accounts verified prior to drawdown | CRO & Head of AI |

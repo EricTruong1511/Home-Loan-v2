@@ -28,7 +28,7 @@ interface NfrViewProps {
 type NfrTab = 'catalogue' | 'slo' | 'verification';
 
 function getPriorityClass(priority: NfrPriority): string {
-  if (priority === 'Must') return 'text-[#C80000] font-semibold';
+  if (priority === 'Must') return 'text-brand-text font-semibold';
   if (priority === 'Should') return 'text-amber-700 font-semibold';
   return 'text-slate-600 font-medium';
 }
@@ -107,7 +107,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -128,7 +128,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Target Availability</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             99.95%
           </p>
           <p className="mt-1 text-xs text-slate-500">RTO ≤ 15m · RPO ≤ 5m (AU)</p>
@@ -203,7 +203,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search NFR, metric, or standard (e.g. TLS, CPS 230, latency, WCAG, TFN)..."
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -241,7 +241,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                     onClick={() => setCategoryFilter(cat)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                       categoryFilter === cat
-                        ? 'bg-[#C80000] text-white border-[#C80000]'
+                        ? 'bg-brand text-brand-on border-brand'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -267,7 +267,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                     setPriorityFilter('All');
                     setStatusFilter('All');
                   }}
-                  className="text-xs font-medium text-[#C80000] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-brand-text hover:underline cursor-pointer"
                 >
                   Reset filters
                 </button>
@@ -289,7 +289,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                     {filteredItems.map((item) => (
                       <tr key={item.id} className="align-top hover:bg-slate-50/60">
                         <td className="py-3.5 px-4 max-w-md">
-                          <div className="font-mono text-[11px] font-semibold text-[#C80000]">
+                          <div className="font-mono text-[11px] font-semibold text-brand-text">
                             {item.id}
                           </div>
                           <div className="font-semibold text-slate-900 mt-0.5">{item.title}</div>
@@ -326,7 +326,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
       {activeTab === 'slo' && (
         <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#C80000]" />
+            <Activity className="w-4 h-4 text-brand-text" />
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
                 Progressive SLO Targets by Environment
@@ -344,7 +344,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                   <th className="py-3 px-4">Domain</th>
                   <th className="py-3 px-4">Prototype (Current)</th>
                   <th className="py-3 px-4">Pilot / MVP</th>
-                  <th className="py-3 px-5 text-[#C80000] font-semibold">Production (National)</th>
+                  <th className="py-3 px-5 text-brand-text font-semibold">Production (National)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -392,7 +392,7 @@ export function NfrView({ onNotify }: NfrViewProps) {
                 {NFR_VERIFICATION_PLAN.map((v) => (
                   <tr key={v.id} className="align-top hover:bg-slate-50/60">
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="font-mono text-[11px] font-semibold text-[#C80000]">{v.id}</div>
+                      <div className="font-mono text-[11px] font-semibold text-brand-text">{v.id}</div>
                       <div className="font-semibold text-slate-900 mt-0.5">{v.domain}</div>
                     </td>
                     <td className="py-3.5 px-3 text-slate-700">{v.method}</td>

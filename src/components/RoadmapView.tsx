@@ -27,7 +27,7 @@ const RISK_DOMAINS: Array<'All' | ProgramRisk['domain']> = [
 ];
 
 function getImpactClass(impact: ProgramRisk['impact']): string {
-  if (impact === 'Critical') return 'text-[#C80000] font-semibold';
+  if (impact === 'Critical') return 'text-brand-text font-semibold';
   if (impact === 'High') return 'text-amber-700 font-semibold';
   return 'text-slate-700 font-medium';
 }
@@ -36,7 +36,7 @@ function getMilestoneStatusClass(
   status: (typeof ROADMAP_MILESTONES)[number]['status']
 ): string {
   if (status === 'Complete') return 'text-emerald-700 font-semibold';
-  if (status === 'In Progress') return 'text-[#C80000] font-semibold';
+  if (status === 'In Progress') return 'text-brand-text font-semibold';
   return 'text-slate-600 font-medium';
 }
 
@@ -101,7 +101,7 @@ export function RoadmapView({ onNotify }: RoadmapViewProps) {
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -162,7 +162,7 @@ export function RoadmapView({ onNotify }: RoadmapViewProps) {
             >
               <div className="pb-4 border-b border-slate-100">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#C80000]">{phase.phase}</span>
+                  <span className="font-semibold text-brand-text">{phase.phase}</span>
                   <span className="text-slate-500 tabular-nums">{phase.horizon}</span>
                 </div>
                 <h2 className="mt-2 text-base font-bold text-slate-900 leading-snug">
@@ -287,7 +287,7 @@ export function RoadmapView({ onNotify }: RoadmapViewProps) {
                   setSelectedRiskDomain(e.target.value as 'All' | ProgramRisk['domain'])
                 }
                 aria-label="Filter risks by domain"
-                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               >
                 {RISK_DOMAINS.map((domain) => (
                   <option key={domain} value={domain}>
@@ -302,7 +302,7 @@ export function RoadmapView({ onNotify }: RoadmapViewProps) {
                   setSelectedImpact(e.target.value as 'All' | ProgramRisk['impact'])
                 }
                 aria-label="Filter risks by impact"
-                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
               >
                 <option value="All">All impact levels</option>
                 <option value="Critical">Critical</option>

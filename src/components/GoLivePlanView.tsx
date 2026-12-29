@@ -60,7 +60,7 @@ export function GoLivePlanView({ onNotify }: GoLivePlanViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -79,7 +79,7 @@ export function GoLivePlanView({ onNotify }: GoLivePlanViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Broker Pilot Gate</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             30 Brokers · 200 Loans
           </p>
           <p className="mt-1 text-xs text-slate-500">&gt;98% on-time PEXA settlement target</p>
@@ -184,7 +184,7 @@ export function GoLivePlanView({ onNotify }: GoLivePlanViewProps) {
                   <tr key={p.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className="font-mono text-slate-400 mr-2">{p.id}</span>
-                      <span className={p.gateType === 'Exit Gate' ? 'font-semibold text-[#C80000]' : 'font-semibold text-slate-800'}>
+                      <span className={p.gateType === 'Exit Gate' ? 'font-semibold text-brand-text' : 'font-semibold text-slate-800'}>
                         {p.gateType}
                       </span>
                     </td>
@@ -256,7 +256,7 @@ export function GoLivePlanView({ onNotify }: GoLivePlanViewProps) {
                       </td>
                       <td className="px-4 py-3.5 text-slate-700">{c.activities}</td>
                       <td className="px-4 py-3.5 text-emerald-700 font-medium">{c.goNoGoCheck}</td>
-                      <td className="px-5 py-3.5 text-[#C80000]">{c.rollbackTrigger}</td>
+                      <td className="px-5 py-3.5 text-brand-text">{c.rollbackTrigger}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -282,7 +282,7 @@ export function GoLivePlanView({ onNotify }: GoLivePlanViewProps) {
                 <tbody className="divide-y divide-slate-100">
                   {HYPERCARE_SLAS.map((h) => (
                     <tr key={h.severity} className="hover:bg-slate-50/70">
-                      <td className={`px-5 py-3 font-semibold whitespace-nowrap ${h.severity.startsWith('Sev 1') ? 'text-[#C80000]' : h.severity.startsWith('Sev 2') ? 'text-amber-700' : 'text-slate-800'}`}>
+                      <td className={`px-5 py-3 font-semibold whitespace-nowrap ${h.severity.startsWith('Sev 1') ? 'text-brand-text' : h.severity.startsWith('Sev 2') ? 'text-amber-700' : 'text-slate-800'}`}>
                         {h.severity}
                       </td>
                       <td className="px-4 py-3 text-slate-700">{h.examples}</td>

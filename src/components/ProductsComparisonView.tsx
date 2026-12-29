@@ -70,7 +70,7 @@ export function ProductsComparisonView({
           <button
             type="button"
             onClick={onStartPreApproval}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Apply with Selected
             <ArrowRight className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function ProductsComparisonView({
                       <div className="font-semibold text-slate-900 flex flex-wrap items-center gap-2">
                         <span>{product.name}</span>
                         {isSelected && (
-                          <span className="text-xs font-medium text-[#C80000]">Selected</span>
+                          <span className="text-xs font-medium text-brand-text">Selected</span>
                         )}
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
@@ -217,7 +217,7 @@ export function ProductsComparisonView({
                     <td className="py-4 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                       {product.comparisonRate.toFixed(2)}% p.a.
                     </td>
-                    <td className="py-4 px-4 text-right font-mono tabular-nums font-semibold text-[#C80000] whitespace-nowrap">
+                    <td className="py-4 px-4 text-right font-mono tabular-nums font-semibold text-brand-text whitespace-nowrap">
                       {formatAud(product.monthlyRepayment)}
                     </td>
                     <td className="py-4 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
@@ -240,7 +240,7 @@ export function ProductsComparisonView({
                         }}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#C80000] text-white'
+                            ? 'bg-brand text-brand-on'
                             : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
                         }`}
                       >
@@ -266,7 +266,7 @@ export function ProductsComparisonView({
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div className="flex items-start gap-3">
-            <SlidersHorizontal className="w-5 h-5 text-[#C80000] mt-0.5 shrink-0" />
+            <SlidersHorizontal className="w-5 h-5 text-brand-text mt-0.5 shrink-0" />
             <div>
               <h2 className="text-base font-semibold text-slate-900">
                 Tailored Split Loan Configurator
@@ -280,7 +280,7 @@ export function ProductsComparisonView({
             <button
               type="button"
               onClick={() => onPropertyChange({ selectedProductId: 'split-hybrid' })}
-              className="px-3.5 py-1.5 text-xs font-medium text-[#C80000] bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium text-brand-text bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Switch to Split Loan
             </button>
@@ -293,7 +293,7 @@ export function ProductsComparisonView({
               <span className="text-slate-700 tabular-nums">
                 2-Year Fixed Portion: {property.splitFixedRatio}% ({formatAud(fixedPortionAmount)})
               </span>
-              <span className="text-[#C80000] tabular-nums">
+              <span className="text-brand-text tabular-nums">
                 Variable Offset Portion: {100 - property.splitFixedRatio}% ({formatAud(variablePortionAmount)})
               </span>
             </div>
@@ -319,7 +319,7 @@ export function ProductsComparisonView({
               />
               <div
                 style={{ width: `${100 - property.splitFixedRatio}%` }}
-                className="bg-[#C80000] h-full transition-all"
+                className="bg-brand h-full transition-all"
               />
             </div>
           </div>
@@ -337,7 +337,7 @@ export function ProductsComparisonView({
             </div>
             <div>
               <p className="text-xs text-slate-500">Combined Monthly</p>
-              <p className="text-xl font-semibold font-mono tabular-nums text-[#C80000] mt-1">
+              <p className="text-xl font-semibold font-mono tabular-nums text-brand-text mt-1">
                 {formatAud(products.find((p) => p.id === 'split-hybrid')?.monthlyRepayment ?? 0)}
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">

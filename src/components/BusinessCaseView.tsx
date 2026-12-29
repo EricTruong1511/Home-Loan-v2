@@ -68,7 +68,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -122,7 +122,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Payback Period</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             {activeScenario.paybackMonths} months
           </p>
           <p className="mt-1 text-xs text-slate-500 tabular-nums">
@@ -223,7 +223,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
                       <td className="px-5 py-3 font-medium text-slate-900">
                         {s.label}
                         {s.id === scenarioId && (
-                          <span className="ml-2 text-[11px] font-semibold text-[#C80000]">· Active</span>
+                          <span className="ml-2 text-[11px] font-semibold text-brand-text">· Active</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-700">
@@ -280,7 +280,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
                   <td className="px-5 py-3 text-slate-900" colSpan={3}>Total 12-Month Program Investment</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900">${totals.capexAudM.toFixed(2)}M</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900">${totals.opexAudM.toFixed(2)}M</td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums text-[#C80000]">${totals.totalAudM.toFixed(2)}M</td>
+                  <td className="px-5 py-3 text-right font-mono tabular-nums text-brand-text">${totals.totalAudM.toFixed(2)}M</td>
                 </tr>
               </tbody>
             </table>
@@ -319,7 +319,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
                 ))}
                 <tr className="bg-slate-50 font-semibold">
                   <td className="px-5 py-3 text-slate-900" colSpan={4}>Total Annual Third-Party & Cloud Run Cost</td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums text-[#C80000]">${totals.annualVendorRunAudM.toFixed(2)}M</td>
+                  <td className="px-5 py-3 text-right font-mono tabular-nums text-brand-text">${totals.annualVendorRunAudM.toFixed(2)}M</td>
                 </tr>
               </tbody>
             </table>
@@ -348,7 +348,7 @@ export function BusinessCaseView({ onNotify }: BusinessCaseViewProps) {
                   <tr key={sc.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3 font-medium text-slate-900">{sc.driver}</td>
                     <td className="px-4 py-3 text-slate-600">{sc.stressAssumption}</td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#C80000]">{sc.npvImpactAudM}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-brand-text">{sc.npvImpactAudM}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700 font-medium">{sc.paybackShift}</td>
                     <td className="px-5 py-3 text-slate-700">{sc.mitigation}</td>
                   </tr>

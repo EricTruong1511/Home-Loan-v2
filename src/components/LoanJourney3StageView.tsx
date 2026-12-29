@@ -228,6 +228,20 @@ export function LoanJourney3StageView({
     completion: false,
   });
 
+  // Document Delivery & Execution Method (e-Sign vs. Wet-Sign / Print & Sign)
+  const [docDeliveryMethod, setDocDeliveryMethod] = useState<'esign' | 'wetsign'>('esign');
+  const [wetSignChannel, setWetSignChannel] = useState<'express_post' | 'self_print' | 'branch_pickup'>('express_post');
+  const [wetSignPostalAddress, setWetSignPostalAddress] = useState('18 Banksia Avenue, Manly Vale NSW 2093');
+  const [wetSignTrackingRef, setWetSignTrackingRef] = useState<string | null>(null);
+  const [wetSignStatus, setWetSignStatus] = useState<'pending' | 'dispatched' | 'returned' | 'qc_passed' | 'defect'>('pending');
+  const [wetInkQc, setWetInkQc] = useState({
+    borrowerInk: false,
+    witnessValid: false,
+    noWhiteoutAllPages: false,
+    datedWithin21d: false,
+  });
+  const [wetSignDefectNote, setWetSignDefectNote] = useState('Missing independent adult witness full address on Mortgage page 2.');
+
   // Stage 1: Multi-Security Collateral List
   const [crossCollateralised, setCrossCollateralised] = useState(true);
   const [securities, setSecurities] = useState<SecurityItem[]>([
@@ -1069,7 +1083,7 @@ export function LoanJourney3StageView({
           </span>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <span>
-            Rate: <strong className="text-[#C80000] font-mono">{blendedSplitRate.toFixed(2)}% p.a.</strong>
+            Rate: <strong className="text-brand-text font-mono">{blendedSplitRate.toFixed(2)}% p.a.</strong>
           </span>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <span>
@@ -1081,7 +1095,7 @@ export function LoanJourney3StageView({
               <button
                 type="button"
                 onClick={onOpenCapabilities}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#C80000] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand-text hover:underline whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ListChecks className="w-3.5 h-3.5" />
                 Capability Map
@@ -1103,7 +1117,7 @@ export function LoanJourney3StageView({
               onClick={() => setStage(meta.num)}
               className={`text-left rounded-xl border overflow-hidden transition-colors cursor-pointer bg-white ${
                 isActive
-                  ? 'border-[#C80000] shadow-xs'
+                  ? 'border-brand shadow-xs'
                   : st.inScopeCore
                   ? 'border-slate-200 hover:border-slate-300'
                   : 'border-slate-200 border-dashed opacity-90 hover:opacity-100'
@@ -1153,7 +1167,7 @@ export function LoanJourney3StageView({
             ))}
           </div>
           <span className="inline-flex items-center gap-1.5 text-slate-600 tabular-nums">
-            <Activity className="w-3.5 h-3.5 text-[#C80000]" />
+            <Activity className="w-3.5 h-3.5 text-brand-text" />
             Readiness:{' '}
             <strong className={readinessPct === 100 ? 'text-emerald-800 font-mono' : 'text-amber-700 font-mono'}>
               {readinessPct}%
@@ -1181,7 +1195,7 @@ export function LoanJourney3StageView({
           <button
             type="button"
             onClick={() => setShowAuditLog((v) => !v)}
-            className="inline-flex items-center gap-1 font-medium text-[#C80000] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             <History className="w-3.5 h-3.5" />
             Audit ({auditEvents.length})
@@ -1413,7 +1427,7 @@ export function LoanJourney3StageView({
                       type="checkbox"
                       checked={profile.isFirstHomeBuyer}
                       onChange={(e) => onProfileChange({ isFirstHomeBuyer: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>First Home Buyer (5% Deposit Scheme)</span>
                   </label>
@@ -1427,7 +1441,7 @@ export function LoanJourney3StageView({
                           useFirstHomeGuarantee: e.target.checked ? true : profile.useFirstHomeGuarantee,
                         })
                       }
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>2% Single-Parent Deposit Scheme</span>
                   </label>
@@ -1436,7 +1450,7 @@ export function LoanJourney3StageView({
                       type="checkbox"
                       checked={Boolean(profile.isNewBuildOrBridging)}
                       onChange={(e) => onProfileChange({ isNewBuildOrBridging: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Newly built / bridging (DTI cap exempt)</span>
                   </label>
@@ -1445,7 +1459,7 @@ export function LoanJourney3StageView({
                       type="checkbox"
                       checked={vulnerabilityFlag}
                       onChange={(e) => setVulnerabilityFlag(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Vulnerability / Accessibility Support</span>
                   </label>
@@ -1457,7 +1471,7 @@ export function LoanJourney3StageView({
                         setHasGuarantor(e.target.checked);
                         if (!e.target.checked) setGuarantorIlaVerified(false);
                       }}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Family Guarantor (ILA &amp; Meeting Gate)</span>
                   </label>
@@ -1466,7 +1480,7 @@ export function LoanJourney3StageView({
                       type="checkbox"
                       checked={groupDebtUnder5m}
                       onChange={(e) => setGroupDebtUnder5m(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Small Biz / Trust &lt;$5M Group Debt (BCOP 2025)</span>
                   </label>
@@ -1475,7 +1489,7 @@ export function LoanJourney3StageView({
                 <button
                   type="button"
                   onClick={() => setStage(2)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Continue to Apply
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1507,7 +1521,7 @@ export function LoanJourney3StageView({
                             : 'DFV Safe Mode disabled.'
                         );
                       }}
-                      className="w-4 h-4 rounded border-amber-400 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-amber-400 accent-brand"
                     />
                     <span>DFV Safe Mode</span>
                   </label>
@@ -1530,7 +1544,7 @@ export function LoanJourney3StageView({
                               : 'Guarantor ILA verification cleared — settlement gate active.'
                           );
                         }}
-                        className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                        className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-brand shrink-0"
                       />
                       <span>
                         <strong>Guarantor Gate (REG-13):</strong> Meeting logged, ILA certificate uploaded &amp; substantial-benefit / no-coercion check passed.
@@ -1565,7 +1579,7 @@ export function LoanJourney3StageView({
                     type="checkbox"
                     checked={uboVerified}
                     onChange={(e) => setUboVerified(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#C80000] shrink-0"
+                    className="w-4 h-4 rounded border-slate-300 accent-brand shrink-0"
                   />
                   <span>≥25% UBO &amp; Tranche 2 conveyancer KYC checked</span>
                 </label>
@@ -1621,7 +1635,7 @@ export function LoanJourney3StageView({
               </div>
               <div className="flex justify-between pt-2.5 border-t border-slate-100">
                 <dt className="text-slate-600 font-medium">Indicative Monthly</dt>
-                <dd className="font-mono tabular-nums font-semibold text-[#C80000]">
+                <dd className="font-mono tabular-nums font-semibold text-brand-text">
                   {formatAud(combinedSplitMonthly)}
                 </dd>
               </div>
@@ -1656,7 +1670,7 @@ export function LoanJourney3StageView({
                         logEvent('REG-18', 'CDR consent revoked by borrower; raw feed purge queued.');
                         onNotify?.('CDR consent revoked and raw bank feed scheduled for purge.');
                       }}
-                      className="font-medium text-[#C80000] hover:underline cursor-pointer"
+                      className="font-medium text-brand-text hover:underline cursor-pointer"
                     >
                       Revoke CDR
                     </button>
@@ -1745,7 +1759,7 @@ export function LoanJourney3StageView({
             <button
               type="button"
               onClick={() => setStage(2)}
-              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
             >
               Start Application (Apply)
             </button>
@@ -1771,7 +1785,7 @@ export function LoanJourney3StageView({
                       active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#C80000]' : ''}`} />
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-brand-text' : ''}`} />
                     <span className="truncate">{tab.label}</span>
                   </button>
                 );
@@ -1875,7 +1889,7 @@ export function LoanJourney3StageView({
                         Facility Splits ({splits.length} of 4)
                       </h3>
                       <p className="text-xs text-slate-500 tabular-nums">
-                        Allocation: <strong className={totalSplitPct === 100 ? 'text-emerald-800' : 'text-amber-700'}>{totalSplitPct}%</strong> · Blended Rate: <strong className="font-mono text-[#C80000]">{blendedSplitRate.toFixed(2)}% p.a.</strong> · Self-serve split available for ≤ 2 borrowers.
+                        Allocation: <strong className={totalSplitPct === 100 ? 'text-emerald-800' : 'text-amber-700'}>{totalSplitPct}%</strong> · Blended Rate: <strong className="font-mono text-brand-text">{blendedSplitRate.toFixed(2)}% p.a.</strong> · Self-serve split available for ≤ 2 borrowers.
                       </p>
                     </div>
                     <button
@@ -1972,7 +1986,7 @@ export function LoanJourney3StageView({
                                   offsetCount: e.target.checked ? Math.max(1, sp.offsetCount || 1) : 0,
                                 })
                               }
-                              className="w-3.5 h-3.5 accent-[#C80000]"
+                              className="w-3.5 h-3.5 accent-brand"
                             />
                             <span className={sp.rateType !== 'Variable' ? 'text-slate-400' : ''}>
                               100% Offset Account(s)
@@ -2007,7 +2021,7 @@ export function LoanJourney3StageView({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Lock className={`w-4 h-4 ${rateLockActive && hasFixedSplit ? 'text-[#C80000]' : 'text-slate-500'}`} />
+                          <Lock className={`w-4 h-4 ${rateLockActive && hasFixedSplit ? 'text-brand-text' : 'text-slate-500'}`} />
                           <p className="text-xs font-semibold text-slate-900">
                             90-Day Fixed Rate Lock ({rateLockPolicyMode === 'CBA' ? 'CBA $750 Flat Rule' : 'NAB Lower-Rate Rule'})
                           </p>
@@ -2077,7 +2091,7 @@ export function LoanJourney3StageView({
                             type="checkbox"
                             checked={hasSignedContractOfSale}
                             onChange={(e) => setHasSignedContractOfSale(e.target.checked)}
-                            className="w-3.5 h-3.5 accent-[#C80000]"
+                            className="w-3.5 h-3.5 accent-brand"
                           />
                           <span>Signed Contract of Sale attached (required by CBA)</span>
                         </label>
@@ -2131,7 +2145,7 @@ export function LoanJourney3StageView({
                   <button
                     type="button"
                     onClick={() => setApplyTab('securities')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
                   >
                     Next: Securities
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -2161,7 +2175,7 @@ export function LoanJourney3StageView({
                         type="checkbox"
                         checked={crossCollateralised}
                         onChange={(e) => setCrossCollateralised(e.target.checked)}
-                        className="w-4 h-4 accent-[#C80000]"
+                        className="w-4 h-4 accent-brand"
                       />
                       <span>Cross-Collateralised</span>
                     </label>
@@ -2320,7 +2334,7 @@ export function LoanJourney3StageView({
                   <button
                     type="button"
                     onClick={() => setApplyTab('financial')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
                   >
                     Next: Financial
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -2456,7 +2470,7 @@ export function LoanJourney3StageView({
                   <button
                     type="button"
                     onClick={() => setApplyTab('documents')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
                   >
                     Next: Docs & OCR
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -2490,12 +2504,12 @@ export function LoanJourney3StageView({
                       onClick={() => handleSimulateOcrUpload(docType)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
                     >
-                      <FileUp className="w-3.5 h-3.5 text-[#C80000]" />
+                      <FileUp className="w-3.5 h-3.5 text-brand-text" />
                       {ocrProcessing === docType ? `Extracting ${docType}...` : `Run OCR: ${docType}`}
                     </button>
                   ))}
 
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#C80000] bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-brand-text bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 cursor-pointer">
                     <Plus className="w-3.5 h-3.5" />
                     <span>Upload Local File</span>
                     <input
@@ -2533,7 +2547,7 @@ export function LoanJourney3StageView({
                           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                             doc.status === 'Applied'
                               ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                              : 'bg-brand text-brand-on hover:bg-brand-hover'
                           }`}
                         >
                           {doc.status === 'Applied' ? 'Applied to Deal' : 'Accept & Apply Fields'}
@@ -2594,7 +2608,7 @@ export function LoanJourney3StageView({
                         );
                         setStage(3);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       Submit to Assess & Verify
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2659,7 +2673,7 @@ export function LoanJourney3StageView({
               </div>
               <div className="flex justify-between">
                 <dt className="text-slate-600 font-medium">Combined Monthly</dt>
-                <dd className="font-mono tabular-nums font-semibold text-[#C80000]">
+                <dd className="font-mono tabular-nums font-semibold text-brand-text">
                   {formatAud(combinedSplitMonthly)}
                 </dd>
               </div>
@@ -2711,12 +2725,129 @@ export function LoanJourney3StageView({
                       : 'Broker BID confirmation cleared.'
                   );
                 }}
-                className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-brand shrink-0"
               />
               <span>
                 <strong>Broker BID Check (RG 273):</strong> 3+ products compared against borrower goals; signed credit proposal ready.
               </span>
             </label>
+
+            {/* Customer Document Delivery & Signing Method Capture (e-Sign vs. Wet-Sign) */}
+            <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-900">
+                  Document Delivery &amp; Signing Method
+                </span>
+                <CapTagGroup codes={['A.9', 'A.10']} />
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDocDeliveryMethod('esign');
+                    setSettlementActivities((prev) =>
+                      prev.map((a) =>
+                        a.id === 'act-offer'
+                          ? { ...a, title: 'Letter of Offer & Mortgage Docs e-Signed (ETA 1999)', completed: true }
+                          : a
+                      )
+                    );
+                    logEvent('A.10', 'Customer selected Digital e-Sign (ETA 1999) for loan offer & contract delivery ($0).');
+                  }}
+                  className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
+                    docDeliveryMethod === 'esign'
+                      ? 'border-brand bg-brand-soft/60'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <p className="font-semibold text-slate-900">Digital e-Sign</p>
+                  <p className="text-[10px] text-slate-600 mt-0.5">Instant portal + SMS OTP · $0</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDocDeliveryMethod('wetsign');
+                    setWetSignStatus('pending');
+                    setSettlementActivities((prev) =>
+                      prev.map((a) =>
+                        a.id === 'act-offer'
+                          ? { ...a, title: 'Wet-Sign Pack Returned, Witnessed & QC Passed (OB-12)', completed: false }
+                          : a
+                      )
+                    );
+                    logEvent('A.10', 'Customer opted for Wet-Sign / Print & Sign paper delivery (ETA 1999 opt-out · $0 bank fee · FEE-08).');
+                  }}
+                  className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
+                    docDeliveryMethod === 'wetsign'
+                      ? 'border-brand bg-brand-soft/60'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <p className="font-semibold text-slate-900">Wet-Sign (Paper)</p>
+                  <p className="text-[10px] text-slate-600 mt-0.5">Express Post / Self-Print · $0</p>
+                </button>
+              </div>
+
+              {docDeliveryMethod === 'wetsign' && (
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'express_post', label: 'AusPost Express (3–5d)' },
+                        { id: 'self_print', label: 'Download & Self-Print' },
+                        { id: 'branch_pickup', label: 'Branch / Broker Pickup' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setWetSignChannel(opt.id);
+                          logEvent('A.9', `Wet-Sign delivery option set to ${opt.label}.`);
+                        }}
+                        className={`px-2 py-1 rounded border font-medium cursor-pointer transition-colors ${
+                          wetSignChannel === opt.id
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {wetSignChannel === 'express_post' && (
+                    <div>
+                      <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                        {dfvSafeMode ? 'Safe Postal Address / PO Box (DFV Safe Mode — REG-12)' : 'Nominated AU Postal Address (Prepaid Return Included)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={wetSignPostalAddress}
+                        onChange={(e) => setWetSignPostalAddress(e.target.value)}
+                        className="w-full px-2.5 py-1.5 text-xs text-slate-900 bg-white border border-slate-300 rounded-md"
+                      />
+                    </div>
+                  )}
+                  <p className="text-[10px] text-slate-600 leading-snug">
+                    <strong>ETA 1999 Opt-Out Right ($0 · FEE-08):</strong> Physical A4 Offer &amp; Mortgage pack requires black/blue wet ink and an independent adult witness (not a borrower or beneficiary). Return within 21 calendar days.
+                  </p>
+                  {dfvSafeMode && (
+                    <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                      <strong>DFV Safe Mode Active (REG-12):</strong> Do not post to a shared residential address. Use a safe PO Box or private Customer Care / Branch pickup.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(hasGuarantor || ['WA', 'NT', 'TAS'].includes(primarySecurity?.state ?? property.state)) && (
+                <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                  <strong>AU Hybrid Witnessing Note:</strong>{' '}
+                  {hasGuarantor
+                    ? 'Guarantor Deed & ILA Certificate (SIGN-05) require solicitor-witnessed wet-ink execution (REG-13) even if the Loan Contract is e-Signed.'
+                    : `Selected state (${primarySecurity?.state ?? property.state}) may require residual wet-ink mortgage witnessing for non-PEXA or Power of Attorney instruments (REG-19).`}
+                </p>
+              )}
+            </div>
 
             <label className="flex items-start gap-2 pt-2 border-t border-slate-100 text-xs text-slate-700 cursor-pointer">
               <input
@@ -2727,16 +2858,18 @@ export function LoanJourney3StageView({
                   if (e.target.checked) {
                     const ref = `CNS-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(Math.floor(1000 + Math.random() * 8999))}`;
                     setConsentReceiptRef(ref);
-                    logEvent('REG-17', `Timestamped Privacy & Credit-Pull consent receipt issued (${ref}).`);
+                    logEvent('REG-17', `Timestamped Privacy, Credit-Pull & ${docDeliveryMethod === 'esign' ? 'ETA 1999 e-Sign' : 'Wet-Sign Paper Delivery'} consent receipt issued (${ref}).`);
                   } else {
                     setConsentReceiptRef(null);
                     logEvent('A.10', 'Compliance consent unchecked.');
                   }
                 }}
-                className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-brand shrink-0"
               />
               <span>
-                Upfront privacy, credit bureau &amp; CDR consent captured <span className="font-mono text-[10px] text-slate-500">(A.10)</span>.
+                Upfront privacy, credit bureau, CDR &amp;{' '}
+                {docDeliveryMethod === 'esign' ? 'ETA 1999 electronic delivery' : 'paper wet-sign delivery'} consent captured{' '}
+                <span className="font-mono text-[10px] text-slate-500">(A.10)</span>.
                 {consentReceiptRef && (
                   <span className="block text-[10px] font-mono text-emerald-700 mt-0.5">
                     Receipt: {consentReceiptRef}
@@ -2814,7 +2947,7 @@ export function LoanJourney3StageView({
                   }
                   setStage(3);
                 }}
-                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full py-2.5 px-4 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
                 Submit to Assess & Verify
               </button>
@@ -2854,7 +2987,7 @@ export function LoanJourney3StageView({
               <button
                 type="button"
                 onClick={handleVerifyAllTasks}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 Verify All Tasks
@@ -2864,7 +2997,7 @@ export function LoanJourney3StageView({
             <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
               <div
                 style={{ width: `${Math.round((verifiedTaskCount / tasks.length) * 100)}%` }}
-                className="h-full bg-[#C80000] transition-all"
+                className="h-full bg-brand transition-all"
               />
             </div>
 
@@ -2914,7 +3047,7 @@ export function LoanJourney3StageView({
                             className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                               task.status === 'Verified'
                                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                                : 'bg-brand text-brand-on hover:bg-brand-hover'
                             }`}
                           >
                             {task.status === 'Verified' ? 'Verified' : 'Verify'}
@@ -2948,21 +3081,27 @@ export function LoanJourney3StageView({
                 />
               </div>
 
-              {/* Outbound Offer & Docs Strip (Key Cross-Stage Focus) */}
-              <div className="border border-[#C80000]/30 bg-red-50/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Outbound Offer & Docs Strip (Key Cross-Stage Focus — e-Sign or Wet-Sign OB-12) */}
+              <div className="border border-brand/30 bg-brand-soft/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-xs font-semibold text-slate-900">
-                      Outbound Offer & Docs Pack
+                      Outbound Offer &amp; Docs Pack ({docDeliveryMethod === 'esign' ? 'Digital e-Sign' : 'Wet-Sign / Print & Sign'})
                     </p>
                     <CapTag code="A.9" />
-                    <span className="text-[11px] font-medium text-[#C80000]">Key Focus</span>
+                    <span className="text-[11px] font-medium text-brand-text">
+                      {docDeliveryMethod === 'esign' ? 'OB-04 · Instant' : 'OB-12 · Express Post / Print'}
+                    </span>
                   </div>
                   <p className="text-xs text-slate-600">
                     {offerSent
-                      ? allTasksVerified
-                        ? 'Unconditional offer pack generated and sent for e-signing.'
+                      ? docDeliveryMethod === 'wetsign'
+                        ? `Wet-Sign A4 pack dispatched (${wetSignChannel === 'express_post' ? `AusPost ${wetSignTrackingRef ?? 'AP-EXP-884192AU'} to ${wetSignPostalAddress}` : wetSignChannel === 'self_print' ? 'Self-Print PDF + Prepaid Return Label emailed' : 'Ready for Branch / Broker pickup'}). 21-day return window active.`
+                        : allTasksVerified
+                        ? 'Unconditional offer pack generated and sent for ETA 1999 e-signing.'
                         : 'Conditional offer pack sent — open checks remain before settlement.'
+                      : docDeliveryMethod === 'wetsign'
+                      ? `Customer elected Wet-Sign (${wetSignChannel === 'express_post' ? 'AusPost Express Post' : wetSignChannel === 'self_print' ? 'Download & Self-Print' : 'Branch / Broker Pickup'}) — ready to dispatch OB-12 pack & witnessing checklist.`
                       : allTasksVerified
                       ? 'All checks verified. Ready to send unconditional offer digitally.'
                       : 'Some checks are open or flagged — send subject to conditions.'}
@@ -2979,31 +3118,57 @@ export function LoanJourney3StageView({
                   type="button"
                   onClick={() => {
                     setOfferSent(true);
-                    logEvent(
-                      'A.9',
-                      allTasksVerified
-                        ? `Unconditional offer pack sent to ${email} for e-sign.`
-                        : `Conditional offer pack sent to ${email} with open verification items.`,
-                      'Outbound Docs'
-                    );
-                    pushCustomerNotification(
-                      'Email',
-                      'Assess & Verify',
-                      allTasksVerified
-                        ? 'Your unconditional home loan offer is ready to e-sign'
-                        : 'Your conditional offer is ready for review',
-                      `Open the secure e-Sign link sent to ${email} to review your loan contract and Key Fact Sheet.`
-                    );
-                    onNotify?.(`Offer pack & customer alert sent to ${email} (A.9 · CO.7).`);
+                    if (docDeliveryMethod === 'wetsign') {
+                      const track = `AP-EXP-${Math.floor(100000 + Math.random() * 899999)}AU`;
+                      setWetSignTrackingRef(track);
+                      setWetSignStatus('dispatched');
+                      logEvent(
+                        'A.9',
+                        `Wet-Sign Offer & Mortgage Pack (OB-12) dispatched via ${wetSignChannel === 'express_post' ? `AusPost Express (${track}) to ${wetSignPostalAddress}` : wetSignChannel} — 21-day acceptance window.`,
+                        'Print & Fulfillment'
+                      );
+                      pushCustomerNotification(
+                        'Email',
+                        'Assess & Verify',
+                        `OB-12: Your Wet-Sign Home Loan Offer Pack is on the way (${track})`,
+                        `Your A4 Offer & Mortgage Pack has been dispatched ($0 fee). Sign in black/blue wet ink with an independent adult witness and return within 21 calendar days.`
+                      );
+                      onNotify?.(`Wet-Sign pack dispatched (${track} · OB-12).`);
+                    } else {
+                      logEvent(
+                        'A.9',
+                        allTasksVerified
+                          ? `Unconditional offer pack (OB-04) sent to ${email} for ETA 1999 e-sign.`
+                          : `Conditional offer pack sent to ${email} with open verification items.`,
+                        'Outbound Docs'
+                      );
+                      pushCustomerNotification(
+                        'Email',
+                        'Assess & Verify',
+                        allTasksVerified
+                          ? 'OB-04: Your unconditional home loan offer is ready to e-sign'
+                          : 'Your conditional offer is ready for review',
+                        `Open the secure e-Sign link sent to ${email} to review your loan contract and Key Facts Sheet.`
+                      );
+                      onNotify?.(`Offer pack & customer alert sent to ${email} (A.9 · CO.7).`);
+                    }
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     offerSent
                       ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-white text-[#C80000] border border-[#C80000]/40 hover:bg-red-50'
+                      : 'bg-white text-brand-text border border-brand/40 hover:bg-brand-soft'
                   }`}
                 >
                   <Send className="w-3.5 h-3.5" />
-                  {offerSent ? 'Offer Sent' : allTasksVerified ? 'Generate & Send Offer' : 'Send Conditional Offer'}
+                  {offerSent
+                    ? docDeliveryMethod === 'wetsign'
+                      ? 'Wet-Sign Pack Sent'
+                      : 'Offer Sent'
+                    : docDeliveryMethod === 'wetsign'
+                    ? 'Dispatch Wet-Sign Pack'
+                    : allTasksVerified
+                    ? 'Generate & Send Offer'
+                    : 'Send Conditional Offer'}
                 </button>
               </div>
 
@@ -3041,7 +3206,7 @@ export function LoanJourney3StageView({
                     }
                     setStage(4);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
                 >
                   {allTasksVerified ? 'Move to Setup & Get' : 'Approve Exception & Move to Setup & Get'}
                   <ArrowRight className="w-4 h-4" />
@@ -3144,7 +3309,7 @@ export function LoanJourney3StageView({
                 <button
                   type="button"
                   onClick={onOpenPipeline}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
                 >
                   View in Pipeline
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -3158,7 +3323,7 @@ export function LoanJourney3StageView({
             <section className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
               <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex items-start gap-2.5">
-                  <Landmark className="w-5 h-5 text-[#C80000] shrink-0 mt-0.5" />
+                  <Landmark className="w-5 h-5 text-brand-text shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-semibold text-slate-900">
@@ -3196,7 +3361,7 @@ export function LoanJourney3StageView({
                         <button
                           type="button"
                           onClick={handleRenewRateLock}
-                          className="text-[#C80000] hover:underline font-medium cursor-pointer"
+                          className="text-brand-text hover:underline font-medium cursor-pointer"
                         >
                           Re-lock 90d
                         </button>
@@ -3263,7 +3428,7 @@ export function LoanJourney3StageView({
                 className={`w-full py-2.5 px-4 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   accountOpen
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                    : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                    : 'bg-brand text-brand-on hover:bg-brand-hover'
                 }`}
               >
                 {accountOpen ? 'All Split Accounts Provisioned' : `Open ${computedSplits.length} Loan Account(s)`}
@@ -3274,7 +3439,7 @@ export function LoanJourney3StageView({
             <section className="xl:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex items-start gap-2.5">
-                  <ClipboardCheck className="w-5 h-5 text-[#C80000] shrink-0 mt-0.5" />
+                  <ClipboardCheck className="w-5 h-5 text-brand-text shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-semibold text-slate-900">
@@ -3359,7 +3524,7 @@ export function LoanJourney3StageView({
                               ? 'bg-emerald-700 text-white'
                               : opt.id === 'close'
                               ? 'bg-amber-600 text-white'
-                              : 'bg-[#C80000] text-white'
+                              : 'bg-brand text-brand-on'
                             : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
@@ -3369,7 +3534,7 @@ export function LoanJourney3StageView({
                   </div>
                 </div>
                 {copStatus === 'nomatch' && (
-                  <div className="text-[11px] text-[#C80000] font-medium bg-red-50 border border-red-200 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="text-[11px] text-brand-text font-medium bg-red-50 border border-red-200 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span>
                       Scam Risk Hold active (SPF Act 2025): payout paused pending callback verification. Customers retain AFCA scam dispute rights.
                     </span>
@@ -3383,7 +3548,7 @@ export function LoanJourney3StageView({
                       className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                         scamHoldReviewed
                           ? 'bg-emerald-700 text-white'
-                          : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                          : 'bg-brand text-brand-on hover:bg-brand-hover'
                       }`}
                     >
                       {scamHoldReviewed ? 'SPF Review Logged' : 'Escalate SPF Review'}
@@ -3407,6 +3572,207 @@ export function LoanJourney3StageView({
                 )}
               </div>
 
+              {/* Document Execution Mode & Wet-Ink Witness QC Panel (S.1 / CO.4) */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="text-xs font-semibold text-slate-900">
+                        Contract Execution Method &amp; Wet-Ink QC
+                      </p>
+                      <CapTagGroup codes={['S.1', 'CO.4']} />
+                    </div>
+                    <p className="text-[11px] text-slate-600">
+                      Switch between Digital e-Sign (ETA 1999) or Wet-Sign Paper Pack (OB-12) with AU witness QC &amp; defect re-issue.
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center p-0.5 bg-white border border-slate-200 rounded-lg text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDocDeliveryMethod('esign');
+                        setSettlementActivities((prev) =>
+                          prev.map((a) =>
+                            a.id === 'act-offer'
+                              ? { ...a, title: 'Letter of Offer & Mortgage Docs e-Signed (ETA 1999)', completed: true }
+                              : a
+                          )
+                        );
+                        logEvent('S.1', 'Switched execution method to Digital e-Sign (ETA 1999) — instant envelope ready.');
+                      }}
+                      className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                        docDeliveryMethod === 'esign' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      e-Sign
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDocDeliveryMethod('wetsign');
+                        setSettlementActivities((prev) =>
+                          prev.map((a) =>
+                            a.id === 'act-offer'
+                              ? {
+                                  ...a,
+                                  title: 'Wet-Sign Pack Returned, Witnessed & QC Passed (OB-12)',
+                                  completed: wetSignStatus === 'qc_passed',
+                                }
+                              : a
+                          )
+                        );
+                        logEvent('S.1', 'Switched execution method to Wet-Sign / Print & Sign paper pack (OB-12 · FEE-08 $0).');
+                      }}
+                      className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                        docDeliveryMethod === 'wetsign' ? 'bg-brand text-brand-on' : 'text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      Wet-Sign (Paper)
+                    </button>
+                  </div>
+                </div>
+
+                {docDeliveryMethod === 'esign' ? (
+                  <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                    <strong>Digital e-Sign Active (ETA 1999):</strong> Executed via SMS OTP / Passkey and sealed to 7-year WORM storage (SHA-256). Borrower may still switch to Wet-Sign at $0 fee prior to settlement.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5 bg-white border border-slate-200 rounded-lg p-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-slate-700">
+                        Tracking: <strong>{wetSignTrackingRef ?? 'Not yet dispatched'}</strong> ·{' '}
+                        {wetSignChannel === 'express_post'
+                          ? 'AusPost Express'
+                          : wetSignChannel === 'self_print'
+                          ? 'Self-Print PDF'
+                          : 'Branch / Broker Pickup'}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          wetSignStatus === 'qc_passed'
+                            ? 'text-emerald-700'
+                            : wetSignStatus === 'defect'
+                            ? 'text-brand-text'
+                            : 'text-amber-700'
+                        }`}
+                      >
+                        Status:{' '}
+                        {wetSignStatus === 'pending'
+                          ? 'Ready to Dispatch'
+                          : wetSignStatus === 'dispatched'
+                          ? 'Dispatched (In Transit)'
+                          : wetSignStatus === 'returned'
+                          ? 'Signed Pack Received — QC Pending'
+                          : wetSignStatus === 'qc_passed'
+                          ? 'Wet-Ink QC Passed & Archived'
+                          : 'Defect Flagged — Re-Issue Sent'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const track = wetSignTrackingRef ?? `AP-EXP-${Math.floor(100000 + Math.random() * 899999)}AU`;
+                          setWetSignTrackingRef(track);
+                          setWetSignStatus('dispatched');
+                          logEvent('A.9', `Dispatched Wet-Sign A4 Offer Pack (${track}) to ${wetSignPostalAddress} (OB-12).`, 'Print & Fulfillment');
+                          pushCustomerNotification(
+                            'Email',
+                            'Setup & Get',
+                            `OB-12: Wet-Sign Pack dispatched (${track})`,
+                            `Sent via Express Post to ${wetSignPostalAddress} with prepaid return satchel & AU witnessing checklist.`
+                          );
+                          onNotify?.(`Wet-Sign pack dispatched (${track}).`);
+                        }}
+                        className="px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                      >
+                        1. Dispatch OB-12 Pack
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWetSignStatus('returned');
+                          logEvent('CO.1', `Physical wet-signed Offer & Mortgage pack logged at Settlements mailroom (${wetSignTrackingRef ?? 'Self-Print Return'}).`, 'Settlements');
+                          onNotify?.('Signed paper pack scanned & queued for Wet-Ink QC.');
+                        }}
+                        className="px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                      >
+                        2. Log Returned Pack
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
+                      {(
+                        [
+                          { key: 'borrowerInk', label: 'All borrowers signed in black/blue wet ink (matches ID)' },
+                          { key: 'witnessValid', label: 'Independent adult witness full name, address & signature' },
+                          { key: 'noWhiteoutAllPages', label: 'All pages returned · zero white-out / uninitialled edits' },
+                          { key: 'datedWithin21d', label: 'Correctly dated within 21-day offer window (SIGN-01)' },
+                        ] as const
+                      ).map((item) => (
+                        <label key={item.key} className="flex items-start gap-1.5 text-slate-700 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={wetInkQc[item.key]}
+                            onChange={(e) =>
+                              setWetInkQc((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                            }
+                            className="w-3.5 h-3.5 mt-0.5 rounded border-slate-300 accent-brand shrink-0"
+                          />
+                          <span>{item.label}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={wetSignDefectNote}
+                        onChange={(e) => setWetSignDefectNote(e.target.value)}
+                        placeholder="Optional defect note if rejecting..."
+                        className="flex-1 px-2.5 py-1.5 text-[11px] text-slate-900 bg-slate-50 border border-slate-300 rounded-md"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWetSignStatus('defect');
+                          setSettlementActivities((prev) =>
+                            prev.map((a) => (a.id === 'act-offer' ? { ...a, completed: false } : a))
+                          );
+                          logEvent('CO.4', `Wet-Ink QC DEFECT flagged: "${wetSignDefectNote}" — replacement page / re-issue sent (PP-19).`, 'Settlements');
+                          pushCustomerNotification(
+                            'SMS',
+                            'Setup & Get',
+                            'Action needed: Wet-Sign witnessing defect — replacement page sent',
+                            `Our Settlements team found an issue (${wetSignDefectNote}). We have dispatched a replacement page or you can switch to instant e-Sign anytime.`
+                          );
+                          onNotify?.('Wet-Ink defect logged & re-issue alert sent (CO.4 · CO.7).');
+                        }}
+                        className="px-2.5 py-1.5 text-[11px] font-medium text-brand-text bg-red-50 border border-red-200 rounded-md hover:bg-red-100 whitespace-nowrap cursor-pointer"
+                      >
+                        Flag Defect &amp; Re-Issue
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!Object.values(wetInkQc).every(Boolean)}
+                        onClick={() => {
+                          setWetSignStatus('qc_passed');
+                          setSettlementActivities((prev) =>
+                            prev.map((a) => (a.id === 'act-offer' ? { ...a, completed: true } : a))
+                          );
+                          logEvent('S.1', 'Wet-Ink Witness QC passed (4/4 checks) — certified scan sealed to 7-year WORM vault & originals vaulted.', 'Settlements');
+                          onNotify?.('Wet-Ink QC passed & sealed to 7-year WORM archive (S.1).');
+                        }}
+                        className="px-3 py-1.5 text-[11px] font-medium text-white bg-emerald-700 rounded-md hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+                      >
+                        Pass QC &amp; Archive
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
                 {settlementActivities.map((act) => (
                   <label key={act.id} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer">
@@ -3415,7 +3781,7 @@ export function LoanJourney3StageView({
                         type="checkbox"
                         checked={act.completed}
                         onChange={() => handleToggleActivity(act.id)}
-                        className="w-4 h-4 rounded border-slate-300 accent-[#C80000] shrink-0"
+                        className="w-4 h-4 rounded border-slate-300 accent-brand shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -3486,7 +3852,7 @@ export function LoanJourney3StageView({
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Bell className="w-3.5 h-3.5 text-[#C80000]" />
+                <Bell className="w-3.5 h-3.5 text-brand-text" />
                 Send Notification
               </button>
             </div>
@@ -3496,7 +3862,7 @@ export function LoanJourney3StageView({
           <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div className="flex items-start gap-2.5">
-                <Banknote className="w-5 h-5 text-[#C80000] shrink-0 mt-0.5" />
+                <Banknote className="w-5 h-5 text-brand-text shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-semibold text-slate-900">
@@ -3522,7 +3888,7 @@ export function LoanJourney3StageView({
                 <button
                   type="button"
                   onClick={handleExecuteDrawdown}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   {drawdownExecuted ? 'Re-Sync Drawdown' : 'Execute Drawdown & Settle'}
@@ -3562,7 +3928,7 @@ export function LoanJourney3StageView({
               </div>
               <div className="border border-slate-200 rounded-xl p-4">
                 <p className="text-xs text-slate-500">Settlement Status</p>
-                <p className="mt-1.5 text-xl font-semibold font-mono tabular-nums text-[#C80000]">
+                <p className="mt-1.5 text-xl font-semibold font-mono tabular-nums text-brand-text">
                   {drawdownExecuted ? 'Drawn Down' : accountOpen ? 'Ready' : 'Pending Acct'}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
@@ -3625,7 +3991,10 @@ export function LoanJourney3StageView({
           coBorrowerConsent={coBorrowerConsent}
           primaryName={primaryName}
           coApplicantName={coApplicantName}
+          dfvSafeMode={dfvSafeMode}
           buildStagesDone={buildStagesDone}
+          onPrimaryNameChange={setPrimaryName}
+          onEnableDfvSafeMode={() => setDfvSafeMode(true)}
           onRedrawAmountChange={setRedrawAmount}
           onRedrawNoticeChange={setRedrawNotice}
           onRefixChoiceChange={setRefixChoice}
@@ -3634,6 +4003,9 @@ export function LoanJourney3StageView({
             setBuildStagesDone((prev) => ({ ...prev, [id]: checked }))
           }
           onLogEvent={logEvent}
+          onSendManageNotification={(title, preview) =>
+            pushCustomerNotification('Email', 'Manage', title, preview)
+          }
           onNotify={onNotify}
           onBack={() => setStage(4)}
           onNext={() => setStage(6)}

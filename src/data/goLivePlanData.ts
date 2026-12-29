@@ -97,7 +97,7 @@ export const PILOT_GATES: PilotGateRow[] = [
     id: 'PLT-01',
     gateType: 'Entry Gate',
     criterion: 'Signed Legal Pack & DDO TMDs (RSK-09)',
-    targetMetric: 'General Counsel sign-off on TMD-01..04, OB-01..10, SIGN-01..10 & APP 1.7–1.9 policy',
+    targetMetric: 'General Counsel sign-off on TMD-01..04, OB-01..12, SIGN-01..11 & APP 1.7–1.9 policy',
     approver: 'General Counsel & Product Owner',
   },
   {

@@ -19,7 +19,7 @@ interface OperatingModelViewProps {
 type TomTab = 'governance' | 'dla' | 'raci' | 'sizing';
 
 function raciClass(val: 'R' | 'A' | 'C' | 'I'): string {
-  if (val === 'A') return 'text-[#C80000] font-bold';
+  if (val === 'A') return 'text-brand-text font-bold';
   if (val === 'R') return 'text-slate-900 font-semibold';
   if (val === 'C') return 'text-amber-700 font-medium';
   return 'text-slate-400';
@@ -71,7 +71,7 @@ export function OperatingModelView({ onNotify }: OperatingModelViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -90,7 +90,7 @@ export function OperatingModelView({ onNotify }: OperatingModelViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Credit DLA Hierarchy</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             4 Tiers
           </p>
           <p className="mt-1 text-xs text-slate-500">$1M → $2M → $3.5M → Credit Committee</p>
@@ -306,7 +306,7 @@ export function OperatingModelView({ onNotify }: OperatingModelViewProps) {
                   <td className="px-5 py-3 text-slate-900">Total BAU FTE</td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-900">{totalP1}</td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-900">{totalP2}</td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[#C80000]">{totalP3}</td>
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-brand-text">{totalP3}</td>
                   <td className="px-4 py-3 text-slate-600" colSpan={2}>Scales cleanly with 24–48h SLA via CDR, AI OCR & Credit Copilot</td>
                 </tr>
               </tbody>

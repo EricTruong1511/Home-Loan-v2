@@ -32,7 +32,7 @@ export function JourneyActivityPanels({
             onClick={onToggleNotifications}
             className="flex items-center gap-2 text-xs text-left flex-1 min-w-0 cursor-pointer"
           >
-            <Bell className="w-4 h-4 text-[#C80000] shrink-0" />
+            <Bell className="w-4 h-4 text-brand-text shrink-0" />
             <span className="font-semibold text-slate-900">Customer Notifications Sent</span>
             <CapTag code="CO.7" />
             <span className="text-slate-500 tabular-nums">
@@ -45,7 +45,7 @@ export function JourneyActivityPanels({
               onClick={onSendStatusUpdate}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
             >
-              <Send className="w-3 h-3 text-[#C80000]" />
+              <Send className="w-3 h-3 text-brand-text" />
               Send Status Update
             </button>
             <button

@@ -1,6 +1,6 @@
 # Eric Home — Data, Integration & Migration Specification
 
-> Canonical lending data model, LIXI 2.2 ↔ BIAN 9.0 field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave migration plan. Snapshot: **Dec 2026 · LIXI 2.2 · BIAN 9.0 · APRA ARS 223**. Cross-references: [`docs/architecture.md`](./architecture.md) · [`docs/non-functional-requirements.md`](./non-functional-requirements.md) · [`docs/go-live-and-change-plan.md`](./go-live-and-change-plan.md).
+> Canonical lending data entities, LIXI 2.2 ↔ BIAN 9.0 field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave migration plan. Snapshot: **Dec 2026 · LIXI 2.2 · BIAN 9.0 · APRA ARS 223**. Cross-references: [`docs/database-data-model.md`](./database-data-model.md) (Conceptual ERD, 14-table PostgreSQL 16 schema & Firestore mapping) · [`docs/architecture.md`](./architecture.md) · [`docs/non-functional-requirements.md`](./non-functional-requirements.md) · [`docs/go-live-and-change-plan.md`](./go-live-and-change-plan.md).
 
 ## Canonical Lending Data Entities (6)
 
@@ -10,7 +10,7 @@
 | ENT-02 | **ApplicantParty** | Party Reference Data Directory | partyId (CIS UUID) | fullName, dob, employmentType, grossIncomeAud, uboOwnershipPct (≥25%), vulnerabilityFlag, dfvSafeModeFlag, dvsLivenessRef, consentReceiptId (CNS-*) | Restricted PII · AES-256 KMS · Zero TFN stored |
 | ENT-03 | **LoanFacilitySplit** | Mortgage Loan / Current Account | facilitySplitId (BSB + Account) | productId (PRD-01..05), splitType (Variable/Fixed/Construction), limitAud, ratePct, comparisonRatePct, offsetAccountId, offsetLinkVerified (REP 837), rateLockExpiryDate | Confidential · Core Ledger System of Record |
 | ENT-04 | **SecurityCollateral** | Collateral Asset Administration | collateralId (Title Ref) | address, state (8 AU), postcode, propertyType, avmValueAud, avmConfidence, panelValAud, cpg229ClimateRiskTier, insuranceCoiExpiry, guarantorIlaVerified | Confidential · Linked to PEXA Workspace |
-| ENT-05 | **DocumentArtifact** | Document Services / Document Library | documentId (SHA-256 hash) | docCode (DOC-01..24, OB-01..10, SIGN-01..10), ocrConfidencePct, humanReviewedBy, tfnRedactedFlag, eSignEnvelopeId, wormRetentionUntil | Restricted · AU KMS Bucket · 7-year WORM |
+| ENT-05 | **DocumentArtifact** | Document Services / Document Library | documentId (SHA-256 hash) | docCode (DOC-01..25, OB-01..12, SIGN-01..11), docDeliveryMethod (eSign/WetSign), ocrConfidencePct, humanReviewedBy, tfnRedactedFlag, eSignEnvelopeId, auspostTrackingNo, wetInkQcStatus, wormRetentionUntil | Restricted · AU KMS Bucket · 7-year WORM |
 | ENT-06 | **ComplianceAuditEvent** | Regulatory Compliance | eventId (Monotonic ULID) | timestampUtc, actorRole, actionCode (CO.11), regIds (REG-01..30), payloadHash, cdrPurgeScheduledAt (90d), smrQuarantinePartition | Immutable Append-Only · 7-year WORM · FinCrime isolated |
 
 ## LIXI 2.2 ↔ BIAN 9.0 ↔ Core Mapping
@@ -58,4 +58,6 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.0** | 28 Dec 2026 · 06:50 | Eric | Initial Data & Integration Specification: canonical lending entities, LIXI 2.2 ↔ BIAN 9.0 ↔ Core field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave in-flight/back-book migration strategy. | Current |
+| **v1.2** | 29 Dec 2026 · 07:15 | Eric | Synced DocumentArtifact entity (ENT-05) document codes to DOC-01..25, OB-01..11, and SIGN-01..11 for AU Change of Name. | Current |
+| **v1.1** | 29 Dec 2026 · 00:55 | Eric | Cross-linked dedicated Database Conceptual & Data Model spec (database-data-model.md) for conceptual ERD, 14-table PostgreSQL 16 schema, Firestore evolution mapping, and SQL DDL. | Updated |
+| **v1.0** | 28 Dec 2026 · 06:50 | Eric | Initial Data & Integration Specification: canonical lending entities, LIXI 2.2 ↔ BIAN 9.0 ↔ Core field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave in-flight/back-book migration strategy. | Baseline |

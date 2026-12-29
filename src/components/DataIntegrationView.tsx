@@ -60,7 +60,7 @@ export function DataIntegrationView({ onNotify }: DataIntegrationViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -79,7 +79,7 @@ export function DataIntegrationView({ onNotify }: DataIntegrationViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Partner Contracts</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold font-mono text-brand-text tabular-nums">
             {EXTERNAL_API_CONTRACTS.length} AU APIs
           </p>
           <p className="mt-1 text-xs text-slate-500">CDR · DVS · Equifax · AVM · PEXA · AI</p>
@@ -180,7 +180,7 @@ export function DataIntegrationView({ onNotify }: DataIntegrationViewProps) {
                     <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">{m.domain}</td>
                     <td className="px-4 py-3.5 font-mono text-[11px] text-slate-600">{m.lixi22Path}</td>
                     <td className="px-4 py-3.5 font-mono text-[11px] text-slate-900">{m.canonicalField}</td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] text-[#C80000]">{m.bianOperation}</td>
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-brand-text">{m.bianOperation}</td>
                     <td className="px-5 py-3.5 text-slate-700">{m.coreSystemTarget}</td>
                   </tr>
                 ))}

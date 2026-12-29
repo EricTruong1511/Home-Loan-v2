@@ -184,7 +184,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
           <button
             type="button"
             onClick={handleDownloadBpmn}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .bpmn
@@ -208,7 +208,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Decision gateways</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">{gatewayCount}</p>
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">{gatewayCount}</p>
           <p className="mt-1 text-xs text-slate-500">
             {parallelGatewayCount} parallel fork · {exclusiveGatewayCount} exclusive
           </p>
@@ -268,7 +268,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                 onClick={() => setStageFilter(stage)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#C80000] text-white border-[#C80000]'
+                    ? 'bg-brand text-brand-on border-brand'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -518,7 +518,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                   if (node.type === 'startEvent' || node.type === 'endEvent') {
                     const isEnd = node.type === 'endEvent';
                     const ringColor = isSelected
-                      ? '#C80000'
+                      ? 'var(--theme-brand-text)'
                       : node.isDeclineEnd
                       ? '#C80000'
                       : isEnd
@@ -573,8 +573,8 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                       >
                         <polygon
                           points={points}
-                          fill={isSelected ? '#FEF2F2' : '#FFFBEB'}
-                          stroke={isSelected ? '#C80000' : '#B45309'}
+                          fill={isSelected ? 'var(--theme-brand-soft)' : '#FFFBEB'}
+                          stroke={isSelected ? 'var(--theme-brand-text)' : '#B45309'}
                           strokeWidth={isSelected ? 2.5 : 1.75}
                         />
                         <text
@@ -583,7 +583,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                           textAnchor="middle"
                           fontSize={18}
                           fontWeight={700}
-                          fill={isSelected ? '#C80000' : '#92400E'}
+                          fill={isSelected ? 'var(--theme-brand-text)' : '#92400E'}
                           fontFamily="Inter, system-ui, sans-serif"
                         >
                           {symbol}
@@ -616,7 +616,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                     node.type === 'userTask'
                       ? '#334155'
                       : node.type === 'businessRuleTask'
-                      ? '#C80000'
+                      ? 'var(--theme-brand-text)'
                       : '#047857';
 
                   return (
@@ -632,8 +632,8 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                         width={node.width}
                         height={node.height}
                         rx={8}
-                        fill={isSelected ? '#FEF2F2' : '#FFFFFF'}
-                        stroke={isSelected ? '#C80000' : '#64748B'}
+                        fill={isSelected ? 'var(--theme-brand-soft)' : '#FFFFFF'}
+                        stroke={isSelected ? 'var(--theme-brand-text)' : '#64748B'}
                         strokeWidth={isSelected ? 2.5 : 1.25}
                       />
                       <text
@@ -675,7 +675,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                 <strong className="font-mono text-emerald-700">AUTO</strong> Service / AI task
               </span>
               <span>
-                <strong className="font-mono text-[#C80000]">RULE</strong> DMN policy rules
+                <strong className="font-mono text-brand-text">RULE</strong> DMN policy rules
               </span>
               <span>
                 <strong className="text-amber-700">+ / ×</strong> Parallel / Exclusive gateway
@@ -683,10 +683,10 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
               <span>
                 <strong className="text-emerald-700">○ Start</strong> ·{' '}
                 <strong className="text-slate-900">◎ Settled</strong> ·{' '}
-                <strong className="text-[#C80000]">◎ Declined</strong>
+                <strong className="text-brand-text">◎ Declined</strong>
               </span>
               <span>
-                <strong className="text-[#C80000] tracking-tighter">┄┄</strong> Exception / edge
+                <strong className="text-brand-text tracking-tighter">┄┄</strong> Exception / edge
                 case path
               </span>
             </div>
@@ -695,7 +695,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
           {/* Right-hand Element Inspector */}
           <aside className="xl:col-span-3 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
             <div className="pb-3 border-b border-slate-100">
-              <p className="text-xs font-medium text-[#C80000]">
+              <p className="text-xs font-medium text-brand-text">
                 {ELEMENT_TYPE_LABELS[selectedNode.type]} · {selectedNode.stage}
               </p>
               <h2 className="mt-1 text-base font-bold text-slate-900 leading-snug">
@@ -729,7 +729,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
                   {selectedNode.bianDomain}
                 </dd>
                 {selectedNode.bianApi && (
-                  <dd className="mt-1 font-mono text-[11px] text-[#C80000] break-all">
+                  <dd className="mt-1 font-mono text-[11px] text-brand-text break-all">
                     {selectedNode.bianApi}
                   </dd>
                 )}
@@ -856,7 +856,7 @@ export function BpmnProcessView({ onNotify }: BpmnProcessViewProps) {
               <button
                 type="button"
                 onClick={handleDownloadBpmn}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download .bpmn

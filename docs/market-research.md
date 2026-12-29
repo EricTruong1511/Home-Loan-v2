@@ -53,16 +53,36 @@
 | NT | $557k | Small market |
 | TAS | $516k | Lowest state |
 
+## 5-Year AU Home Loan Market Share Trend (2021–2026 · APRA MADIS & MFAA)
+
+> Annual resident housing loan market share across Australian ADIs (APRA MADIS back-series; ANZ reported excluding Suncorp Bank) paired with MFAA new-loan broker channel share.
+
+| Year | ADI Book ($T) | CBA | Westpac | NAB | ANZ* | Big 4 Combined | Macquarie | Other ADIs | Broker Share (MFAA) | Key Market Shift |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **2021** | $1.95T | 25.4% | 22.4% | 14.6% | 14.0% | **76.4%** | **3.8%** | 19.8% | **66.5%** | Record-low 0.10% cash rate & Best Interests Duty launch accelerate broker uptake. |
+| **2022** | $2.10T | 25.2% | 21.8% | 14.5% | 13.8% | **75.3%** | **4.8%** | 19.9% | **69.3%** | Rapid RBA hikes spark cashback refi boom; broker share first crosses 70% (71.7% Q3). |
+| **2023** | $2.22T | 25.1% | 21.4% | 14.6% | 13.8% | **74.9%** | **5.3%** | 19.8% | **71.8%** | Fixed-rate cliff refinancing peaks; Macquarie surpasses 5% on digital broker SLAs. |
+| **2024** | $2.34T | 25.0% | 21.2% | 14.5% | 13.9% | **74.6%** | **6.1%** | 19.3% | **76.0%** | Big 4 wind back cashbacks to defend NIM; broker channel climbs past 75%. |
+| **2025** | $2.48T | 25.1% | 21.0% | 14.2% | 13.5% | **73.8%** | **6.9%** | 19.3% | **76.7%** | ADI book hits $2.48T; Macquarie captures ~24% of net new ADI mortgage growth. |
+| **2026** | $2.56T | 25.0% | 20.8% | 14.1% | 13.1% | **73.0%** | **7.4%** | 19.6% | **81.7%** | Big 4 combined share eases to ~73.0%; Macquarie reaches 7.4%+ & brokers hit 81.7% record. |
+| **5-Yr Change (2021–2026)** | **+$0.61T (+31%)** | **−0.4 pp** | **−1.6 pp** | **−0.5 pp** | **−0.9 pp** | **−3.4 pp** | **+3.6 pp** | **−0.2 pp** | **+15.2 pp** | Structural shift to brokers & digital challengers |
+
+*Note: ANZ excludes Suncorp Bank, which APRA MADIS reports as a separate legal ADI entity. Late-2026 Macquarie share reached ~7.4%–7.6% (~$198B).*
+
+- **Big 4 Combined Share (76.4% → 73.0% · −3.4 pp over 5 yrs):** Total ADI books grew +31% ($1.95T → $2.56T), so Big 4 balances still expanded in AUD terms — but slower than system as agile challengers won net flow. *Eric Home takeaway:* Compete on approval speed and transparent pricing rather than branch scale.
+- **Macquarie Bank Expansion (3.8% → 7.4%+ · +3.6 pp (~2× share)):** Macquarie nearly doubled its mortgage share in 5 years (approaching 7.6% / $198B in late 2026), capturing roughly a quarter of net new ADI growth via digital broker SLAs. *Eric Home takeaway:* Match Macquarie’s 24–48h broker SLA bar with LIXI 2.2 intake & live status webhooks.
+- **MFAA Broker Channel Share (66.5% → 81.7% · +15.2 pp since Dec 2021):** Post-Best Interests Duty (Jan 2021), Australian borrowers moved decisively to mortgage brokers — crossing 70% in 2022 and hitting an all-time 81.7% record in Q3 2026. *Eric Home takeaway:* Run Broker-first LIXI 2.2 and high-ROE Direct digital journeys on one shared core.
+
 ## Big 4 Banks & Macquarie (FY2026 / APRA MADIS)
 
 | Lender | Share | Book | Channel Mix | 90+ DPD | Highlight |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **Commonwealth Bank (CBA)** | ~25% | ~$610B+ | 33% → 36% broker (FY26) · 64–67% direct + Unloan | Low (mild uptick) | Record $10.98B cash profit · #1 book. Near/above system; late-26 softened. |
-| **Westpac** | ~21% | ~$500B+ | High broker · growing direct · Expanding direct bankers for ROE | 0.67% (+10 bps) | Protected margins amid tight pricing. Balanced volume & margin. |
-| **NAB** | ~14% | ~$340B+ | 50% direct (vs. 41% FY25) · Strong push back to direct bankers | Toward ~0.80% (multi-yr high) | Solid loans alongside business focus. Clear channel shift to direct. |
-| **ANZ Group** | ~13% | ~$320B+ | Broker-heavy · rebuilding direct · Suncorp tracked separately | Low (mild uptick) | Disciplined capital & RWA focus. Measured growth back to system. |
-| **Macquarie Bank** | ~7% | ~$160B+ | Broker-led digital engine · Fast SLAs & sharp pricing | Low (prime book) | Fastest major growth (~20%+ YoY). Pulling Big 4 share below 75%. |
-| Other ADIs / Mutuals | ~20% | — | Regional & mutual lenders | — | Balance of ADI market |
+| **Commonwealth Bank (CBA)** | ~25.0% | ~$610B–$625B+ | 33% → 36% broker (FY26) · 64–67% direct + Unloan | Low (mild uptick) | Record $10.98B cash profit · #1 book. Defended ~25% share over 5 years. |
+| **Westpac** | ~20.8% | ~$495B–$510B | High broker · growing direct · Expanding direct bankers for ROE | 0.67% (+10 bps) | Protected margins amid tight pricing. Gradual −1.6 pp share drift since 2021. |
+| **NAB** | ~14.1% | ~$340B–$347B | 50% direct (vs. 41% FY25) · Strong push back to direct bankers | Toward ~0.80% (multi-yr high) | Solid loans alongside business focus. Clear channel shift to direct. |
+| **ANZ Group** | ~13.1% | ~$320B–$324B | Broker-heavy · rebuilding direct · Suncorp Bank tracked separately in MADIS | Low (mild uptick) | Disciplined capital & RWA focus. Measured growth back toward system. |
+| **Macquarie Bank** | ~7.4% | ~$174B–$198B | Broker-led digital engine · Fast SLAs & sharp variable pricing | Low (prime book) | Nearly doubled share in 5 years (~24% of net new growth). Primary driver pulling Big 4 below 74%. |
+| Other ADIs / Mutuals | ~19.6% | — | Regional & mutual lenders | — | Balance of ADI market |
 
 > **81.7% Broker Market vs. Direct Bank Push:** Brokers drive 81.7% of new loans, yet Big 4 banks push direct channels (NAB 41% → 50% direct; CBA 64–67%) because direct loans earn 20–30% higher ROE. Eric Home runs both on one core: fast direct banker tools for margin + LIXI 2.2 broker intake to match Macquarie speed.
 
@@ -111,13 +131,14 @@
 
 ## Sources
 
-- ABS 5601.0 (Sep 2026) · APRA Property Exposures & MADIS (Dec 2025–Sep 2026) · Big 4 FY26 Results (CBA, Westpac, NAB, ANZ) & Macquarie · MFAA (Q1 2025–Q3 2026) · RBA & FY2027 forecasts.
+- ABS 5601.0 (Sep 2026) · APRA Quarterly ADI Property Exposures & Monthly ADI Statistics (MADIS 5-year back-series, 2021–Sep 2026) · Big 4 FY26 Results (CBA, Westpac, NAB, ANZ) & Macquarie · MFAA / CoreLogic–Cotality broker channel share (2021–Q3 2026) · RBA & FY2027 forecasts.
 
 ## Revision History
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.3** | 28 Dec 2026 · 08:23 | Eric | Removed duplicated hardcoded pain-point summary entries; now derives 8 balanced executive highlights (2 per group across Borrower, Broker, Banker & Credit, and Settlement & Servicing) directly from the canonical 24-item Pain Points & Solutions catalogue. | Current |
+| **v1.4** | 29 Dec 2026 · 07:40 | Eric | Added 5-year AU Home Loan Market Share Trend (2021–2026, APRA MADIS & MFAA): Big 4 combined erosion (76.4% → 73.0%, −3.4 pp), individual Big 4 trajectories (CBA, Westpac, NAB, ANZ excl. Suncorp), Macquarie Bank expansion (3.8% → 7.4%+, +3.6 pp), 5-year MFAA broker channel surge (66.5% → 81.7%), interactive stacked share & broker charts, and strategic takeaways. | Current |
+| **v1.3** | 28 Dec 2026 · 08:23 | Eric | Removed duplicated hardcoded pain-point summary entries; now derives 8 balanced executive highlights (2 per group across Borrower, Broker, Banker & Credit, and Settlement & Servicing) directly from the canonical 24-item Pain Points & Solutions catalogue. | Updated |
 | **v1.2** | 28 Dec 2026 · 06:38 | Eric | Aligned Pain Point IDs (PP-01..PP-10) with Pain Points & Solutions doc and replaced legacy CAP-xx codes with canonical dot capability codes. | Updated |
 | **v1.1** | 23 Dec 2026 · 05:29 | Eric | Added document revision history tracking and verified alignment with Version 3 prototype. | Updated |
 | **v1.0** | 10 Dec 2026 · 09:00 | Eric | Initial Australian home loan market research baseline (APRA DTI, LVR, rates, and pain points). | Baseline |

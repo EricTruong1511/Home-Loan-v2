@@ -9,7 +9,7 @@
 | GOV-01 | **Home Loan Steering Committee (SteerCo)** | Executive Sponsor (Retail Banking EGM) | Fortnightly | Approves funding drawdowns ($11.80M budget), phase exit gates, scope changes >$250k, and Go/No-Go launches. | Gate sign-offs (MVP / Pilot / Scale), risk escalations, CFO/CRO alignment. |
 | GOV-02 | **Credit Risk & Policy Committee** | Chief Risk Officer (CRO) | Monthly (or ad-hoc RBA change) | Approves APRA buffer/floor, DTI ≥6x 20% portfolio cap, HEM tables, LVR postcode limits, and DLA >$3.0M exceptions. | Signed Credit Policy updates, ARS 223 concentration review, exception audit. |
 | GOV-03 | **Architecture, Security & AI Design Authority** | Chief Information Officer (CIO) / CISO | Weekly during build | Governs BIAN 9.0 conformance, AU residency (Sydney/Melbourne), CPS 234 pen-tests, NFR gates, and AI OCR/Copilot model cards. | Approved API/LIXI specs, CPS 230 DR sign-off, AI Model Risk clearance. |
-| GOV-04 | **Product, Legal & DDO Governance Forum** | General Counsel & Product Owner (Eric) | Fortnightly | Approves TMDs (TMD-01..04), A4 customer letters & contracts (OB-01..10, SIGN-01..10), UCT review, and RG 271 complaint triggers. | Published TMDs, legal sign-off pack (RSK-09), quarterly DDO review. |
+| GOV-04 | **Product, Legal & DDO Governance Forum** | General Counsel & Product Owner (Eric) | Fortnightly | Approves TMDs (TMD-01..04), A4 customer letters & contracts (OB-01..12, SIGN-01..11), UCT review, and RG 271 complaint triggers. | Published TMDs, legal sign-off pack (RSK-09), quarterly DDO review. |
 
 ## FAR Accountable Executives (REG-23)
 

@@ -71,7 +71,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   sessionStorage.removeItem(CHUNK_RELOAD_KEY);
                   window.location.reload();
                 }}
-                className="px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer"
               >
                 Reload latest version
               </button>

@@ -89,7 +89,7 @@ export function JourneyStage6Close({
           <button
             type="button"
             onClick={onOpenCapabilities}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
           >
             <ListChecks className="w-3.5 h-3.5" />
             Open Capability List

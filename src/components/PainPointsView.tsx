@@ -47,7 +47,7 @@ const TIER_FILTERS: Array<'All' | SolutionTier> = [
 ];
 
 function getSeverityTextClass(level: SeverityLevel): string {
-  if (level === 'Critical') return 'text-[#C80000] font-semibold';
+  if (level === 'Critical') return 'text-brand-text font-semibold';
   if (level === 'High') return 'text-amber-700 font-semibold';
   return 'text-slate-600 font-medium';
 }
@@ -55,7 +55,7 @@ function getSeverityTextClass(level: SeverityLevel): string {
 function getTierAccentClass(tier: SolutionTier): string {
   if (tier === 'Quick Win') return 'text-emerald-700 font-semibold';
   if (tier === 'Core Platform') return 'text-slate-800 font-semibold';
-  return 'text-[#C80000] font-semibold';
+  return 'text-brand-text font-semibold';
 }
 
 export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
@@ -156,7 +156,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -182,7 +182,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Critical blockers</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">{criticalCount}</p>
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">{criticalCount}</p>
           <p className="mt-1 text-xs text-slate-600">LIXI, MIRs, Credit SLA, PEXA &amp; BEC scams</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -248,7 +248,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search pain point, role, or AU rule (e.g. PEXA, clawback, BID, CoP, HEM, DLA, REP 837, DTI)..."
-                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
               <select
@@ -296,7 +296,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                       onClick={() => setTierFilter(tier)}
                       className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'bg-[#C80000] text-white border-[#C80000]'
+                          ? 'bg-brand text-brand-on border-brand'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                       }`}
                     >
@@ -316,7 +316,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-medium text-[#C80000] hover:underline cursor-pointer"
+                className="font-medium text-brand-text hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
@@ -335,7 +335,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer"
+                className="mt-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer"
               >
                 Reset all filters
               </button>
@@ -370,7 +370,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                     <p className="text-xs text-slate-600 leading-relaxed">{item.painDescription}</p>
 
                     <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
-                      <p className="font-mono text-[11px] text-[#C80000]">
+                      <p className="font-mono text-[11px] text-brand-text">
                         Evidence: {item.marketEvidence}
                       </p>
                       <p className="text-slate-700">
@@ -398,7 +398,7 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate(item.prototypeNav!)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C80000] hover:text-[#A10000] whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:text-brand-text whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             Open {item.prototypeLabel}
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -468,13 +468,13 @@ export function PainPointsView({ onNotify, onNavigate }: PainPointsViewProps) {
               </div>
 
               <div className="border border-slate-200 rounded-lg p-4 bg-red-50/30 space-y-2">
-                <p className="text-xs font-semibold text-[#C80000]">
+                <p className="text-xs font-semibold text-brand-text">
                   Major Bets · High/Critical Impact · High Effort ({matrixHighHigh.length})
                 </p>
                 <div className="space-y-1.5 text-xs">
                   {matrixHighHigh.map((p) => (
                     <div key={p.id} className="flex items-start gap-2">
-                      <span className="font-mono font-semibold text-[#C80000] shrink-0">
+                      <span className="font-mono font-semibold text-brand-text shrink-0">
                         {p.id}
                       </span>
                       <span className="text-slate-700">

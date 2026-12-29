@@ -88,7 +88,7 @@ export function BorrowingPowerView({
           <button
             type="button"
             onClick={onNavigateProducts}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Compare Rates
             <ArrowRight className="w-4 h-4" />
@@ -152,7 +152,7 @@ export function BorrowingPowerView({
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Est. Monthly Repayment</p>
-          <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#C80000] font-mono tabular-nums">
+          <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-brand-text font-mono tabular-nums">
             {formatAud(activeProduct.monthlyRepayment)}
           </p>
           <p className="mt-1.5 text-xs text-slate-500 tabular-nums truncate">
@@ -357,7 +357,7 @@ export function BorrowingPowerView({
                       type="checkbox"
                       checked={profile.hasHecsDebt}
                       onChange={(e) => onProfileChange({ hasHecsDebt: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Primary applicant has HECS / HELP debt</span>
                   </label>
@@ -372,7 +372,7 @@ export function BorrowingPowerView({
                     type="checkbox"
                     checked={profile.hasHecsDebt}
                     onChange={(e) => onProfileChange({ hasHecsDebt: e.target.checked })}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                    className="w-4 h-4 rounded border-slate-300 accent-brand"
                   />
                   <span>Applicant has HECS / HELP study loan</span>
                 </label>
@@ -489,7 +489,7 @@ export function BorrowingPowerView({
                     onClick={() => handleStateSelect(s.code)}
                     className={`py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       property.state === s.code
-                        ? 'bg-[#C80000] text-white border-[#C80000]'
+                        ? 'bg-brand text-brand-on border-brand'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -619,7 +619,7 @@ export function BorrowingPowerView({
                     type="checkbox"
                     checked={profile.isFirstHomeBuyer}
                     onChange={(e) => onProfileChange({ isFirstHomeBuyer: e.target.checked })}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                    className="w-4 h-4 rounded border-slate-300 accent-brand"
                   />
                   <span>First Home Buyer</span>
                 </label>
@@ -632,7 +632,7 @@ export function BorrowingPowerView({
                       onChange={(e) =>
                         onProfileChange({ useFirstHomeGuarantee: e.target.checked })
                       }
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                      className="w-4 h-4 rounded border-slate-300 accent-brand"
                     />
                     <span>Apply First Home Guarantee (5% deposit, LMI waived)</span>
                   </label>
@@ -721,7 +721,7 @@ export function BorrowingPowerView({
               <button
                 type="button"
                 onClick={onStartPreApproval}
-                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 Start Digital Pre-Approval with This Scenario
               </button>
@@ -764,7 +764,7 @@ export function BorrowingPowerView({
               </div>
               <div className="flex justify-between pt-2.5 border-t border-slate-200 font-semibold">
                 <dt className="text-slate-900">Net Monthly Surplus (NMI)</dt>
-                <dd className="font-mono tabular-nums text-[#C80000]">
+                <dd className="font-mono tabular-nums text-brand-text">
                   {formatAud(assessment.netMonthlySurplus)}
                 </dd>
               </div>

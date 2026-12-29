@@ -13,7 +13,7 @@
 - Customer Self-Serve Portal + 6-stage banker portal (Explore → Close; splits & multi-security)
 - APRA ≥3% buffer, HEM, tax & 8-state duty engine
 - Core multi-split & 100% offset API
-- A4 Outbound Bank Letters (OB-01..10) & Customer Sign Pack (SIGN-01..10)
+- A4 Outbound Bank Letters (OB-01..12 incl. Wet-Sign) & Customer Sign Pack (SIGN-01..11)
 - DVS ID check, TMD/comparison rate sign-off & 7-year audit log
 
 **Exit gates:**

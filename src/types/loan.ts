@@ -31,10 +31,13 @@ export type NavSection =
   | 'benchmark'
   | 'documents'
   | 'nfr'
+  | 'designsystem'
+  | 'proposal'
   | 'businesscase'
   | 'productspec'
   | 'tom'
   | 'dataspec'
+  | 'dbmodel'
   | 'privacyai'
   | 'golive'
   | 'portfolio';

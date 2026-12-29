@@ -64,6 +64,31 @@ export interface BigFourBankPerformance {
   growthMomentum: string;
 }
 
+export interface FiveYearMarketShareRow {
+  year: string;
+  periodLabel: string;
+  totalBookTrillions: number;
+  cbaPct: number;
+  westpacPct: number;
+  nabPct: number;
+  anzPct: number;
+  big4CombinedPct: number;
+  macquariePct: number;
+  otherAdisPct: number;
+  brokerChannelPct: number;
+  keyTheme: string;
+}
+
+export interface FiveYearShareTakeaway {
+  id: string;
+  metricLabel: string;
+  trendValue: string;
+  deltaLabel: string;
+  tone: 'red' | 'slate' | 'emerald';
+  summary: string;
+  ericHomeTakeaway: string;
+}
+
 export interface Fy2027Trend {
   id: string;
   category: 'Rates & Macro' | 'Property Market' | 'Regulation' | 'Competition' | 'AI & Digital';
@@ -255,37 +280,37 @@ export const BIG_FOUR_PERFORMANCE: BigFourBankPerformance[] = [
     bank: 'Commonwealth Bank (CBA)',
     shortName: 'CBA',
     tier: 'Big 4',
-    marketSharePct: 25,
-    marketShareLabel: '~25%',
-    portfolioLabel: '~$610B+',
+    marketSharePct: 25.0,
+    marketShareLabel: '~25.0%',
+    portfolioLabel: '~$610B–$625B+',
     brokerShareLabel: '33% → 36% broker (FY26)',
     proprietaryFocus: '64–67% direct + Unloan',
     arrears90Plus: 'Low (mild uptick)',
     fy26Highlight: 'Record $10.98B cash profit · #1 book.',
-    growthMomentum: 'Near/above system; late-26 softened.',
+    growthMomentum: 'Defended ~25% share over 5 years.',
   },
   {
     id: 'WBC',
     bank: 'Westpac',
     shortName: 'Westpac',
     tier: 'Big 4',
-    marketSharePct: 21,
-    marketShareLabel: '~21%',
-    portfolioLabel: '~$500B+',
+    marketSharePct: 20.8,
+    marketShareLabel: '~20.8%',
+    portfolioLabel: '~$495B–$510B',
     brokerShareLabel: 'High broker · growing direct',
     proprietaryFocus: 'Expanding direct bankers for ROE',
     arrears90Plus: '0.67% (+10 bps)',
     fy26Highlight: 'Protected margins amid tight pricing.',
-    growthMomentum: 'Balanced volume & margin.',
+    growthMomentum: 'Gradual −1.6 pp share drift since 2021.',
   },
   {
     id: 'NAB',
     bank: 'NAB',
     shortName: 'NAB',
     tier: 'Big 4',
-    marketSharePct: 14,
-    marketShareLabel: '~14%',
-    portfolioLabel: '~$340B+',
+    marketSharePct: 14.1,
+    marketShareLabel: '~14.1%',
+    portfolioLabel: '~$340B–$347B',
     brokerShareLabel: '50% direct (vs. 41% FY25)',
     proprietaryFocus: 'Strong push back to direct bankers',
     arrears90Plus: 'Toward ~0.80% (multi-yr high)',
@@ -297,32 +322,152 @@ export const BIG_FOUR_PERFORMANCE: BigFourBankPerformance[] = [
     bank: 'ANZ Group',
     shortName: 'ANZ',
     tier: 'Big 4',
-    marketSharePct: 13,
-    marketShareLabel: '~13%',
-    portfolioLabel: '~$320B+',
+    marketSharePct: 13.1,
+    marketShareLabel: '~13.1%',
+    portfolioLabel: '~$320B–$324B',
     brokerShareLabel: 'Broker-heavy · rebuilding direct',
-    proprietaryFocus: 'Suncorp tracked separately',
+    proprietaryFocus: 'Suncorp Bank tracked separately in MADIS',
     arrears90Plus: 'Low (mild uptick)',
     fy26Highlight: 'Disciplined capital & RWA focus.',
-    growthMomentum: 'Measured growth back to system.',
+    growthMomentum: 'Measured growth back toward system.',
   },
   {
     id: 'MQG',
     bank: 'Macquarie Bank',
     shortName: 'Macquarie',
     tier: 'Challenger Benchmark',
-    marketSharePct: 7,
-    marketShareLabel: '~7%',
-    portfolioLabel: '~$160B+',
+    marketSharePct: 7.4,
+    marketShareLabel: '~7.4%',
+    portfolioLabel: '~$174B–$198B',
     brokerShareLabel: 'Broker-led digital engine',
-    proprietaryFocus: 'Fast SLAs & sharp pricing',
+    proprietaryFocus: 'Fast SLAs & sharp variable pricing',
     arrears90Plus: 'Low (prime book)',
-    fy26Highlight: 'Fastest major growth (~20%+ YoY).',
-    growthMomentum: 'Pulling Big 4 share below 75%.',
+    fy26Highlight: 'Nearly doubled share in 5 years (~24% of net new growth).',
+    growthMomentum: 'Primary driver pulling Big 4 below 74%.',
   },
 ];
 
-export const OTHER_ADIS_SHARE_PCT = 20;
+export const OTHER_ADIS_SHARE_PCT = 19.6;
+
+export const FIVE_YEAR_MARKET_SHARE: FiveYearMarketShareRow[] = [
+  {
+    year: '2021',
+    periodLabel: 'Dec 2021 (Baseline)',
+    totalBookTrillions: 1.95,
+    cbaPct: 25.4,
+    westpacPct: 22.4,
+    nabPct: 14.6,
+    anzPct: 14.0,
+    big4CombinedPct: 76.4,
+    macquariePct: 3.8,
+    otherAdisPct: 19.8,
+    brokerChannelPct: 66.5,
+    keyTheme: 'Record-low 0.10% cash rate & Best Interests Duty launch accelerate broker uptake.',
+  },
+  {
+    year: '2022',
+    periodLabel: 'Dec 2022',
+    totalBookTrillions: 2.1,
+    cbaPct: 25.2,
+    westpacPct: 21.8,
+    nabPct: 14.5,
+    anzPct: 13.8,
+    big4CombinedPct: 75.3,
+    macquariePct: 4.8,
+    otherAdisPct: 19.9,
+    brokerChannelPct: 69.3,
+    keyTheme: 'Rapid RBA hikes spark cashback refi boom; broker share first crosses 70% (71.7% Q3).',
+  },
+  {
+    year: '2023',
+    periodLabel: 'Dec 2023',
+    totalBookTrillions: 2.22,
+    cbaPct: 25.1,
+    westpacPct: 21.4,
+    nabPct: 14.6,
+    anzPct: 13.8,
+    big4CombinedPct: 74.9,
+    macquariePct: 5.3,
+    otherAdisPct: 19.8,
+    brokerChannelPct: 71.8,
+    keyTheme: 'Fixed-rate cliff refinancing peaks; Macquarie surpasses 5% on digital broker SLAs.',
+  },
+  {
+    year: '2024',
+    periodLabel: 'Dec 2024',
+    totalBookTrillions: 2.34,
+    cbaPct: 25.0,
+    westpacPct: 21.2,
+    nabPct: 14.5,
+    anzPct: 13.9,
+    big4CombinedPct: 74.6,
+    macquariePct: 6.1,
+    otherAdisPct: 19.3,
+    brokerChannelPct: 76.0,
+    keyTheme: 'Big 4 wind back cashbacks to defend NIM; broker channel climbs past 75%.',
+  },
+  {
+    year: '2025',
+    periodLabel: 'Dec 2025',
+    totalBookTrillions: 2.48,
+    cbaPct: 25.1,
+    westpacPct: 21.0,
+    nabPct: 14.2,
+    anzPct: 13.5,
+    big4CombinedPct: 73.8,
+    macquariePct: 6.9,
+    otherAdisPct: 19.3,
+    brokerChannelPct: 76.7,
+    keyTheme: 'ADI book hits $2.48T; Macquarie captures ~24% of net new ADI mortgage growth.',
+  },
+  {
+    year: '2026',
+    periodLabel: 'Sep 2026 (Latest)',
+    totalBookTrillions: 2.56,
+    cbaPct: 25.0,
+    westpacPct: 20.8,
+    nabPct: 14.1,
+    anzPct: 13.1,
+    big4CombinedPct: 73.0,
+    macquariePct: 7.4,
+    otherAdisPct: 19.6,
+    brokerChannelPct: 81.7,
+    keyTheme: 'Big 4 combined share eases to ~73.0%; Macquarie reaches 7.4%+ & brokers hit 81.7% record.',
+  },
+];
+
+export const FIVE_YEAR_SHARE_TAKEAWAYS: FiveYearShareTakeaway[] = [
+  {
+    id: '5Y-01',
+    metricLabel: 'Big 4 Combined Share',
+    trendValue: '76.4% → 73.0%',
+    deltaLabel: '−3.4 pp over 5 yrs',
+    tone: 'slate',
+    summary:
+      'Total ADI books grew +31% ($1.95T → $2.56T), so Big 4 balances still expanded in AUD terms — but slower than system as agile challengers won net flow.',
+    ericHomeTakeaway: 'Compete on approval speed and transparent pricing rather than branch scale.',
+  },
+  {
+    id: '5Y-02',
+    metricLabel: 'Macquarie Bank Expansion',
+    trendValue: '3.8% → 7.4%+',
+    deltaLabel: '+3.6 pp (~2× share)',
+    tone: 'red',
+    summary:
+      'Macquarie nearly doubled its mortgage share in 5 years (approaching 7.6% / $198B in late 2026), capturing roughly a quarter of net new ADI growth via digital broker SLAs.',
+    ericHomeTakeaway: 'Match Macquarie’s 24–48h broker SLA bar with LIXI 2.2 intake & live status webhooks.',
+  },
+  {
+    id: '5Y-03',
+    metricLabel: 'MFAA Broker Channel Share',
+    trendValue: '66.5% → 81.7%',
+    deltaLabel: '+15.2 pp since Dec 2021',
+    tone: 'emerald',
+    summary:
+      'Post-Best Interests Duty (Jan 2021), Australian borrowers moved decisively to mortgage brokers — crossing 70% in 2022 and hitting an all-time 81.7% record in Q3 2026.',
+    ericHomeTakeaway: 'Run Broker-first LIXI 2.2 and high-ROE Direct digital journeys on one shared core.',
+  },
+];
 
 export const CHANNEL_STRATEGY_INSIGHT = {
   title: '81.7% Broker Market vs. Direct Bank Push',
@@ -457,13 +602,37 @@ export function generateMarketResearchMarkdown(): string {
     lines.push(`| ${st.state} | $${st.avgThousands}k | ${st.note} |`);
   }
 
+  lines.push('', '## 5-Year AU Home Loan Market Share Trend (2021–2026 · APRA MADIS & MFAA)', '');
+  lines.push(
+    '> Annual resident housing loan market share across Australian ADIs (APRA MADIS back-series; ANZ reported excluding Suncorp Bank) paired with MFAA new-loan broker channel share.'
+  );
+  lines.push('');
+  lines.push(
+    '| Year | ADI Book ($T) | CBA | Westpac | NAB | ANZ* | Big 4 Combined | Macquarie | Other ADIs | Broker Share (MFAA) | Key Market Shift |'
+  );
+  lines.push('| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |');
+  for (const row of FIVE_YEAR_MARKET_SHARE) {
+    lines.push(
+      `| **${row.year}** | $${row.totalBookTrillions.toFixed(2)}T | ${row.cbaPct.toFixed(1)}% | ${row.westpacPct.toFixed(1)}% | ${row.nabPct.toFixed(1)}% | ${row.anzPct.toFixed(1)}% | **${row.big4CombinedPct.toFixed(1)}%** | **${row.macquariePct.toFixed(1)}%** | ${row.otherAdisPct.toFixed(1)}% | **${row.brokerChannelPct.toFixed(1)}%** | ${row.keyTheme} |`
+    );
+  }
+  lines.push(
+    '| **5-Yr Change (2021–2026)** | **+$0.61T (+31%)** | **−0.4 pp** | **−1.6 pp** | **−0.5 pp** | **−0.9 pp** | **−3.4 pp** | **+3.6 pp** | **−0.2 pp** | **+15.2 pp** | Structural shift to brokers & digital challengers |'
+  );
+  lines.push('');
+  lines.push('*Note: ANZ excludes Suncorp Bank, which APRA MADIS reports as a separate legal ADI entity. Late-2026 Macquarie share reached ~7.4%–7.6% (~$198B).*');
+  lines.push('');
+  for (const tk of FIVE_YEAR_SHARE_TAKEAWAYS) {
+    lines.push(`- **${tk.metricLabel} (${tk.trendValue} · ${tk.deltaLabel}):** ${tk.summary} *Eric Home takeaway:* ${tk.ericHomeTakeaway}`);
+  }
+
   lines.push('', '## Big 4 Banks & Macquarie (FY2026 / APRA MADIS)', '');
   lines.push('| Lender | Share | Book | Channel Mix | 90+ DPD | Highlight |');
   lines.push('| :--- | :---: | :---: | :--- | :--- | :--- |');
   for (const b of BIG_FOUR_PERFORMANCE) {
     lines.push(`| **${b.bank}** | ${b.marketShareLabel} | ${b.portfolioLabel} | ${b.brokerShareLabel} · ${b.proprietaryFocus} | ${b.arrears90Plus} | ${b.fy26Highlight} ${b.growthMomentum} |`);
   }
-  lines.push(`| Other ADIs / Mutuals | ~${OTHER_ADIS_SHARE_PCT}% | — | Regional & mutual lenders | — | Balance of ADI market |`);
+  lines.push(`| Other ADIs / Mutuals | ~${OTHER_ADIS_SHARE_PCT.toFixed(1)}% | — | Regional & mutual lenders | — | Balance of ADI market |`);
   lines.push('', `> **${CHANNEL_STRATEGY_INSIGHT.title}:** ${CHANNEL_STRATEGY_INSIGHT.summary} ${CHANNEL_STRATEGY_INSIGHT.implication}`);
 
   lines.push('', '## FY2027 Outlook', '');
@@ -495,7 +664,7 @@ export function generateMarketResearchMarkdown(): string {
   }
 
   lines.push('', '## Sources', '');
-  lines.push('- ABS 5601.0 (Sep 2026) · APRA Property Exposures & MADIS (Dec 2025–Sep 2026) · Big 4 FY26 Results (CBA, Westpac, NAB, ANZ) & Macquarie · MFAA (Q1 2025–Q3 2026) · RBA & FY2027 forecasts.');
+  lines.push('- ABS 5601.0 (Sep 2026) · APRA Quarterly ADI Property Exposures & Monthly ADI Statistics (MADIS 5-year back-series, 2021–Sep 2026) · Big 4 FY26 Results (CBA, Westpac, NAB, ANZ) & Macquarie · MFAA / CoreLogic–Cotality broker channel share (2021–Q3 2026) · RBA & FY2027 forecasts.');
 
   lines.push(formatRevisionMarkdown('market'));
   return lines.join('\n');

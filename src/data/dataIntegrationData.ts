@@ -83,7 +83,7 @@ export const CANONICAL_ENTITIES: CanonicalEntity[] = [
     entity: 'DocumentArtifact',
     bianDomain: 'Document Services / Document Library',
     primaryKey: 'documentId (SHA-256 hash)',
-    keyAttributes: 'docCode (DOC-01..24, OB-01..10, SIGN-01..10), ocrConfidencePct, humanReviewedBy, tfnRedactedFlag, eSignEnvelopeId, wormRetentionUntil',
+    keyAttributes: 'docCode (DOC-01..25, OB-01..12, SIGN-01..11), docDeliveryMethod (eSign/WetSign), ocrConfidencePct, humanReviewedBy, tfnRedactedFlag, eSignEnvelopeId, auspostTrackingNo, wetInkQcStatus, wormRetentionUntil',
     retentionAndClass: 'Restricted · AU KMS Bucket · 7-year WORM',
   },
   {
@@ -241,7 +241,7 @@ export function generateDataIntegrationMarkdown(): string {
   const lines: string[] = [
     '# Eric Home — Data, Integration & Migration Specification',
     '',
-    `> Canonical lending data model, LIXI 2.2 ↔ BIAN 9.0 field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave migration plan. Snapshot: **${DATA_SPEC_AS_OF}**. Cross-references: [\`docs/architecture.md\`](./architecture.md) · [\`docs/non-functional-requirements.md\`](./non-functional-requirements.md) · [\`docs/go-live-and-change-plan.md\`](./go-live-and-change-plan.md).`,
+    `> Canonical lending data entities, LIXI 2.2 ↔ BIAN 9.0 field mapping, external AU API contracts, APRA ARS 223 reporting schema, and 4-wave migration plan. Snapshot: **${DATA_SPEC_AS_OF}**. Cross-references: [\`docs/database-data-model.md\`](./database-data-model.md) (Conceptual ERD, 14-table PostgreSQL 16 schema & Firestore mapping) · [\`docs/architecture.md\`](./architecture.md) · [\`docs/non-functional-requirements.md\`](./non-functional-requirements.md) · [\`docs/go-live-and-change-plan.md\`](./go-live-and-change-plan.md).`,
     '',
     '## Canonical Lending Data Entities (6)',
     '',

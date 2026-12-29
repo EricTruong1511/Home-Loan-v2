@@ -55,7 +55,7 @@ export function DocumentRevisionPanel({ docKey, onNotify }: DocumentRevisionPane
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-            <History className="w-3.5 h-3.5 text-[#C80000]" />
+            <History className="w-3.5 h-3.5 text-brand-text" />
             Revision {latest?.version ?? 'v1.0'}
           </span>
           <span className="text-xs text-slate-500 font-mono tabular-nums">
@@ -123,7 +123,7 @@ export function DocumentRevisionPanel({ docKey, onNotify }: DocumentRevisionPane
                 type="button"
                 disabled={!summary.trim()}
                 onClick={handleAddRevision}
-                className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] disabled:opacity-45 cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover disabled:opacity-45 cursor-pointer whitespace-nowrap"
               >
                 Save Revision
               </button>

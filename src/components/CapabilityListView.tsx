@@ -115,7 +115,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -144,7 +144,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">L3 Coded Capabilities</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">{uniqueCodeCount}</p>
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">{uniqueCodeCount}</p>
           <p className="mt-1 text-xs text-slate-600 tabular-nums">
             {CAPABILITIES_L3.length} mapped tiles total
           </p>
@@ -197,7 +197,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search code or name (e.g. A.9, LMI, OCR)..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs text-slate-900 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs text-slate-900 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>
           {hasFilters && (
@@ -209,7 +209,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
                 setSelectedFamily('All');
                 setSelectedBand('All');
               }}
-              className="px-2.5 py-1.5 text-xs font-medium text-[#C80000] hover:bg-red-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-medium text-brand-text hover:bg-red-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
               Reset
             </button>
@@ -466,7 +466,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
 
           {/* Selected L3 Capability Inspector */}
           {selectedCap && (
-            <section className="bg-white border border-slate-200 border-l-4 border-l-[#C80000] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section className="bg-white border border-[#0B0E11] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span
@@ -594,7 +594,7 @@ export function CapabilityListView({ onNotify }: CapabilityListViewProps) {
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {CROSS_STAGE_SPANS.map((sp) => (
               <div key={sp.id} className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-                <p className="text-[11px] font-mono text-[#C80000] font-semibold">
+                <p className="text-[11px] font-mono text-brand-text font-semibold">
                   {sp.stages.join(' → ')}
                 </p>
                 <h2 className="text-sm font-bold text-slate-900">{sp.name}</h2>

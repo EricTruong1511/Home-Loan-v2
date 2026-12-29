@@ -78,7 +78,7 @@ export const GOVERNANCE_FORUMS: GovernanceForum[] = [
     forum: 'Product, Legal & DDO Governance Forum',
     chair: 'General Counsel & Product Owner (Eric)',
     cadence: 'Fortnightly',
-    decisionAuthority: 'Approves TMDs (TMD-01..04), A4 customer letters & contracts (OB-01..10, SIGN-01..10), UCT review, and RG 271 complaint triggers.',
+    decisionAuthority: 'Approves TMDs (TMD-01..04), A4 customer letters & contracts (OB-01..12, SIGN-01..11), UCT review, and RG 271 complaint triggers.',
     keyOutputs: 'Published TMDs, legal sign-off pack (RSK-09), quarterly DDO review.',
   },
 ];

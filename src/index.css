@@ -1,32 +1,177 @@
 @import "tailwindcss";
 
+/*
+ * Dynamic Institutional Bank Theme Variables
+ * Default: Eric Home (Swiss Obsidian & Crimson)
+ * Switchable live via <html data-bank-theme="eric-home | cba | westpac | nab | anz">
+ */
+:root,
+:root[data-bank-theme="eric-home"] {
+  --theme-rail-bg: #0B0E11;
+  --theme-rail-surface: #151A21;
+  --theme-rail-border: #232A34;
+  --theme-rail-muted: #7D8897;
+  --theme-rail-text: #A1ABB8;
+  --theme-rail-accent: #C80000;
+  --theme-rail-footer-signal: #86BC25;
+
+  --theme-canvas: #F6F7F9;
+  --theme-surface: #FFFFFF;
+  --theme-hairline: #E2E6EC;
+  --theme-ink: #0B0E11;
+
+  --theme-brand: #C80000;
+  --theme-brand-hover: #9E0000;
+  --theme-brand-on: #FFFFFF;
+  --theme-brand-text: #C80000;
+  --theme-brand-soft: #FEF2F2;
+  --theme-brand-border: #FECACA;
+}
+
+/* Commonwealth Bank (CBA) — CommBank Gold & Charcoal */
+:root[data-bank-theme="cba"] {
+  --theme-rail-bg: #121212;
+  --theme-rail-surface: #1F1F1F;
+  --theme-rail-border: #303030;
+  --theme-rail-muted: #8E8E8E;
+  --theme-rail-text: #C2C2C2;
+  --theme-rail-accent: #FFCC00;
+  --theme-rail-footer-signal: #FFCC00;
+
+  --theme-canvas: #F8F7F4;
+  --theme-surface: #FFFFFF;
+  --theme-hairline: #E6E3DC;
+  --theme-ink: #121212;
+
+  --theme-brand: #FFCC00;
+  --theme-brand-hover: #E6B800;
+  --theme-brand-on: #121212;
+  --theme-brand-text: #8F6000;
+  --theme-brand-soft: #FEF9C3;
+  --theme-brand-border: #FDE047;
+}
+
+/* Westpac Banking Corporation — Westpac Red & Deep Institutional Indigo */
+:root[data-bank-theme="westpac"] {
+  --theme-rail-bg: #1F1C4F;
+  --theme-rail-surface: #2B276B;
+  --theme-rail-border: #3C3786;
+  --theme-rail-muted: #9894C9;
+  --theme-rail-text: #C6C3E6;
+  --theme-rail-accent: #FF4B44;
+  --theme-rail-footer-signal: #F9A8D4;
+
+  --theme-canvas: #F7F6FA;
+  --theme-surface: #FFFFFF;
+  --theme-hairline: #E3E1EE;
+  --theme-ink: #1F1C4F;
+
+  --theme-brand: #DA1710;
+  --theme-brand-hover: #B5120C;
+  --theme-brand-on: #FFFFFF;
+  --theme-brand-text: #DA1710;
+  --theme-brand-soft: #FEF2F2;
+  --theme-brand-border: #FECACA;
+}
+
+/* National Australia Bank (NAB) — Pitch Carbon & NAB Crimson */
+:root[data-bank-theme="nab"] {
+  --theme-rail-bg: #181818;
+  --theme-rail-surface: #262626;
+  --theme-rail-border: #383838;
+  --theme-rail-muted: #919191;
+  --theme-rail-text: #C4C4C4;
+  --theme-rail-accent: #E31837;
+  --theme-rail-footer-signal: #E5E7EB;
+
+  --theme-canvas: #F5F5F5;
+  --theme-surface: #FFFFFF;
+  --theme-hairline: #E2E2E2;
+  --theme-ink: #181818;
+
+  --theme-brand: #C20000;
+  --theme-brand-hover: #9A0000;
+  --theme-brand-on: #FFFFFF;
+  --theme-brand-text: #C20000;
+  --theme-brand-soft: #FEF2F2;
+  --theme-brand-border: #FECACA;
+}
+
+/* ANZ Banking Group — ANZ Azure Blue & Pacific Deep Navy */
+:root[data-bank-theme="anz"] {
+  --theme-rail-bg: #002F54;
+  --theme-rail-surface: #003E6E;
+  --theme-rail-border: #0A548C;
+  --theme-rail-muted: #84B2D6;
+  --theme-rail-text: #C2DDF2;
+  --theme-rail-accent: #38BDF8;
+  --theme-rail-footer-signal: #38BDF8;
+
+  --theme-canvas: #F4F8FB;
+  --theme-surface: #FFFFFF;
+  --theme-hairline: #D7E3EE;
+  --theme-ink: #002F54;
+
+  --theme-brand: #007DBA;
+  --theme-brand-hover: #006496;
+  --theme-brand-on: #FFFFFF;
+  --theme-brand-text: #006496;
+  --theme-brand-soft: #F0F9FF;
+  --theme-brand-border: #BAE6FD;
+}
+
 @theme {
+  /* Typography — Swiss Consulting 2+1 Rule */
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F7F8FA;
-  --color-surface: #FFFFFF;
-  --color-ink: #0F172A;
-  --color-muted: #475569;
-  --color-subtle: #64748B;
-  --color-line: #E2E8F0;
-  --color-brand: #C80000;
-  --color-brand-hover: #A10000;
-  --color-brand-soft: #FEF2F2;
+  /* Dynamic Rail Tokens */
+  --color-rail-obsidian: var(--theme-rail-bg);
+  --color-rail-surface: var(--theme-rail-surface);
+  --color-rail-border: var(--theme-rail-border);
+  --color-rail-muted: var(--theme-rail-muted);
+  --color-rail-text: var(--theme-rail-text);
+  --color-rail-accent: var(--theme-rail-accent);
+  --color-rail-signal: var(--theme-rail-footer-signal);
+
+  /* Dynamic Workspace Surfaces */
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-hairline: var(--theme-hairline);
+
+  /* High-Contrast Ink Hierarchy */
+  --color-ink: var(--theme-ink);
+  --color-ink-secondary: #475467;
+  --color-muted: #475467;
+  --color-subtle: #667085;
+  --color-line: var(--theme-hairline);
+
+  /* Dynamic Brand + Semantic Signals */
+  --color-brand: var(--theme-brand);
+  --color-brand-hover: var(--theme-brand-hover);
+  --color-brand-on: var(--theme-brand-on);
+  --color-brand-text: var(--theme-brand-text);
+  --color-brand-soft: var(--theme-brand-soft);
+  --color-brand-border: var(--theme-brand-border);
+
+  --color-signal-green: #26890D;
+  --color-signal-lime: #86BC25;
+  --color-signal-amber: #B45309;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -34,7 +179,7 @@
   input:focus-visible,
   select:focus-visible,
   a:focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--theme-brand-text);
     outline-offset: 2px;
   }
 }
@@ -43,12 +188,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom crisp range slider */
+/* Swiss Precision Range Slider */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
-  background: #E2E8F0;
+  height: 4px;
+  background: #DCE1E8;
   border-radius: 9999px;
   outline: none;
 }
@@ -56,28 +201,44 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
-  background: #C80000;
+  background: var(--theme-ink);
   border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 0 0 1px var(--theme-ink);
   cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.1);
+  background: var(--theme-brand);
+  box-shadow: 0 0 0 1px var(--theme-ink);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
-  background: #C80000;
+  background: var(--theme-ink);
   border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 0 0 1px var(--theme-ink);
   cursor: pointer;
+}
+
+/* Subtle dark rail scrollbar */
+.obsidian-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.obsidian-scroll::-webkit-scrollbar-track {
+  background: var(--theme-rail-bg);
+}
+
+.obsidian-scroll::-webkit-scrollbar-thumb {
+  background: var(--theme-rail-border);
+  border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {

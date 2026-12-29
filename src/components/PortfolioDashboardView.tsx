@@ -604,7 +604,7 @@ export function PortfolioDashboardView({
                 onClick={() => void signInWithGoogle()}
                 className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C80000]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-brand-text" />
                 Connect Cloud (Optional)
               </button>
             </>
@@ -623,7 +623,7 @@ export function PortfolioDashboardView({
                 type="button"
                 onClick={() => void handleSeedSamples()}
                 disabled={seeding}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors cursor-pointer disabled:opacity-60"
               >
                 <Database className="w-3.5 h-3.5" />
                 {seeding ? 'Loading samples…' : 'Load 6 Sample AU Loans'}
@@ -655,7 +655,7 @@ export function PortfolioDashboardView({
           <p className="text-xs font-medium text-slate-500">OO DTI ≥ 6x Share</p>
           <p
             className={`mt-2 text-2xl font-semibold font-mono tabular-nums ${
-              ooOverCap ? 'text-[#C80000]' : 'text-slate-900'
+              ooOverCap ? 'text-brand-text' : 'text-slate-900'
             }`}
           >
             {metrics.ooPct.toFixed(1)}%
@@ -669,7 +669,7 @@ export function PortfolioDashboardView({
           <p className="text-xs font-medium text-slate-500">Investor DTI ≥ 6x Share</p>
           <p
             className={`mt-2 text-2xl font-semibold font-mono tabular-nums ${
-              invOverCap ? 'text-[#C80000]' : 'text-slate-900'
+              invOverCap ? 'text-brand-text' : 'text-slate-900'
             }`}
           >
             {metrics.invPct.toFixed(1)}%
@@ -697,13 +697,13 @@ export function PortfolioDashboardView({
             <span className="font-semibold text-slate-900">
               Owner-Occupier DTI ≥ 6x Limit (excl. newly built & bridging)
             </span>
-            <span className={`font-mono font-semibold ${ooOverCap ? 'text-[#C80000]' : 'text-emerald-700'}`}>
+            <span className={`font-mono font-semibold ${ooOverCap ? 'text-brand-text' : 'text-emerald-700'}`}>
               {metrics.ooPct.toFixed(1)}% / {capPct}%
             </span>
           </div>
           <div className="relative h-3 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
-              className={`h-full transition-all ${ooOverCap ? 'bg-[#C80000]' : 'bg-slate-800'}`}
+              className={`h-full transition-all ${ooOverCap ? 'bg-brand' : 'bg-slate-800'}`}
               style={{ width: `${Math.min(100, (metrics.ooPct / Math.max(capPct * 1.5, 30)) * 100)}%` }}
             />
             <div
@@ -724,13 +724,13 @@ export function PortfolioDashboardView({
             <span className="font-semibold text-slate-900">
               Investor DTI ≥ 6x Limit (excl. newly built & bridging)
             </span>
-            <span className={`font-mono font-semibold ${invOverCap ? 'text-[#C80000]' : 'text-emerald-700'}`}>
+            <span className={`font-mono font-semibold ${invOverCap ? 'text-brand-text' : 'text-emerald-700'}`}>
               {metrics.invPct.toFixed(1)}% / {capPct}%
             </span>
           </div>
           <div className="relative h-3 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
-              className={`h-full transition-all ${invOverCap ? 'bg-[#C80000]' : 'bg-slate-800'}`}
+              className={`h-full transition-all ${invOverCap ? 'bg-brand' : 'bg-slate-800'}`}
               style={{ width: `${Math.min(100, (metrics.invPct / Math.max(capPct * 1.5, 30)) * 100)}%` }}
             />
             <div
@@ -792,7 +792,7 @@ export function PortfolioDashboardView({
                       >
                         <td className="py-3 px-4">
                           <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-                            <span className="font-mono text-[11px] text-[#C80000]">
+                            <span className="font-mono text-[11px] text-brand-text">
                               {loan.referenceNumber}
                             </span>
                             {loan.rateLockActive && (
@@ -824,7 +824,7 @@ export function PortfolioDashboardView({
                           <div
                             className={`font-semibold ${
                               loan.dtiRatio > policy.dtiHardDecline
-                                ? 'text-[#C80000]'
+                                ? 'text-brand-text'
                                 : loan.dtiRatio >= 6
                                 ? 'text-amber-700'
                                 : 'text-slate-900'
@@ -836,7 +836,7 @@ export function PortfolioDashboardView({
                             <div className="text-[10px] text-emerald-700 font-sans">Cap exempt</div>
                           )}
                           {loan.dtiRatio > policy.dtiHardDecline && (
-                            <div className="text-[10px] text-[#C80000] font-sans inline-flex items-center gap-0.5">
+                            <div className="text-[10px] text-brand-text font-sans inline-flex items-center gap-0.5">
                               <AlertTriangle className="w-2.5 h-2.5" /> Hard cap
                             </div>
                           )}
@@ -845,7 +845,7 @@ export function PortfolioDashboardView({
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium ${
                               loan.status === 'Declined'
-                                ? 'bg-red-50 text-[#C80000]'
+                                ? 'bg-red-50 text-brand-text'
                                 : loan.status === 'Settled' || loan.status === 'Unconditional'
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : loan.status === 'Closed'
@@ -871,7 +871,7 @@ export function PortfolioDashboardView({
                 <div className="border-b border-slate-100 pb-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[11px] font-mono text-[#C80000]">
+                      <p className="text-[11px] font-mono text-brand-text">
                         {selectedLoan.referenceNumber}
                       </p>
                       <h3 className="text-base font-semibold text-slate-900">
@@ -972,7 +972,7 @@ export function PortfolioDashboardView({
                                       name={`fhi-type-${selectedLoan.id}`}
                                       checked={hardshipType === t}
                                       onChange={() => setHardshipType(t)}
-                                      className="accent-[#C80000]"
+                                      className="accent-brand"
                                     />
                                     <span>FHI: {t}</span>
                                   </label>
@@ -983,7 +983,7 @@ export function PortfolioDashboardView({
                                   type="checkbox"
                                   checked={hardshipSingleCoBorrower}
                                   onChange={(e) => setHardshipSingleCoBorrower(e.target.checked)}
-                                  className="rounded border-slate-300 accent-[#C80000]"
+                                  className="rounded border-slate-300 accent-brand"
                                 />
                                 <span>Single co-borrower independent request</span>
                               </label>
@@ -1034,7 +1034,7 @@ export function PortfolioDashboardView({
                                   setHardshipOpen(false);
                                   onNotify(`Hardship notice logged — 21d SLA due ${due}.`);
                                 }}
-                                className="w-full py-1.5 px-3 font-medium text-white bg-[#C80000] rounded-md hover:bg-[#A10000] cursor-pointer"
+                                className="w-full py-1.5 px-3 font-medium text-brand-on bg-brand rounded-md hover:bg-brand-hover cursor-pointer"
                               >
                                 Submit Notice &amp; Start 21-Day Timer
                               </button>
@@ -1088,7 +1088,7 @@ export function PortfolioDashboardView({
                                 type="checkbox"
                                 checked={idrSystemic}
                                 onChange={(e) => setIdrSystemic(e.target.checked)}
-                                className="rounded border-slate-300 accent-[#C80000]"
+                                className="rounded border-slate-300 accent-brand"
                               />
                               <span>Flag as potential systemic issue (ASIC report)</span>
                             </label>
@@ -1162,7 +1162,7 @@ export function PortfolioDashboardView({
                                 : 'FinCrime SMR flag cleared.'
                             );
                           }}
-                          className="mt-0.5 rounded border-slate-500 accent-[#C80000] shrink-0"
+                          className="mt-0.5 rounded border-slate-500 accent-brand shrink-0"
                         />
                         <span>
                           <strong>FinCrime Only — SMR Flag (s.41/s.123):</strong>{' '}
@@ -1176,7 +1176,7 @@ export function PortfolioDashboardView({
                 {/* Audit Events (CO.11) */}
                 <div className="space-y-2">
                   <h4 className="text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5">
-                    <FileClock className="w-3.5 h-3.5 text-[#C80000]" />
+                    <FileClock className="w-3.5 h-3.5 text-brand-text" />
                     Immutable Audit Trail (CO.11)
                   </h4>
                   {loadingSub ? (
@@ -1191,7 +1191,7 @@ export function PortfolioDashboardView({
                           className="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2.5"
                         >
                           <div className="flex justify-between font-medium text-slate-700">
-                            <span className="font-mono text-[#C80000]">{ev.code}</span>
+                            <span className="font-mono text-brand-text">{ev.code}</span>
                             <span className="text-slate-400">{ev.actorName}</span>
                           </div>
                           <p className="text-slate-600 mt-1">{ev.message}</p>
@@ -1204,7 +1204,7 @@ export function PortfolioDashboardView({
                 {/* Customer Notifications (CO.7) */}
                 <div className="space-y-2 pt-3 border-t border-slate-100">
                   <h4 className="text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5 text-[#C80000]" />
+                    <Bell className="w-3.5 h-3.5 text-brand-text" />
                     Customer Notices (CO.7)
                   </h4>
                   {loadingSub ? (
@@ -1241,7 +1241,7 @@ export function PortfolioDashboardView({
         <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#C80000]" />
+              <Users className="w-4 h-4 text-brand-text" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Admin Role Management (RBAC)
               </h2>

@@ -54,6 +54,7 @@ export function DocumentsTemplatesView({
   const [selectedTemplateId, setSelectedTemplateId] = useState(OUTBOUND_BANK_TEMPLATES[0].id);
   const [selectedSignId, setSelectedSignId] = useState(SIGNABLE_DOCUMENTS[0].id);
   const [signedIds, setSignedIds] = useState<Record<string, boolean>>({ 'SIGN-02': true });
+  const [signPreviewMode, setSignPreviewMode] = useState<'esign' | 'wetsign'>('esign');
 
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
@@ -244,7 +245,7 @@ export function DocumentsTemplatesView({
           <button
             type="button"
             onClick={handleDownloadAll}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             Download .md
@@ -257,7 +258,7 @@ export function DocumentsTemplatesView({
         <div className="text-xs min-w-0">
           <p className="font-semibold text-slate-900">
             Previewing Deal:{' '}
-            <span className="font-mono text-[#C80000]">{liveCtx.referenceNumber}</span>
+            <span className="font-mono text-brand-text">{liveCtx.referenceNumber}</span>
             <span className="text-slate-500 font-normal">
               {' '}· {liveCtx.borrowerName}
               {liveCtx.coBorrowerName ? ` & ${liveCtx.coBorrowerName}` : ''}
@@ -300,7 +301,7 @@ export function DocumentsTemplatesView({
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Outbound Letters &amp; Sign Pack</p>
-          <p className="mt-2 text-2xl font-bold text-[#C80000] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-brand-text tabular-nums">
             {OUTBOUND_BANK_TEMPLATES.length} / {SIGNABLE_DOCUMENTS.length}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -364,7 +365,7 @@ export function DocumentsTemplatesView({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search document, stage, or compliance rule (e.g. payslip, ILA, insurance, CDR)..."
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C80000]/20 focus:border-[#C80000]"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
               <select
@@ -391,7 +392,7 @@ export function DocumentsTemplatesView({
                     onClick={() => setCategoryFilter(cat)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                       categoryFilter === cat
-                        ? 'bg-[#C80000] text-white border-[#C80000]'
+                        ? 'bg-brand text-brand-on border-brand'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -454,7 +455,7 @@ export function DocumentsTemplatesView({
                         </td>
                         <td className="py-3 px-3 text-slate-600">{doc.appliesTo.join(', ')}</td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <div className={`font-semibold ${doc.mandatory ? 'text-[#C80000]' : 'text-slate-600'}`}>
+                          <div className={`font-semibold ${doc.mandatory ? 'text-brand-text' : 'text-slate-600'}`}>
                             {doc.mandatory ? 'Mandatory' : 'Conditional'}
                           </div>
                           <div className="text-[11px] text-slate-500 mt-0.5">{doc.complianceRef}</div>
@@ -494,7 +495,7 @@ export function DocumentsTemplatesView({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-mono font-semibold text-[#C80000]">{tpl.code}</span>
+                      <span className="font-mono font-semibold text-brand-text">{tpl.code}</span>
                       <span className="text-slate-500">{tpl.stage} · {tpl.channel}</span>
                     </div>
                     <p className="text-xs font-semibold text-slate-900 mt-1">{tpl.title}</p>
@@ -509,7 +510,7 @@ export function DocumentsTemplatesView({
             <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50 print:hidden">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#C80000]">{selectedTemplate.code}</span>
+                  <span className="font-mono font-semibold text-brand-text">{selectedTemplate.code}</span>
                   <span className="text-slate-400">·</span>
                   <span className="font-medium text-slate-700">{selectedTemplate.channel}</span>
                   <span className="text-slate-400">·</span>
@@ -532,7 +533,7 @@ export function DocumentsTemplatesView({
                 <button
                   type="button"
                   onClick={handleCopyTemplate}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   Copy Draft
@@ -641,7 +642,7 @@ export function DocumentsTemplatesView({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
-                              <span className="font-mono font-semibold text-[#C80000]">
+                              <span className="font-mono font-semibold text-brand-text">
                                 {doc.id} · {doc.pageCount}p
                               </span>
                               <span
@@ -662,7 +663,7 @@ export function DocumentsTemplatesView({
                             </div>
                             <p
                               className={`text-xs font-semibold mt-1 leading-snug ${
-                                active ? 'text-[#C80000]' : 'text-slate-900'
+                                active ? 'text-brand-text' : 'text-slate-900'
                               }`}
                             >
                               {doc.title}
@@ -685,7 +686,7 @@ export function DocumentsTemplatesView({
             <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50/50 print:hidden">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#C80000]">{selectedSignDoc.id}</span>
+                  <span className="font-mono font-semibold text-brand-text">{selectedSignDoc.id}</span>
                   <span className="text-slate-400">·</span>
                   <span className="font-mono text-[11px] text-slate-600">{selectedSignDoc.fileName}</span>
                 </div>
@@ -695,6 +696,26 @@ export function DocumentsTemplatesView({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="inline-flex items-center p-0.5 bg-white border border-slate-300 rounded-lg text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setSignPreviewMode('esign')}
+                    className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                      signPreviewMode === 'esign' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    e-Sign Mode
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSignPreviewMode('wetsign')}
+                    className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                      signPreviewMode === 'wetsign' ? 'bg-brand text-brand-on' : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    Wet-Sign (Print)
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -709,13 +730,26 @@ export function DocumentsTemplatesView({
                     const ok = await copyMarkdownText(selectedSignDoc.body(liveCtx));
                     onNotify(ok ? `Copied ${selectedSignDoc.fileName} draft.` : 'Could not copy.');
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover cursor-pointer whitespace-nowrap"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   Copy Text
                 </button>
               </div>
             </div>
+
+            {signPreviewMode === 'wetsign' && (
+              <div className="mx-5 mt-4 p-3.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold">Wet-Sign (Print &amp; Sign) Execution Mode Active — OB-12 / FEE-08 ($0)</p>
+                  <span className="font-mono text-[11px] font-semibold text-amber-900">Return within 21 calendar days</span>
+                </div>
+                <p className="leading-relaxed">
+                  Print single-sided on A4 paper and sign in <strong>black or blue wet ink</strong> before an{' '}
+                  <strong>independent adult witness (18+)</strong> who prints their full name, address &amp; signature (Solicitor witness mandatory for Guarantor Deed <code>SIGN-05</code>). Do not use white-out; return all pages via the prepaid Express Post satchel or branch drop-off.
+                </p>
+              </div>
+            )}
 
             <div className="p-5 sm:p-7 bg-slate-100/90 print:bg-white print:p-0">
               <BankSignDocumentPaper
@@ -728,7 +762,7 @@ export function DocumentsTemplatesView({
                   setSignedIds((prev) => ({ ...prev, [selectedSignDoc.id]: next }));
                   onNotify(
                     next
-                      ? `${selectedSignDoc.id} electronically signed by ${name ?? liveCtx.borrowerName} (demo).`
+                      ? `${selectedSignDoc.id} ${signPreviewMode === 'wetsign' ? 'logged as Wet-Signed & Witnessed' : 'electronically signed'} by ${name ?? liveCtx.borrowerName} (demo).`
                       : `${selectedSignDoc.id} reset to Awaiting Signature.`
                   );
                 }}

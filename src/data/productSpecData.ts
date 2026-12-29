@@ -209,6 +209,20 @@ export const FEE_SCHEDULE: FeeScheduleRow[] = [
     whenCharged: 'Upon full loan closure / title release',
     legalNote: 'Plus state Land Registry / PEXA statutory pass-through fees; ≤10 business day SLA (REG-26).',
   },
+  {
+    id: 'FEE-07',
+    feeName: 'Change of Name (Loan, Offset & Consent of Mortgagee)',
+    amount: '$0 (Bank Admin Fee)',
+    whenCharged: 'N/A for Bank/Loan/Offset/CCR update (1–2 bus. days)',
+    legalNote: 'Optional immediate PEXA Change of Name on Land Title passes through state Land Registry statutory lodgement fee at cost (~$110–$230; 5–10 bus. days). Official BDM cert (DOC-25), SIGN-11 & OB-11; respects DFV Safe Mode (REG-12).',
+  },
+  {
+    id: 'FEE-08',
+    feeName: 'Wet-Sign / Paper Offer Pack & Express Post Delivery',
+    amount: '$0 (Domestic AU)',
+    whenCharged: 'N/A — included free when borrower opts out of e-Sign or mandatory wet-ink applies',
+    legalNote: 'Protects borrower right under Electronic Transactions Act 1999 (Cth) to receive paper contracts with prepaid Express Return satchel (OB-12). International courier charged at cost if requested.',
+  },
 ];
 
 export const BROKER_COMMISSION_TERMS: BrokerCommissionTerm[] = [

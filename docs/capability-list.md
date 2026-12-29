@@ -81,7 +81,7 @@
 | **Yearly "Wrapped" Summary** | Annual interest & payoff recap. |
 | **Customer Rewards** | Homeowner perks & partner offers. |
 | **Celebrate Milestones** | Mark equity & payoff wins. |
-| **Simple Changes** | Switch splits, offset or repayments. |
+| **Simple Changes & Name Update** | Switch splits, offset, repayments or legal Change of Name (BDM / PEXA). |
 | **Vulnerable / Hardship** | Easy, respectful support access. |
 | **Investing in Investors** | Portfolio tools for rental owners. |
 
@@ -100,14 +100,14 @@
 | `E.4` | **Generate Pricing Request** | Explore, Apply | Produce indicative rate & fee quote. |
 | `A.1` | **Create Home Loan Application** | Apply | Open a new application record. |
 | `A.4` | **Perform Pricing Escalation** | Apply | Route discretionary discount requests. |
-| `A.8` | **Facilitate Customer Updates** | Apply | Update contact, ID or deal details cleanly. |
-| `A.10` | **Capture Compliance Consent** | Apply | Log privacy, credit bureau & CDR consents. |
+| `A.8` | **Facilitate Customer Updates** | Apply | Update contact, legal Change of Name (DOC-25 / SIGN-11), ID or deal details cleanly. |
+| `A.10` | **Capture Compliance Consent** | Apply | Log privacy, credit bureau, CDR & ETA 1999 e-Sign vs. Wet-Sign delivery preference ($0 FEE-08). |
 | `A.11` | **Perform Product Eligibility** | Apply | Check product & TMD fit upfront. |
 | `A.12` | **Retrieve / Capture Product Selection** | Apply | Save chosen products & split ratios. |
 | `AV.7` | **Perform Product Verification** | Assess & Verify | Confirm loan terms match policy & TMD. |
 | `AV.8` | **Perform Consent / Compliance Verification** | Assess & Verify | Verify NCCP, privacy & BID records. |
 | `AV.9` | **Generate Commission Quote** | Assess & Verify | Calculate broker upfront & trail fees. |
-| `AV.12` | **Verify Customer Updates** | Assess & Verify | Check changes made after lodgement. |
+| `AV.12` | **Verify Customer Updates** | Assess & Verify | Verify post-lodgement changes & BDM / DVS legal Change of Name (APP 13). |
 | `AV.13` | **Verify Applicants** | Assess & Verify | Complete KYC/DVS & AML identity checks. |
 
 ### Credit Assessment & Policy Waiver — Business
@@ -156,7 +156,7 @@
 | `A.5` | **Generate LMI Premium** | Apply | Quote lenders mortgage insurance (>80% LVR). |
 | `A.13` | **Retrieve / Capture Collateral Details** | Apply | Capture property address, title & type. |
 | `AV.14` | **Evaluate Collateral** | Assess & Verify | Order AVM or full panel valuation. |
-| `S.6` | **Update Collateral Status** | Setup & Get | Track title & insurance readiness. |
+| `S.6` | **Update Collateral Status** | Setup & Get | Track title, PEXA Change of Name dealings & insurance readiness. |
 | `S.8` | **Perform Collateral Linkage** | Setup & Get | Link properties to loan splits. |
 
 ### Account Setup & Drawdown (inc. Fees) — Business
@@ -174,8 +174,8 @@
 
 | Code | Capability | Stages | Summary |
 | :---: | :--- | :--- | :--- |
-| `A.9` | **Create Outbound Documents** | Apply, Assess & Verify | Offer letters, Rate Lock cert, payout quotes & notices. |
-| `S.1` | **Retrieve Executed Documents** | Setup & Get | Fetch signed contracts & mortgage docs. |
+| `A.9` | **Create Outbound Documents** | Apply, Assess & Verify | Offer letters (OB-04 e-Sign / OB-12 Wet-Sign Express Post), Rate Lock cert, payout quotes & notices. |
+| `S.1` | **Retrieve Executed Documents** | Setup & Get | Fetch e-Signed contracts & run Wet-Ink Witness QC / defect re-issue (PP-19) before 7-yr WORM seal. |
 | `CO.4` | **Request Ad-hoc Document** | Setup & Get | Request extra docs during settlement. |
 | `CO.7` | **Send Notifications** | Setup & Get | Send milestone SMS, email & CRM alerts. |
 
@@ -232,7 +232,9 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.4** | 28 Dec 2026 · 08:23 | Eric | Deduplicated L3 capabilities: consolidated duplicate E.3 (Perform Customer Onboarding) entries into a single cross-stage capability and assigned Display Digital Landing Page its own unique code E.7 (71 unique 1:1 L3 capabilities with zero duplicates). | Current |
+| **v1.6** | 29 Dec 2026 · 07:30 | Eric | Added e-Sign vs. Wet-Sign customer delivery preference capture to A.10, OB-12 Wet-Sign Express Post dispatch to A.9, and 4-point Wet-Ink Witness QC & defect re-issue to S.1 (preserving 71 unique L3 codes). | Current |
+| **v1.5** | 29 Dec 2026 · 07:15 | Eric | Added AU Change of Name coverage across EXP-M6 (Manage Self-Serve), A.8 (BDM linking cert DOC-25), AV.12 (DVS + ARNECC VOI re-KYC), and S.6 (optional PEXA Change of Name on Title & Consent of Mortgagee dealing) while preserving 71 unique L3 codes. | Updated |
+| **v1.4** | 28 Dec 2026 · 08:23 | Eric | Deduplicated L3 capabilities: consolidated duplicate E.3 (Perform Customer Onboarding) entries into a single cross-stage capability and assigned Display Digital Landing Page its own unique code E.7 (71 unique 1:1 L3 capabilities with zero duplicates). | Updated |
 | **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history table to UI and Markdown export. | Updated |
 | **v1.2** | 23 Dec 2026 · 05:17 | Eric | Aligned E.8 (floor/refi buffer/DTI cap), AV.1 (biometric liveness), A.7 (Rate Lock/break cost/$350 discharge), S.5 (5%/2% schemes), S.7 (≤2-borrower split), and A.9. | Updated |
 | **v1.1** | 22 Dec 2026 · 14:20 | Eric | Aligned document capture (CO.1/A.18), outbound e-sign docs (A.9), and customer notifications (CO.7). | Updated |

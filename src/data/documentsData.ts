@@ -601,6 +601,18 @@ export const REQUIRED_DOCUMENTS: RequiredDocumentItem[] = [
     whyNeeded: 'Authorises LMI waiver up to 95% LVR (or 98% single-parent scheme).',
     mandatory: false,
   },
+  {
+    id: 'DOC-25',
+    category: 'Identity & AML/CTF',
+    title: 'Official BDM Change of Name / Marriage / Divorce Certificate',
+    appliesTo: ['All'],
+    stageRequired: 'Apply',
+    acceptedFormat: 'Official State/Territory BDM PDF or Certified Copy (ceremonial church/celebrant certs NOT accepted)',
+    validity: 'Permanent legal link (verified via DVS)',
+    complianceRef: 'AML/CTF Ongoing CDD · ARNECC VOI · Privacy APP 13 · REG-15 / REG-17 / REG-19',
+    whyNeeded: 'Legally links maiden, married, divorced, or Deed Poll names across photo ID, Contract of Sale, Land Title, and active home loan servicing.',
+    mandatory: false,
+  },
 ];
 
 export const OUTBOUND_BANK_TEMPLATES: OutboundBankTemplate[] = [
@@ -859,6 +871,67 @@ We will liaise directly with your conveyancer or incoming lender via PEXA to coo
 
 Kind regards,
 Eric Home Discharges & Settlements`,
+  },
+  {
+    id: 'tpl-name-change-confirm',
+    code: 'OB-11',
+    title: 'Legal Name Change & Title Update Confirmation',
+    stage: 'Manage',
+    channel: 'Formal Letter / PDF',
+    trigger: 'Official BDM Certificate (DOC-25), DVS/ARNECC VOI & SIGN-11 verified (AV.12).',
+    complianceNotes: 'Privacy Act APP 13 correction confirmation, $0 bank admin fee (FEE-07), Equifax CCR sync, optional PEXA Land Title status & DFV Safe Mode confidentiality (REG-12).',
+    subject: (ctx) => `Legal Name Change Confirmed — ${ctx.referenceNumber}`,
+    body: (ctx) => `ERIC HOME LOANS — LEGAL NAME CHANGE CONFIRMATION
+Date: ${ctx.todayDate}
+Reference: ${ctx.referenceNumber}
+Security Property: ${ctx.propertyAddress} (${ctx.state})
+
+We confirm that we have verified your official Australian linking evidence (DOC-25) and DVS / ARNECC identity verification under Privacy Act APP 13 and AML/CTF ongoing customer due diligence.
+
+Summary of Updated Records
+• Updated Legal Name on File: ${ctx.borrowerName}
+• Bank Administration Fee: $0.00 (FEE-07)
+• Core Systems Updated (1–2 bus. days): Home Loan Statements, 100% Everyday Offset Account, Direct Debit Mandate, Internet Banking & Equifax Comprehensive Credit Reporting (CCR)
+• Certificate of Title / Registered Mortgage: If you elected "Bank Profile Only", your Land Title remains unchanged and can be linked cleanly using your BDM certificate at future sale, refinance, or discharge. If you elected a PEXA Change of Name on Title dealing, our Settlements Team has issued Consent of Mortgagee (5–10 business days; state Land Registry statutory fee passed through at cost).
+
+Privacy & Safety Assurance
+• Individual legal name updates do not require co-borrower approval. Where DFV Safe Mode is active (REG-12), zero notifications are sent to any co-borrower or shared address.
+
+Kind regards,
+Eric Home Customer Servicing & Settlements`,
+  },
+  {
+    id: 'tpl-wetsign-dispatch',
+    code: 'OB-12',
+    title: 'Wet-Sign Offer Pack Dispatch & Witnessing Guide',
+    stage: 'Setup & Get',
+    channel: 'Formal Letter / PDF',
+    trigger: 'Customer elects Wet-Sign / Print & Sign (A.10) or mandatory wet-ink guarantor/state instrument applies (A.9).',
+    complianceNotes: 'ETA 1999 s.9/s.10 opt-out right ($0 bank fee · FEE-08), 21-calendar-day return window, independent adult witness rules, zero white-out QC (PP-19) & DFV Safe Mode postal privacy (REG-12).',
+    subject: (ctx) => `Wet-Sign Offer & Mortgage Pack Dispatched — ${ctx.referenceNumber}`,
+    body: (ctx) => `ERIC HOME LOANS — WET-SIGN OFFER PACK DISPATCH & WITNESSING GUIDE
+Date: ${ctx.todayDate}
+Reference: ${ctx.referenceNumber}
+Security Property: ${ctx.propertyAddress} (${ctx.state})
+
+In accordance with your chosen Document Delivery & Signing Method (Wet-Sign / Print & Sign under ETA 1999 — $0 bank fee per FEE-08), we have dispatched your physical A4 Formal Loan Offer, Consumer Credit Contract (SIGN-01), Mortgage (SIGN-03) and Direct Debit Request (SIGN-04).
+
+Dispatch & Return Details
+• Delivery Channel: Australia Post Express Post (prepaid Express Return satchel enclosed) — or self-print from your secure portal
+• Offer Acceptance Deadline: ${ctx.dueDate21d} (21 calendar days — please allow 3–5 business days for postal transit)
+• Switch to Instant e-Sign: You may switch back to instant digital e-Sign at any time prior to signing via your Eric Home portal (excluding solicitor-witnessed Guarantor Deeds SIGN-05).
+
+Mandatory Australian Wet-Ink Witnessing Checklist (Avoid Delays)
+1. Sign using black or blue ballpoint pen (wet ink only — do not use pencil or digital image stamps).
+2. Every borrower signature must be witnessed in person by an independent adult (18+) who is NOT a borrower, guarantor, spouse/co-owner, or beneficiary to the loan (Guarantor Deeds SIGN-05 must be witnessed by an Australian Solicitor).
+3. Ensure your witness prints their full legal name, residential or business address, and signs/dates next to each signature line.
+4. Return ALL pages intact — do NOT use correction fluid (white-out). Any handwritten correction must be initialled by every borrower and witness.
+
+Privacy & Safety (DFV Safe Mode — REG-12)
+• Where DFV Safe Mode is enabled, physical packs are never posted to a shared residential address and are routed strictly to your nominated safe PO Box or private Customer Care / Branch pickup.
+
+Kind regards,
+Eric Home Fulfillment & Settlements`,
   },
 ];
 
@@ -1290,6 +1363,48 @@ I/We acknowledge receiving this Key Facts Sheet, the applicable Target Market De
 
 Borrower 1 Signature: _______________________   Date: ${ctx.todayDate}${ctx.coBorrowerName ? `\nBorrower 2 Signature: _______________________   Date: ${ctx.todayDate}` : ''}`,
   },
+  {
+    id: 'SIGN-11',
+    documentCode: 'EH-CON-2026.2',
+    fileName: 'EricHome_Change_of_Name_Authority_and_VOI.pdf',
+    title: 'Change of Name Authority & ARNECC VOI Declaration',
+    packGroup: 'Post-Settlement & Close',
+    stage: 'Manage',
+    pageCount: 1,
+    mandatoryForSettlement: false,
+    signatories: 'Affected Borrower Only (Individual — respects DFV Safe Mode)',
+    signingMethod: 'ETA 1999 e-Sign',
+    reviewWindow: 'Processed within 1–2 bus. days (Bank Only) or 5–10 bus. days (with PEXA Title)',
+    complianceRef: 'Privacy Act APP 13 · AML/CTF Ongoing CDD · ARNECC VOI · REG-12 / REG-15 / REG-17 / REG-19',
+    keyClauses: [
+      'Authorises Eric Home to update the borrower’s legal name across home loan accounts, 100% Everyday Offset, Direct Debit, and Equifax CCR at $0 bank administration fee (FEE-07)',
+      'Confirms official Australian State/Territory BDM Marriage, Divorce Order, or Change of Name Certificate (DOC-25) has been supplied (ceremonial church/celebrant certificates are not valid)',
+      'Records borrower election between Bank Profile Only (no Land Title dealing required now) vs. immediate PEXA Change of Name on Title + Consent of Mortgagee (state statutory fee pass-through)',
+      'Individual Execution & DFV Safe Mode Protection (REG-12): Does not require co-borrower consent; suppresses joint alerts when DFV Safe Mode is active',
+    ],
+    body: (ctx) => {
+      const mcp = STATE_MCP_REFS[ctx.state] ?? STATE_MCP_REFS.NSW;
+      return `ERIC HOME LOANS — CHANGE OF NAME AUTHORITY & ARNECC VOI DECLARATION
+Document Code: EH-CON-2026.2   |   Date: ${ctx.todayDate}   |   Ref: ${ctx.referenceNumber}
+
+PART A — BORROWER & EVIDENCE DETAILS
+• Affected Borrower (Current Name): ${ctx.borrowerName}
+• New Legal Name Requested: _______________________________________
+• Reason for Legal Name Change:  [ ] Marriage (BDM Cert)   [ ] Divorce / Revert to Birth Name   [ ] Registered Change of Name (BDM Deed Poll)   [ ] DFV / Safety (Safe Mode)
+• Official Linking Evidence Attached (DOC-25): Official State/Territory BDM Certificate / Federal Circuit & Family Court Divorce Order (Ceremonial certificates are NOT accepted)
+• Security Property & Land Registry: ${ctx.propertyAddress} (${mcp.registry})
+
+PART B — SCOPE ELECTION & STATUTORY FEES (FEE-07)
+• [ ] Option 1 — Bank Profile, Home Loan, Offset & Equifax CCR Only: $0.00 fee · 1–2 business days. Land Title may remain in former name until future sale, refinance, or discharge.
+• [ ] Option 2 — Bank Profile + Electronic PEXA Change of Name on Title: $0.00 bank admin fee + state Land Registry statutory lodgement fee passed through at cost · 5–10 business days (includes Eric Home Consent of Mortgagee / CoRD).
+
+PART C — DVS / ARNECC VOI & PRIVACY DECLARATION
+1. I consent to Eric Home verifying my official BDM certificate and updated photo ID against the Australian Government Document Verification Service (DVS) and ARNECC biometric VOI rules.
+2. Under Privacy Act APP 13, this request applies to my individual legal record and does not alter joint & several liability under Loan Contract ${ctx.referenceNumber}. Where DFV Safe Mode is active (REG-12), no notification will be sent to any co-borrower.
+
+Affected Borrower Signature: _______________________   Date: ${ctx.todayDate}`;
+    },
+  },
 ];
 
 export function generateDocumentsMarkdown(ctx?: Partial<OutboundTemplateContext>): string {
@@ -1335,7 +1450,7 @@ export function generateDocumentsMarkdown(ctx?: Partial<OutboundTemplateContext>
   const lines: string[] = [
     '# Eric Home — Required Home Loan Documents & Outbound Bank Letters',
     '',
-    `> **${REQUIRED_DOCUMENTS.length} required Australian home loan documents**, **${OUTBOUND_BANK_TEMPLATES.length} outbound bank letters (\`OB-01..10\`)**, and **${SIGNABLE_DOCUMENTS.length} Big-4 / NCCP s.17-grade signable A4 contracts (\`SIGN-01..10\`)** ready for Customer, Banker & Broker workflows.`,
+    `> **${REQUIRED_DOCUMENTS.length} required Australian home loan documents (\`DOC-01..25\`)**, **${OUTBOUND_BANK_TEMPLATES.length} outbound bank letters (\`OB-01..12\`)**, and **${SIGNABLE_DOCUMENTS.length} Big-4 / NCCP s.17-grade signable A4 contracts (\`SIGN-01..11\`)** ready for Customer, Banker & Broker workflows (supporting both Digital e-Sign and Wet-Sign / Print & Sign).`,
     '',
     '## Part 1: Required Documents Checklist (Borrower / Broker → Bank)',
     '',

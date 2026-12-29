@@ -1,6 +1,6 @@
 # Eric Home — Required Home Loan Documents & Outbound Bank Letters
 
-> **24 required Australian home loan documents**, **10 outbound bank letters (`OB-01..10`)**, and **10 Big-4 / NCCP s.17-grade signable A4 contracts (`SIGN-01..10`)** ready for Customer, Banker & Broker workflows.
+> **25 required Australian home loan documents (`DOC-01..25`)**, **12 outbound bank letters (`OB-01..12`)**, and **11 Big-4 / NCCP s.17-grade signable A4 contracts (`SIGN-01..11`)** ready for Customer, Banker & Broker workflows (supporting both Digital e-Sign and Wet-Sign / Print & Sign).
 
 ## Part 1: Required Documents Checklist (Borrower / Broker → Bank)
 
@@ -30,6 +30,7 @@
 | DOC-22 | Refinance, Guarantor & Schemes | **Guarantor Independent Legal Advice (ILA) Certificate** — Hard settlement gate ensuring guarantor understands risk with zero coercion. | Setup & Get | Guarantor | Solicitor-signed PDF + meeting log | Banking Code 2025 · REG-13 | Conditional |
 | DOC-23 | Refinance, Guarantor & Schemes | **Signed Broker Best Interests Duty (BID) Credit Proposal** — Documents 3+ compared loan options and why this loan fits borrower goals. | Assess & Verify | All | Broker-signed PDF | NCCP Part 3-5A (RG 273) · REG-07 | Conditional |
 | DOC-24 | Refinance, Guarantor & Schemes | **Housing Australia 5% / 2% Deposit Scheme Reservation** — Authorises LMI waiver up to 95% LVR (or 98% single-parent scheme). | Setup & Get | FHB | Housing Australia Portal PDF | Housing Australia · REG-21 | Conditional |
+| DOC-25 | Identity & AML/CTF | **Official BDM Change of Name / Marriage / Divorce Certificate** — Legally links maiden, married, divorced, or Deed Poll names across photo ID, Contract of Sale, Land Title, and active home loan servicing. | Apply | All | Official State/Territory BDM PDF or Certified Copy (ceremonial church/celebrant certs NOT accepted) | AML/CTF Ongoing CDD · ARNECC VOI · Privacy APP 13 · REG-15 / REG-17 / REG-19 | Conditional |
 
 ## Part 2: Draft Outbound Bank Documents (Bank → Customer)
 
@@ -289,6 +290,67 @@ Kind regards,
 Eric Home Discharges & Settlements
 ```
 
+### OB-11 — Legal Name Change & Title Update Confirmation
+
+- **Stage:** Manage · **Channel:** Formal Letter / PDF
+- **Trigger:** Official BDM Certificate (DOC-25), DVS/ARNECC VOI & SIGN-11 verified (AV.12).
+- **Compliance:** Privacy Act APP 13 correction confirmation, $0 bank admin fee (FEE-07), Equifax CCR sync, optional PEXA Land Title status & DFV Safe Mode confidentiality (REG-12).
+- **Subject:** Legal Name Change Confirmed — HL-2026-8841
+
+```text
+ERIC HOME LOANS — LEGAL NAME CHANGE CONFIRMATION
+Date: 28 Dec 2026
+Reference: HL-2026-8841
+Security Property: 18 Banksia Avenue, Manly Vale NSW 2093 (NSW)
+
+We confirm that we have verified your official Australian linking evidence (DOC-25) and DVS / ARNECC identity verification under Privacy Act APP 13 and AML/CTF ongoing customer due diligence.
+
+Summary of Updated Records
+• Updated Legal Name on File: Liam Mitchell
+• Bank Administration Fee: $0.00 (FEE-07)
+• Core Systems Updated (1–2 bus. days): Home Loan Statements, 100% Everyday Offset Account, Direct Debit Mandate, Internet Banking & Equifax Comprehensive Credit Reporting (CCR)
+• Certificate of Title / Registered Mortgage: If you elected "Bank Profile Only", your Land Title remains unchanged and can be linked cleanly using your BDM certificate at future sale, refinance, or discharge. If you elected a PEXA Change of Name on Title dealing, our Settlements Team has issued Consent of Mortgagee (5–10 business days; state Land Registry statutory fee passed through at cost).
+
+Privacy & Safety Assurance
+• Individual legal name updates do not require co-borrower approval. Where DFV Safe Mode is active (REG-12), zero notifications are sent to any co-borrower or shared address.
+
+Kind regards,
+Eric Home Customer Servicing & Settlements
+```
+
+### OB-12 — Wet-Sign Offer Pack Dispatch & Witnessing Guide
+
+- **Stage:** Setup & Get · **Channel:** Formal Letter / PDF
+- **Trigger:** Customer elects Wet-Sign / Print & Sign (A.10) or mandatory wet-ink guarantor/state instrument applies (A.9).
+- **Compliance:** ETA 1999 s.9/s.10 opt-out right ($0 bank fee · FEE-08), 21-calendar-day return window, independent adult witness rules, zero white-out QC (PP-19) & DFV Safe Mode postal privacy (REG-12).
+- **Subject:** Wet-Sign Offer & Mortgage Pack Dispatched — HL-2026-8841
+
+```text
+ERIC HOME LOANS — WET-SIGN OFFER PACK DISPATCH & WITNESSING GUIDE
+Date: 28 Dec 2026
+Reference: HL-2026-8841
+Security Property: 18 Banksia Avenue, Manly Vale NSW 2093 (NSW)
+
+In accordance with your chosen Document Delivery & Signing Method (Wet-Sign / Print & Sign under ETA 1999 — $0 bank fee per FEE-08), we have dispatched your physical A4 Formal Loan Offer, Consumer Credit Contract (SIGN-01), Mortgage (SIGN-03) and Direct Debit Request (SIGN-04).
+
+Dispatch & Return Details
+• Delivery Channel: Australia Post Express Post (prepaid Express Return satchel enclosed) — or self-print from your secure portal
+• Offer Acceptance Deadline: 18 Jan 2027 (21 calendar days — please allow 3–5 business days for postal transit)
+• Switch to Instant e-Sign: You may switch back to instant digital e-Sign at any time prior to signing via your Eric Home portal (excluding solicitor-witnessed Guarantor Deeds SIGN-05).
+
+Mandatory Australian Wet-Ink Witnessing Checklist (Avoid Delays)
+1. Sign using black or blue ballpoint pen (wet ink only — do not use pencil or digital image stamps).
+2. Every borrower signature must be witnessed in person by an independent adult (18+) who is NOT a borrower, guarantor, spouse/co-owner, or beneficiary to the loan (Guarantor Deeds SIGN-05 must be witnessed by an Australian Solicitor).
+3. Ensure your witness prints their full legal name, residential or business address, and signs/dates next to each signature line.
+4. Return ALL pages intact — do NOT use correction fluid (white-out). Any handwritten correction must be initialled by every borrower and witness.
+
+Privacy & Safety (DFV Safe Mode — REG-12)
+• Where DFV Safe Mode is enabled, physical packs are never posted to a shared residential address and are routed strictly to your nominated safe PO Box or private Customer Care / Branch pickup.
+
+Kind regards,
+Eric Home Fulfillment & Settlements
+```
+
 ## Part 3: Customer Review & Sign Pack (NCCP s.17 / Offer & Execution Pack)
 
 | ID | Code | Pack Group | File Name | Pages | Signatories | Signing Method | Review / Expiry Rule |
@@ -303,6 +365,7 @@ Eric Home Discharges & Settlements
 | SIGN-08 | EH-VAR-2026.2 | Post-Settlement & Close | `EricHome_Loan_Variation_Split_Refix_Form.pdf` | 1 | All Joint Borrowers (48h Digital Consent) | In-App 48h Digital Consent | Auto-expires after 48 hours unless every borrower approves |
 | SIGN-09 | EH-ATC-2026.2 | Formal Offer & Settlement | `EricHome_Authority_to_Complete_and_Settlement_Direction.pdf` | 2 | All Borrowers | ETA 1999 e-Sign | Return with Loan Contract Schedule (SIGN-01) within 21 calendar days |
 | SIGN-10 | EH-KFS-2026.2 | Formal Offer & Settlement | `EricHome_Key_Facts_Sheet_and_Form5_Acknowledgement.pdf` | 2 | All Borrowers | ETA 1999 e-Sign | Provided pre-contractually for product comparison (NCCP s.133AC) |
+| SIGN-11 | EH-CON-2026.2 | Post-Settlement & Close | `EricHome_Change_of_Name_Authority_and_VOI.pdf` | 1 | Affected Borrower Only (Individual — respects DFV Safe Mode) | ETA 1999 e-Sign | Processed within 1–2 bus. days (Bank Only) or 5–10 bus. days (with PEXA Title) |
 
 ### SIGN-01 — Consumer Credit Contract Schedule, UTC & Form 5 Offer Pack
 
@@ -660,12 +723,46 @@ Borrower 1 Signature: _______________________   Date: 28 Dec 2026
 Borrower 2 Signature: _______________________   Date: 28 Dec 2026
 ```
 
+### SIGN-11 — Change of Name Authority & ARNECC VOI Declaration
+
+- **Code:** `EH-CON-2026.2` · **File:** `EricHome_Change_of_Name_Authority_and_VOI.pdf` · **Group:** Post-Settlement & Close · **Pages:** 1
+- **Signatories:** Affected Borrower Only (Individual — respects DFV Safe Mode) · **Method:** ETA 1999 e-Sign · **Compliance:** Privacy Act APP 13 · AML/CTF Ongoing CDD · ARNECC VOI · REG-12 / REG-15 / REG-17 / REG-19
+- **Key Clauses to Review:**
+  - Authorises Eric Home to update the borrower’s legal name across home loan accounts, 100% Everyday Offset, Direct Debit, and Equifax CCR at $0 bank administration fee (FEE-07)
+  - Confirms official Australian State/Territory BDM Marriage, Divorce Order, or Change of Name Certificate (DOC-25) has been supplied (ceremonial church/celebrant certificates are not valid)
+  - Records borrower election between Bank Profile Only (no Land Title dealing required now) vs. immediate PEXA Change of Name on Title + Consent of Mortgagee (state statutory fee pass-through)
+  - Individual Execution & DFV Safe Mode Protection (REG-12): Does not require co-borrower consent; suppresses joint alerts when DFV Safe Mode is active
+
+```text
+ERIC HOME LOANS — CHANGE OF NAME AUTHORITY & ARNECC VOI DECLARATION
+Document Code: EH-CON-2026.2   |   Date: 28 Dec 2026   |   Ref: HL-2026-8841
+
+PART A — BORROWER & EVIDENCE DETAILS
+• Affected Borrower (Current Name): Liam Mitchell
+• New Legal Name Requested: _______________________________________
+• Reason for Legal Name Change:  [ ] Marriage (BDM Cert)   [ ] Divorce / Revert to Birth Name   [ ] Registered Change of Name (BDM Deed Poll)   [ ] DFV / Safety (Safe Mode)
+• Official Linking Evidence Attached (DOC-25): Official State/Territory BDM Certificate / Federal Circuit & Family Court Divorce Order (Ceremonial certificates are NOT accepted)
+• Security Property & Land Registry: 18 Banksia Avenue, Manly Vale NSW 2093 (NSW Land Registry Services (NSW LRS))
+
+PART B — SCOPE ELECTION & STATUTORY FEES (FEE-07)
+• [ ] Option 1 — Bank Profile, Home Loan, Offset & Equifax CCR Only: $0.00 fee · 1–2 business days. Land Title may remain in former name until future sale, refinance, or discharge.
+• [ ] Option 2 — Bank Profile + Electronic PEXA Change of Name on Title: $0.00 bank admin fee + state Land Registry statutory lodgement fee passed through at cost · 5–10 business days (includes Eric Home Consent of Mortgagee / CoRD).
+
+PART C — DVS / ARNECC VOI & PRIVACY DECLARATION
+1. I consent to Eric Home verifying my official BDM certificate and updated photo ID against the Australian Government Document Verification Service (DVS) and ARNECC biometric VOI rules.
+2. Under Privacy Act APP 13, this request applies to my individual legal record and does not alter joint & several liability under Loan Contract HL-2026-8841. Where DFV Safe Mode is active (REG-12), no notification will be sent to any co-borrower.
+
+Affected Borrower Signature: _______________________   Date: 28 Dec 2026
+```
+
 
 ## Revision History
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.5** | 28 Dec 2026 · 07:40 | Eric | Cross-document alignment: aligned OB-04 Formal Offer Letter with SIGN-01 21-calendar-day offer acceptance window, $10,000/yr fixed extra repayment cap, and SIGN-01..10 Sign Pack; clarified DOC-21 12-month clean conduct / CCR RHI requirement for 1.00% streamline refinance (POL-01). | Current |
+| **v1.7** | 29 Dec 2026 · 07:30 | Eric | Added OB-12 (Wet-Sign Offer Pack Dispatch & Witnessing Guide — expanding pack to 25 / 12 / 11) and interactive e-Sign vs. Wet-Sign (Print) execution mode toggle inside the Customer Sign Pack preview. | Current |
+| **v1.6** | 29 Dec 2026 · 07:15 | Eric | Expanded Documents & Letters Pack to 25 / 11 / 11 for AU Change of Name: added DOC-25 (Official State/Territory BDM Change of Name / Marriage / Divorce Certificate — rejecting ceremonial certs), OB-11 (Legal Name Change & Title Update Confirmation letter), and SIGN-11 (Change of Name Authority & ARNECC VOI Declaration EH-CON-2026.2 with bespoke A4 layout). | Updated |
+| **v1.5** | 28 Dec 2026 · 07:40 | Eric | Cross-document alignment: aligned OB-04 Formal Offer Letter with SIGN-01 21-calendar-day offer acceptance window, $10,000/yr fixed extra repayment cap, and SIGN-01..10 Sign Pack; clarified DOC-21 12-month clean conduct / CCR RHI requirement for 1.00% streamline refinance (POL-01). | Updated |
 | **v1.4** | 28 Dec 2026 · 07:12 | Eric | Upgraded Customer Sign Pack to Big-4 / CBA Consumer Credit Contract standard: 4-page NCCP s.17 Financial Table (Items A–K), Settlement Funding Table, interactive Method of Operation, Usual Terms & Conditions (UTC-2026.2) digest, Schedule 1 Form 5 Information Statement, dual-borrower ETA 1999 execution, plus Authority to Complete (SIGN-09) and Statutory Key Facts Sheet (SIGN-10). | Updated |
 | **v1.3** | 28 Dec 2026 · 06:38 | Eric | Removed external bank preset references from customer-facing checklists, outbound bank letters, and signable contract files so all customer documents use neutral Eric Home terms. | Updated |
 | **v1.2** | 26 Dec 2026 · 08:57 | Eric | Upgraded Outbound Bank Letters and Customer Sign Pack from plain text to authentic visual A4 Bank PDF layouts (Eric Home Loans letterhead, structured financial schedule tables, legal warning callouts, numbered clauses, interactive electronic signature execution blocks, SMS phone mockup, and Print/Save PDF button). | Updated |

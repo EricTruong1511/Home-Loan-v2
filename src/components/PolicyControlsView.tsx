@@ -71,7 +71,7 @@ export function PolicyControlsView({
             <button
               type="button"
               onClick={() => void onSavePolicyToCloud()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white bg-[#C80000] rounded-lg hover:bg-[#A10000] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-brand-on bg-brand rounded-lg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CloudUpload className="w-4 h-4" />
               Save Org Policy to Cloud
@@ -120,7 +120,7 @@ export function PolicyControlsView({
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs font-medium text-slate-500">Monthly Repayment Impact</p>
-          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[#C80000]">
+          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-brand-text">
             {formatAud(activeProduct.monthlyRepayment)}
           </p>
           <p className="mt-1 text-xs text-slate-500 tabular-nums">
@@ -144,7 +144,7 @@ export function PolicyControlsView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
           <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-            <Sliders className="w-5 h-5 text-[#C80000] mt-0.5 shrink-0" />
+            <Sliders className="w-5 h-5 text-brand-text mt-0.5 shrink-0" />
             <div>
               <h2 className="text-base font-semibold text-slate-900">
                 RBA Cash Rate & APRA Prudential Settings
@@ -427,7 +427,7 @@ export function PolicyControlsView({
                 type="checkbox"
                 checked={policy.fhbGuaranteeEnabled}
                 onChange={(e) => onPolicyChange({ fhbGuaranteeEnabled: e.target.checked })}
-                className="w-4 h-4 rounded border-slate-300 accent-[#C80000]"
+                className="w-4 h-4 rounded border-slate-300 accent-brand"
               />
               <span>
                 Enable Australian Government 5% Deposit Scheme & 2% Single-Parent LMI waiver
@@ -486,7 +486,7 @@ export function PolicyControlsView({
         <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <Server className="w-4 h-4 text-[#C80000]" />
+              <Server className="w-4 h-4 text-brand-text" />
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
                   CPS 230 Vendor &amp; Fallback Queue
@@ -545,7 +545,7 @@ export function PolicyControlsView({
         <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-[#C80000]" />
+              <ShieldAlert className="w-4 h-4 text-brand-text" />
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
                   CPS 234 &amp; OAIC NDB 72h Breach Checklist
@@ -576,7 +576,7 @@ export function PolicyControlsView({
                       [item.key]: e.target.checked,
                     }))
                   }
-                  className="w-3.5 h-3.5 mt-0.5 rounded border-slate-300 accent-[#C80000] shrink-0"
+                  className="w-3.5 h-3.5 mt-0.5 rounded border-slate-300 accent-brand shrink-0"
                 />
                 <span>{item.label}</span>
               </label>

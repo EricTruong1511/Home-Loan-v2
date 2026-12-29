@@ -182,7 +182,8 @@ Multi-split provisioning, electronic conveyancing verification, and RTGS funding
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.5** | 28 Dec 2026 · 06:38 | Eric | Added Customer Self-Serve Portal & Mobile Web channel node (ch-customer) covering 30-day draft resume, A4 Sign Pack, and Stage 5 hub, and updated High-Level Flow diagram. | Current |
+| **v1.6** | 29 Dec 2026 · 07:15 | Eric | Added Stage 5 Legal Change of Name (BDM/PEXA) self-serve capability and synced Customer Sign Pack references to SIGN-01..11. | Current |
+| **v1.5** | 28 Dec 2026 · 06:38 | Eric | Added Customer Self-Serve Portal & Mobile Web channel node (ch-customer) covering 30-day draft resume, A4 Sign Pack, and Stage 5 hub, and updated High-Level Flow diagram. | Updated |
 | **v1.4** | 28 Dec 2026 · 06:16 | Eric | Aligned SLA/DR targets with Non-Functional Requirements doc (PDF ≤ 2.5s p95, RTO ≤ 15m / RPO ≤ 5m) and added Key Architecture NFR summary cross-reference. | Updated |
 | **v1.3** | 23 Dec 2026 · 05:29 | Eric | Added revision history tracking to Architecture view and exported Markdown. | Updated |
 | **v1.2** | 23 Dec 2026 · 05:17 | Eric | Updated Credit Rules Engine (5.75% floor, 1.0% refi buffer, DTI ≥6x cap + new-build exemption, Rate Lock, $350 discharge) and DVS + biometric liveness gateway. | Updated |

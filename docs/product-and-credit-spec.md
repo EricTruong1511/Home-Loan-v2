@@ -32,6 +32,8 @@
 | FEE-04 | **Early Exit / Deferred Establishment Fee** | **$0 (Prohibited)** | Never charged on variable loans | Banned under Australian credit law (NCCP Act). |
 | FEE-05 | **Fixed-Rate Break Cost (ERA)** | **Wholesale rate formula (if >$10,000/yr extra)** | Only if exiting or overpaying fixed split early when wholesale rates fell | Exact calculation explained in OB-04 / SIGN-01 and live previewed before variation/close (REG-10). |
 | FEE-06 | **Standard Mortgage Discharge Fee** | **$350** | Upon full loan closure / title release | Plus state Land Registry / PEXA statutory pass-through fees; ≤10 business day SLA (REG-26). |
+| FEE-07 | **Change of Name (Loan, Offset & Consent of Mortgagee)** | **$0 (Bank Admin Fee)** | N/A for Bank/Loan/Offset/CCR update (1–2 bus. days) | Optional immediate PEXA Change of Name on Land Title passes through state Land Registry statutory lodgement fee at cost (~$110–$230; 5–10 bus. days). Official BDM cert (DOC-25), SIGN-11 & OB-11; respects DFV Safe Mode (REG-12). |
+| FEE-08 | **Wet-Sign / Paper Offer Pack & Express Post Delivery** | **$0 (Domestic AU)** | N/A — included free when borrower opts out of e-Sign or mandatory wet-ink applies | Protects borrower right under Electronic Transactions Act 1999 (Cth) to receive paper contracts with prepaid Express Return satchel (OB-12). International courier charged at cost if requested. |
 
 ## Broker Commission & Channel Terms
 
@@ -55,5 +57,7 @@
 
 | Version | Date & Time | Author | Change Summary | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **v1.1** | 28 Dec 2026 · 07:40 | Eric | Cross-document alignment: cross-linked SIGN-01 (Consumer Credit Contract), SIGN-10 (Key Facts Sheet), and PP-15 (broker-first retention protocol) across fee and broker commission tables. | Current |
+| **v1.3** | 29 Dec 2026 · 07:30 | Eric | Added FEE-08 (Wet-Sign / Paper Offer Pack & Express Post Delivery — $0 domestic AU) protecting borrower opt-out rights under Electronic Transactions Act 1999 (Cth) with prepaid Express Return satchel (OB-12). | Current |
+| **v1.2** | 29 Dec 2026 · 07:15 | Eric | Added FEE-07 (Change of Name — Loan, Offset & Consent of Mortgagee): $0 Eric Home bank admin fee under Privacy Act APP 13 plus optional State/Territory Land Registry statutory pass-through fee (~$110–$230) when borrower elects immediate PEXA Certificate of Title update. | Updated |
+| **v1.1** | 28 Dec 2026 · 07:40 | Eric | Cross-document alignment: cross-linked SIGN-01 (Consumer Credit Contract), SIGN-10 (Key Facts Sheet), and PP-15 (broker-first retention protocol) across fee and broker commission tables. | Updated |
 | **v1.0** | 28 Dec 2026 · 06:50 | Eric | Initial commercial product specification: 5 Eric Home loan products, APRA/HEM/DTI/LVR credit policy matrix, full fee schedule ($0 early exit, $350 discharge, 0.15% Rate Lock), broker commission/clawback terms, and draft ASIC DDO TMDs. | Baseline |

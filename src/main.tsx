@@ -2,7 +2,11 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { AuthProvider } from './contexts/AuthContext.tsx';
+import { applyBankThemeToDocument, loadSavedBankTheme } from './lib/bankThemes.ts';
 import './index.css';
+
+// Hydrate selected Big 4 AU bank theme before first paint
+applyBankThemeToDocument(loadSavedBankTheme());
 
 // Automatically recover once if a stale cached HTML tries to preload an outdated deploy chunk
 window.addEventListener('vite:preloadError', (event) => {

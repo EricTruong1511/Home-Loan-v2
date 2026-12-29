@@ -46,55 +46,56 @@ function PageShell({
         pageNumber > 1 ? 'mt-6 print:mt-0 print:break-before-page' : ''
       }`}
     >
-      <div className="h-1.5 bg-[#C80000]" />
+      <div className="h-1.5 bg-rail-obsidian" />
+      <div className="h-0.5 bg-brand" />
 
       {/* Page Header */}
       {pageNumber === 1 ? (
-        <header className="px-7 sm:px-9 pt-6 pb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <header className="px-7 sm:px-9 pt-6 pb-5 border-b border-[#E2E6EC] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#C80000] text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
+            <div className="w-10 h-10 rounded-sm bg-rail-obsidian text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
               EH
             </div>
             <div>
-              <p className="text-base font-bold tracking-tight text-slate-900">
+              <p className="text-base font-bold tracking-tight text-ink">
                 Eric Home Loans Pty Ltd
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#667085]">
                 ABN 00 000 000 000 · Australian Credit Licence 000000
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#667085]">
                 Level 12, 100 Market Street, Sydney NSW 2000 · 1300 000 000
               </p>
             </div>
           </div>
-          <div className="text-left sm:text-right text-[11px] text-slate-600 space-y-0.5 tabular-nums">
-            <p className="font-mono font-semibold text-slate-900">
+          <div className="text-left sm:text-right text-[11px] text-[#475467] space-y-0.5 tabular-nums">
+            <p className="font-mono font-semibold text-[#0B0E11]">
               {doc.id} · {doc.documentCode}
             </p>
             <p>
               Contract Ref:{' '}
-              <strong className="font-mono text-slate-900">{ctx.referenceNumber}</strong>
+              <strong className="font-mono text-[#0B0E11]">{ctx.referenceNumber}</strong>
             </p>
             <p>Disclosure Date: {ctx.todayDate}</p>
-            <p className="text-slate-500">
-              Offer Expires: <strong className="text-slate-800">{ctx.dueDate21d}</strong>
+            <p className="text-[#667085]">
+              Offer Expires: <strong className="text-[#0B0E11]">{ctx.dueDate21d}</strong>
             </p>
           </div>
         </header>
       ) : (
-        <header className="px-7 sm:px-9 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 tabular-nums">
-          <span className="font-semibold text-slate-900">
+        <header className="px-7 sm:px-9 py-3 border-b border-[#E2E6EC] bg-[#F6F7F9] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475467] tabular-nums">
+          <span className="font-semibold text-[#0B0E11]">
             Eric Home Loans · {doc.title}
           </span>
-          <span className="font-mono text-slate-500">
+          <span className="font-mono text-[#667085]">
             Ref {ctx.referenceNumber} · {doc.documentCode} · Page {pageNumber} of {totalPages}
           </span>
         </header>
       )}
 
-      <div className="px-7 sm:px-9 py-6 space-y-6 text-slate-800">{children}</div>
+      <div className="px-7 sm:px-9 py-6 space-y-6 text-[#0B0E11]">{children}</div>
 
-      <footer className="px-7 sm:px-9 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 tabular-nums">
+      <footer className="px-7 sm:px-9 py-3 bg-[#F6F7F9] border-t border-[#E2E6EC] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#667085] tabular-nums">
         <span>
           Eric Home Loans Pty Ltd · ACL 000000 · AFCA Member 00000 (1800 931 678)
         </span>
@@ -114,30 +115,30 @@ function SectionHeading({
   meta?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-900 pb-1.5">
-      <h4 className="text-xs font-bold tracking-tight text-slate-900">{title}</h4>
-      {meta && <span className="text-[10px] font-mono text-slate-500">{meta}</span>}
+    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-[1.5px] border-ink pb-1.5">
+      <h4 className="text-xs font-bold tracking-tight text-ink">{title}</h4>
+      {meta && <span className="text-[10px] font-mono text-[#667085]">{meta}</span>}
     </div>
   );
 }
 
 function KeyValueTable({ rows }: { rows: ScheduleRow[] }) {
   return (
-    <table className="w-full text-xs border-collapse border border-slate-200">
-      <tbody className="divide-y divide-slate-200">
+    <table className="w-full text-xs border-collapse border border-[#E2E6EC]">
+      <tbody className="divide-y divide-[#E2E6EC]">
         {rows.map((row) => (
-          <tr key={row.label} className={row.highlight ? 'bg-slate-50' : 'bg-white'}>
-            <td className="py-2 px-3 text-slate-600 font-medium w-[42%] border-r border-slate-200 align-top">
+          <tr key={row.label} className={row.highlight ? 'bg-[#F6F7F9]' : 'bg-white'}>
+            <td className="py-2 px-3 text-[#475467] font-medium w-[42%] border-r border-[#E2E6EC] align-top">
               <div>{row.label}</div>
               {row.sublabel && (
-                <div className="text-[10px] text-slate-400 font-normal mt-0.5">
+                <div className="text-[10px] text-[#667085] font-normal mt-0.5">
                   {row.sublabel}
                 </div>
               )}
             </td>
             <td
               className={`py-2 px-3 tabular-nums align-top ${
-                row.highlight ? 'font-bold text-slate-900 font-mono' : 'text-slate-900'
+                row.highlight ? 'font-bold text-[#0B0E11] font-mono' : 'text-[#0B0E11]'
               }`}
             >
               {row.value}
@@ -198,7 +199,7 @@ function ExecutionSection({
               onChange={(e) =>
                 setCheckedAck((prev) => ({ ...prev, [idx]: e.target.checked }))
               }
-              className="w-3.5 h-3.5 mt-0.5 accent-[#C80000] shrink-0"
+              className="w-3.5 h-3.5 mt-0.5 accent-brand shrink-0"
             />
             <span>{item}</span>
           </label>
@@ -210,19 +211,19 @@ function ExecutionSection({
         {/* Signatory 1 */}
         <div
           className={`rounded-md border p-4 space-y-2.5 ${
-            isSigned ? 'border-emerald-400 bg-emerald-50/35' : 'border-slate-300 bg-slate-50/50'
+            isSigned ? 'border-[#26890D]/50 bg-[#26890D]/5' : 'border-slate-300 bg-[#F6F7F9]'
           }`}
         >
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#0B0E11]">
               {doc.id === 'SIGN-05' ? 'Guarantor 1' : 'Borrower / Applicant 1'}
             </span>
             {isSigned ? (
-              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+              <span className="inline-flex items-center gap-1 text-[#26890D] font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Executed
               </span>
             ) : (
-              <span className="text-amber-700 font-medium">Awaiting signature</span>
+              <span className="text-[#B45309] font-medium">Awaiting signature</span>
             )}
           </div>
 
@@ -255,7 +256,7 @@ function ExecutionSection({
             className={`w-full py-2 text-xs font-medium rounded-md transition-colors cursor-pointer disabled:opacity-45 print:hidden ${
               isSigned
                 ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50'
-                : 'bg-[#C80000] text-white hover:bg-[#A10000]'
+                : 'bg-brand text-brand-on hover:bg-brand-hover'
             }`}
           >
             {isSigned ? 'Clear Demo Signature' : 'Apply Electronic Signature'}
@@ -410,7 +411,7 @@ function ConsumerCreditContractPack({
       {/* PAGE 1: COVER, OFFER NOTICE & NCCP s.17 FINANCIAL TABLE (ITEMS A–F) */}
       <PageShell doc={doc} ctx={ctx} pageNumber={1} totalPages={4} sectionAnchorId="ccc-page-1">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#C80000]">
+          <p className="text-[11px] font-semibold text-brand-text">
             Pre-Contractual Statement &amp; Consumer Credit Contract Schedule (NCC s.16–17)
           </p>
           <h3 className="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
@@ -655,7 +656,7 @@ function ConsumerCreditContractPack({
             <label
               className={`border rounded-md p-3.5 cursor-pointer transition-colors ${
                 methodOfOperation === 'all'
-                  ? 'border-[#C80000] bg-red-50/40'
+                  ? 'border-brand bg-brand-soft/60'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
@@ -665,7 +666,7 @@ function ConsumerCreditContractPack({
                   name="method-of-operation"
                   checked={methodOfOperation === 'all'}
                   onChange={() => setMethodOfOperation('all')}
-                  className="accent-[#C80000]"
+                  className="accent-brand"
                 />
                 <span className="text-xs font-bold text-slate-900">
                   All Borrowers to Operate (Recommended)
@@ -678,7 +679,7 @@ function ConsumerCreditContractPack({
             <label
               className={`border rounded-md p-3.5 cursor-pointer transition-colors ${
                 methodOfOperation === 'either'
-                  ? 'border-[#C80000] bg-red-50/40'
+                  ? 'border-brand bg-brand-soft/60'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
@@ -688,7 +689,7 @@ function ConsumerCreditContractPack({
                   name="method-of-operation"
                   checked={methodOfOperation === 'either'}
                   onChange={() => setMethodOfOperation('either')}
-                  className="accent-[#C80000]"
+                  className="accent-brand"
                 />
                 <span className="text-xs font-bold text-slate-900">
                   Either / Any Borrower to Operate
@@ -793,7 +794,7 @@ function ConsumerCreditContractPack({
               'No material adverse change in borrower employment, income, liabilities, or credit report between Disclosure Date and Settlement Date.',
             ].map((cond, idx) => (
               <li key={cond} className="flex items-start gap-2.5 leading-relaxed">
-                <span className="font-mono font-bold text-[#C80000] shrink-0 w-5">
+                <span className="font-mono font-bold text-brand-text shrink-0 w-5">
                   K.{idx + 1}
                 </span>
                 <span>{cond}</span>
@@ -821,7 +822,7 @@ function ConsumerCreditContractPack({
                 className="border border-slate-200 rounded-md p-3 bg-white space-y-1"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono font-bold text-[#C80000]">{c.clauseNo}</span>
+                  <span className="font-mono font-bold text-brand-text">{c.clauseNo}</span>
                   <span className="font-mono text-[10px] text-slate-400">{c.statuteRef}</span>
                 </div>
                 <p className="text-xs font-bold text-slate-900">{c.title}</p>
@@ -840,7 +841,7 @@ function ConsumerCreditContractPack({
           <div className="border border-slate-300 rounded-md divide-y divide-slate-200">
             {FORM_5_STATUTORY_QA.map((item) => (
               <div key={item.question} className="p-3.5 space-y-1">
-                <p className="text-[10px] font-semibold text-[#C80000]">{item.section}</p>
+                <p className="text-[10px] font-semibold text-brand-text">{item.section}</p>
                 <p className="text-xs font-bold text-slate-900">{item.question}</p>
                 <p className="text-[11px] text-slate-700 leading-relaxed">{item.answer}</p>
               </div>
@@ -910,7 +911,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
     return (
       <PageShell doc={doc} ctx={ctx} pageNumber={1} totalPages={1}>
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#C80000]">
+          <p className="text-[11px] font-semibold text-brand-text">
             Prescribed Australian Comparison Document · NCCP Act s.133AC (Schedule 5)
           </p>
           <h3 className="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
@@ -931,7 +932,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
           </div>
           <div className="border border-slate-200 rounded-md p-3 bg-slate-50/70">
             <p className="text-[10px] font-medium text-slate-500">Interest / Comparison</p>
-            <p className="text-base font-bold font-mono text-[#C80000] mt-1">{ctx.interestRatePct}% p.a.</p>
+            <p className="text-base font-bold font-mono text-brand-text mt-1">{ctx.interestRatePct}% p.a.</p>
             <p className="text-[10px] text-slate-500 mt-0.5">Comp. {ctx.comparisonRatePct}% p.a.*</p>
           </div>
           <div className="border border-slate-200 rounded-md p-3 bg-slate-50/70">
@@ -988,7 +989,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
               <tr className="bg-red-50/40">
                 <td className="py-2 px-3 font-medium border-r border-slate-200">If Interest Rates Rise by +2.00% p.a.</td>
                 <td className="py-2 px-3 text-right font-mono border-r border-slate-200">{(ctx.interestRateNum + 2).toFixed(2)}% p.a.</td>
-                <td className="py-2 px-3 text-right font-mono font-bold text-[#C80000]">{ctx.repaymentPlus2PctAud}</td>
+                <td className="py-2 px-3 text-right font-mono font-bold text-brand-text">{ctx.repaymentPlus2PctAud}</td>
               </tr>
             </tbody>
           </table>
@@ -1013,7 +1014,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
     return (
       <PageShell doc={doc} ctx={ctx} pageNumber={1} totalPages={1}>
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#C80000]">
+          <p className="text-[11px] font-semibold text-brand-text">
             Formal Offer &amp; Settlement Pack · PEXA RTGS &amp; SPF Act 2025
           </p>
           <h3 className="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
@@ -1034,7 +1035,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
           <SectionHeading title="Part A — Authority to Complete Administrative Blanks" meta="Standard AU Offer Pack" />
           <ol className="space-y-1.5 text-xs text-slate-700 border border-slate-200 rounded-md p-3.5 bg-slate-50/40">
             <li className="flex items-start gap-2.5 leading-relaxed">
-              <span className="font-mono font-bold text-[#C80000] shrink-0">1.</span>
+              <span className="font-mono font-bold text-brand-text shrink-0">1.</span>
               <span>
                 Insert the final Settlement / Funding Date, Certificate of Title / Folio Identifier, and PEXA
                 Workspace reference onto the Consumer Credit Contract Schedule (SIGN-01) and Registered
@@ -1042,7 +1043,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
               </span>
             </li>
             <li className="flex items-start gap-2.5 leading-relaxed">
-              <span className="font-mono font-bold text-[#C80000] shrink-0">2.</span>
+              <span className="font-mono font-bold text-brand-text shrink-0">2.</span>
               <span>
                 Correct minor clerical or typographical errors in security title descriptions without altering
                 the Amount of Credit ({ctx.loanAmountAud}), Annual Percentage Rate ({ctx.interestRatePct}% p.a.),
@@ -1084,7 +1085,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
     return (
       <PageShell doc={doc} ctx={ctx} pageNumber={1} totalPages={1}>
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#C80000]">
+          <p className="text-[11px] font-semibold text-brand-text">
             BECS Direct Debit Authority · Debit User ID 000000
           </p>
           <h3 className="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
@@ -1141,7 +1142,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
           <ol className="space-y-1.5 text-xs text-slate-700 border border-slate-200 rounded-md p-3.5">
             {doc.keyClauses.map((clause, idx) => (
               <li key={clause} className="flex items-start gap-2.5 leading-relaxed">
-                <span className="font-mono font-bold text-[#C80000] shrink-0">{idx + 1}.</span>
+                <span className="font-mono font-bold text-brand-text shrink-0">{idx + 1}.</span>
                 <span>{clause}</span>
               </li>
             ))}
@@ -1210,6 +1211,14 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
           { label: 'Settlement Workspace', value: 'PEXA Electronic Title Release with incoming lender / conveyancer' },
           { label: 'Fixed-Rate Break Cost (ERA)', value: 'Calculated on settlement day (indicative quotes expire daily)' },
         ];
+      case 'SIGN-11':
+        return [
+          { label: 'Affected Borrower', value: `${ctx.borrowerName} (Individual Update — no co-borrower consent required)` },
+          { label: 'Accepted Evidence (DOC-25)', value: 'Official State/Territory BDM Marriage, Divorce Order, or Change of Name Cert', highlight: true },
+          { label: 'Bank Administration Fee', value: '$0.00 (FEE-07 · Bank, Loan, Offset, Direct Debit & Equifax CCR)', highlight: true },
+          { label: 'Optional PEXA Title Dealing', value: `${mcp.registry} · $0 bank fee + state statutory pass-through (5–10 bus. days)` },
+          { label: 'Verification & Privacy', value: 'DVS + ARNECC Biometric VOI · Privacy Act APP 13 · DFV Safe Mode (REG-12)' },
+        ];
       default:
         return [
           { label: 'Account Owner(s)', value: `${ctx.borrowerName}${ctx.coBorrowerName ? ` & ${ctx.coBorrowerName}` : ''}` },
@@ -1243,6 +1252,13 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
         text: 'Every joint borrower must independently review and approve this variation inside the Eric Home app within 48 hours of submission, or the request expires automatically with no changes applied.',
       };
     }
+    if (doc.id === 'SIGN-11') {
+      return {
+        tone: 'amber' as const,
+        title: 'Official Australian BDM Certificate Required & DFV Safe Mode Protection',
+        text: 'Ceremonial church or celebrant marriage certificates cannot be accepted for AML/CTF or Land Registry verification. Individual legal name updates do not require co-borrower approval and suppress joint notifications whenever DFV Safe Mode (REG-12) is enabled.',
+      };
+    }
     return {
       tone: 'slate' as const,
       title: 'Customer Review & Record Retention Notice',
@@ -1253,7 +1269,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
   return (
     <PageShell doc={doc} ctx={ctx} pageNumber={1} totalPages={1}>
       <div className="space-y-1.5">
-        <p className="text-[11px] font-semibold text-[#C80000]">
+        <p className="text-[11px] font-semibold text-brand-text">
           {doc.packGroup} · {doc.signingMethod}
         </p>
         <h3 className="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
@@ -1324,7 +1340,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
                 key={opt.id}
                 className={`inline-flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer ${
                   dischargeReason === opt.id
-                    ? 'border-[#C80000] bg-red-50/40 font-semibold text-slate-900'
+                    ? 'border-brand bg-brand-soft/60 font-semibold text-slate-900'
                     : 'border-slate-200 bg-white text-slate-700'
                 }`}
               >
@@ -1333,7 +1349,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
                   name="discharge-reason"
                   checked={dischargeReason === opt.id}
                   onChange={() => setDischargeReason(opt.id as 'sale' | 'refi' | 'payout')}
-                  className="accent-[#C80000]"
+                  className="accent-brand"
                 />
                 {opt.label}
               </label>
@@ -1355,7 +1371,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
                 key={opt.id}
                 className={`inline-flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer ${
                   variationType === opt.id
-                    ? 'border-[#C80000] bg-red-50/40 font-semibold text-slate-900'
+                    ? 'border-brand bg-brand-soft/60 font-semibold text-slate-900'
                     : 'border-slate-200 bg-white text-slate-700'
                 }`}
               >
@@ -1364,7 +1380,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
                   name="variation-type"
                   checked={variationType === opt.id}
                   onChange={() => setVariationType(opt.id as 'split' | 'refix' | 'variable')}
-                  className="accent-[#C80000]"
+                  className="accent-brand"
                 />
                 {opt.label}
               </label>
@@ -1379,7 +1395,7 @@ export function BankSignDocumentPaper(props: BankSignPaperProps) {
         <ol className="space-y-2 text-xs text-slate-700 border border-slate-200 rounded-md p-3.5 bg-white">
           {doc.keyClauses.map((clause, idx) => (
             <li key={clause} className="flex items-start gap-2.5 leading-relaxed">
-              <span className="font-mono font-bold text-[#C80000] shrink-0 w-5">{idx + 1}.</span>
+              <span className="font-mono font-bold text-brand-text shrink-0 w-5">{idx + 1}.</span>
               <span>{clause}</span>
             </li>
           ))}
@@ -1417,7 +1433,7 @@ export function BankLetterPaper({ template, ctx }: BankLetterPaperProps) {
         <div className="bg-white rounded-[20px] p-4 space-y-3">
           <div className="flex items-center justify-between text-[10px] text-slate-500 border-b border-slate-100 pb-2">
             <span className="inline-flex items-center gap-1 font-semibold text-slate-900">
-              <Smartphone className="w-3.5 h-3.5 text-[#C80000]" />
+              <Smartphone className="w-3.5 h-3.5 text-brand-text" />
               Eric Home Alerts
             </span>
             <span>Just now</span>
@@ -1426,7 +1442,7 @@ export function BankLetterPaper({ template, ctx }: BankLetterPaperProps) {
             {rawBody}
           </div>
           <div className="flex items-center gap-2 pt-1">
-            <span className="flex-1 text-center py-1.5 rounded-lg bg-[#C80000] text-white text-[11px] font-semibold">
+            <span className="flex-1 text-center py-1.5 rounded-lg bg-brand text-brand-on text-[11px] font-semibold">
               Review &amp; Approve (48h)
             </span>
             <span className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-medium">
@@ -1440,21 +1456,22 @@ export function BankLetterPaper({ template, ctx }: BankLetterPaperProps) {
 
   return (
     <article className="bg-white border border-slate-300 rounded-md overflow-hidden max-w-[840px] mx-auto print:border-0">
-      <div className="h-1.5 bg-[#C80000]" />
-      <header className="px-7 sm:px-9 pt-5 pb-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-4">
+      <div className="h-1.5 bg-rail-obsidian" />
+      <div className="h-0.5 bg-brand" />
+      <header className="px-7 sm:px-9 pt-5 pb-4 border-b border-[#E2E6EC] flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-[#C80000] text-white flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-rail-obsidian text-white flex items-center justify-center font-bold text-xs shrink-0">
             EH
           </div>
           <div>
-            <p className="text-sm font-bold text-slate-900">Eric Home Loans</p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-sm font-bold text-ink">Eric Home Loans</p>
+            <p className="text-[11px] text-[#667085]">
               {template.channel} · {template.stage}
             </p>
           </div>
         </div>
-        <div className="text-left sm:text-right text-[11px] text-slate-500 tabular-nums">
-          <p className="font-mono font-semibold text-slate-800 inline-flex items-center gap-1">
+        <div className="text-left sm:text-right text-[11px] text-[#667085] tabular-nums">
+          <p className="font-mono font-semibold text-[#0B0E11] inline-flex items-center gap-1">
             <FileText className="w-3 h-3" /> {template.code}
           </p>
           <p>{ctx.todayDate}</p>
